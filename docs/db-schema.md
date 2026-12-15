@@ -32,7 +32,7 @@ MySQL 8.x，字符集 `utf8mb4`，数据库 `campus_market`（演示）与 `camp
 | category_id | 分类 |
 | title / description | 标题与描述 |
 | price / original_price | 现价与原价 |
-| condition | `NEW`(全新) / `LIKE_NEW`(九成新) / `GOOD`(七成新) / `FAIR`(五成新及以下) |
+| item_condition | `NEW`(全新) / `LIKE_NEW`(九成新) / `GOOD`(七成新) / `FAIR`(五成新及以下)；接口字段名为 `condition` |
 | cover_image | 封面图 URL，可空 |
 | status | `ON_SALE` / `OFF_SHELF` |
 | deleted | 逻辑删除标记 |

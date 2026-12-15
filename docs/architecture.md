@@ -26,6 +26,7 @@ api-testing (项目三) 同时调用项目一、项目二接口，并读取测�
 | `deploy/sql/` | 库/表结构、基础种子与演示种子 |
 | `deploy/env/` | 服务器环境变量样例 |
 | `deploy/systemd/` | 应用 systemd 单元模板 |
+| `deploy/local/` | Windows 本地 MySQL/Redis 启停、数据库初始化和应用启动脚本 |
 | `docs/` | 架构、数据库、接口契约、部署与验收记录 |
 
 ## 3. 端口与库
@@ -35,7 +36,7 @@ api-testing (项目三) 同时调用项目一、项目二接口，并读取测�
 | market-server | `:8080` | 接口前缀 `/api`，Knife4j `/doc.html` |
 | ai-assistant | `:8000` | 接口前缀 `/api/ai`，健康检查 `/health` |
 | MySQL | `:3306` | 演示库 `campus_market`，测试库 `campus_market_it` |
-| Redis | `:6379` | 项目一缓存、项目二对话上下文 |
+| Redis | `:6379` | 项目一缓存（demo DB0 / test DB1）、项目二对话上下文 |
 | Mock LLM | 由测试脚本启动 | 仅测试/压测环境使用 |
 
 ## 4. 验证边界

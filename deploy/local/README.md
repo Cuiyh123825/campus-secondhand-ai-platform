@@ -65,3 +65,13 @@ powershell -ExecutionPolicy Bypass -File .\deploy\local\init-local-db.ps1
 | 项目三 | — | `campus_market_it` | — | `deploy\env\local\api-testing.env` |
 
 真实 DeepSeek Key 不写入仓库；本地若需要模型冒烟，可将 Key 填入未提交的 `ai-assistant-demo.env` 或 `ai-assistant-test.env`，正式验收仍以服务器环境为准。
+
+## 启动项目一
+
+先在 `market-server` 目录执行 `mvn package -DskipTests`，再在仓库根目录运行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deploy\local\run-market-server.ps1 -Environment test
+```
+
+脚本读取未提交的 `deploy\env\local\market-server-*.env`，以前台方式启动并加载对应环境变量；默认 `test`（8081 / `campus_market_it` / Redis DB1），传 `-Environment demo` 使用 8080 / `campus_market` / Redis DB0。按 `Ctrl+C` 停止。

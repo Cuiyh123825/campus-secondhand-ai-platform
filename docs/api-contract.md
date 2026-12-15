@@ -46,7 +46,9 @@ HTTP 状态码与业务语义一致：参数错误 400、未认证 401、无权�
 
 JWT 载荷包含 `userId`、`username`、`role`、`exp`；服务端通过拦截器校验并写入当前请求的用户上下文。
 
-## 2. 项目一（market-server，:8080）
+## 2. 项目一（market-server，正式 :8080；本地 test :8081）
+
+本地 test 实例使用 `campus_market_it` 与 Redis DB1；管理员账号由启动时 `ADMIN_USERNAME` / `ADMIN_PASSWORD` 初始化。
 
 ### 认证
 
@@ -86,7 +88,7 @@ JWT 载荷包含 `userId`、`username`、`role`、`exp`；服务端通过拦截�
 
 | 方法 | 路径 | 鉴权 | 说明 |
 | --- | --- | --- | --- |
-| GET | `/api/products/{id}/messages` | 否 | 留言树：`roots[].children[]`，批量填充用户昵称/头像 |
+| GET | `/api/products/{id}/messages` | 否 | 留言树：`roots[].children[]`，批量填充用户昵称（无头像字段） |
 | POST | `/api/products/{id}/messages` | 是 | `content` 必填；回复时传 `rootId`（服务端会归一化到根留言）与可选 `replyToUserId` |
 
 ### 管理端（需要 ADMIN）
