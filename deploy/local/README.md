@@ -1,0 +1,67 @@
+# 本地 Windows 基础环境
+
+按里程碑 M0 的约定，本地工具统一安装在 `D:\python\Project`，数据库与缓存只监听 `127.0.0.1`，不注册 Windows 服务；启停由本目录脚本管理。
+
+## 已安装版本
+
+| 工具 | 版本 | 目录 |
+| --- | --- | --- |
+| MySQL | 8.0.46 | `D:\python\Project\mysql-8.0.46-winx64` |
+| Redis | 5.0.14.1 | `D:\python\Project\Redis-x64-5.0.14.1` |
+| Apache JMeter | 5.6.3 | `D:\python\Project\apache-jmeter-5.6.3` |
+| Allure CLI | 2.32.0 | `D:\python\Project\allure-2.32.0` |
+
+JDK 17 与 Maven 保持原位置：`D:\Java\JDK17`、`D:\python\Project\Maven\apache-maven-3.9.11`。Python 3.13 为 `D:\python\Python 3.13.1`。
+
+MySQL、Redis、JMeter、Allure 的入口目录已加入用户 PATH（修改前备份为 `D:\python\Project\env-backup\user-path-*.txt`）。新开终端后可直接使用 `mysql`、`mysqld`、`redis-cli`、`jmeter`、`allure` 命令。
+
+## 启停命令
+
+在仓库根目录执行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deploy\local\start-local.ps1
+powershell -ExecutionPolicy Bypass -File .\deploy\local\status-local.ps1
+powershell -ExecutionPolicy Bypass -File .\deploy\local\stop-local.ps1
+```
+
+- 启动脚本会创建两个进程：`mysqld`（3306）与 `redis-server`（6379），并在端口就绪后返回。
+- MySQL 数据目录为 `D:\python\Project\data\mysql`，错误日志为 `D:\python\Project\logs\mysql\mysql-error.log`。
+- Redis 配置为 `D:\python\Project\data\redis\redis.conf`，日志为 `D:\python\Project\logs\redis\redis.log`。
+- 未注册系统服务，因此重启 Windows 后需要手动执行启动脚本。
+- 不需要为了让 JMeter 或 Allure 常驻而启动任何进程；它们由测试命令调用。
+
+## 数据库初始化
+
+本地 MySQL 已按 `deploy\sql` 初始化。确需重新执行时使用：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deploy\local\init-local-db.ps1
+```
+
+该脚本要求：
+
+1. MySQL 正在运行；
+2. 存在 `D:\python\Project\data\root.cnf`，内容为仅本机使用的 root 客户端配置（该文件不提交）。
+
+脚本会幂等执行建库、建表、基础种子与演示种子，并按权限创建/刷新三个账号：
+
+| 账号 | 权限 |
+| --- | --- |
+| `market_app` | 对 `campus_market` 与 `campus_market_it` 读写 |
+| `ai_reader` | 仅对两库的 `product`、`category`、`sensitive_word` 只读 |
+| `tester` | 仅对 `campus_market_it` 读写 |
+
+账号密码只写在 `deploy\env\local\db-accounts.env`，该目录已被 `.gitignore` 忽略。
+
+## 本地应用测试实例
+
+| 项目 | 端口 | 数据库 | Redis DB | 环境文件 |
+| --- | --- | --- | --- | --- |
+| 项目一 demo | 8080 | `campus_market` | 0 | `deploy\env\local\market-server-demo.env` |
+| 项目一 test | 8081 | `campus_market_it` | 1 | `deploy\env\local\market-server-test.env` |
+| 项目二 demo | 8000 | `campus_market` | 0 | `deploy\env\local\ai-assistant-demo.env` |
+| 项目二 test | 8001 | `campus_market_it` | 1 | `deploy\env\local\ai-assistant-test.env` |
+| 项目三 | — | `campus_market_it` | — | `deploy\env\local\api-testing.env` |
+
+真实 DeepSeek Key 不写入仓库；本地若需要模型冒烟，可将 Key 填入未提交的 `ai-assistant-demo.env` 或 `ai-assistant-test.env`，正式验收仍以服务器环境为准。

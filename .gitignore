@@ -1,0 +1,36 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Java / Maven
+target/
+*.class
+
+# Test / tool transient directories
+pytest-cache-files-*/
+.repositories
+*.lastUpdated
+
+# Local runtime / secrets
+.env
+.env.*
+*.local
+deploy/env/local/
+*.log
+reports/
+allure-results/
+allure-report/
+jmeter-report/
+.tools/
+.tmp/
+.m2/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
