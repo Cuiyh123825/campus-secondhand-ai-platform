@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "P1 商品分页",
+  "type": "object",
+  "required": ["code", "message", "data"],
+  "properties": {
+    "code": {"const": 0},
+    "message": {"type": "string"},
+    "data": {
+      "type": "object",
+      "required": ["records", "total", "page", "size"],
+      "properties": {
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "title", "price", "originalPrice", "condition", "coverImage",
+                         "categoryId", "categoryName", "status", "createdAt"],
+            "properties": {
+              "id": {"type": "integer", "minimum": 1},
+              "title": {"type": "string", "minLength": 1},
+              "price": {"type": "number"},
+              "originalPrice": {"type": ["number", "null"]},
+              "condition": {"enum": ["NEW", "LIKE_NEW", "GOOD", "FAIR"]},
+              "coverImage": {"type": ["string", "null"]},
+              "categoryId": {"type": "integer"},
+              "categoryName": {"type": "string"},
+              "status": {"enum": ["ON_SALE", "OFF_SHELF"]},
+              "createdAt": {"type": "string"}
+            },
+            "additionalProperties": false
+          }
+        },
+        "total": {"type": "integer", "minimum": 0},
+        "page": {"type": "integer", "minimum": 1},
+        "size": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

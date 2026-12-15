@@ -64,6 +64,6 @@ api-testing (项目三) 同时调用项目一、项目二接口，并读取测�
 
 ## 7. 当前实现状态
 
-- M0 本地工具与数据库环境、M1 项目一、M2 项目二已完成；验证记录分别见 `docs/m1-verification.md`、`docs/m2-verification.md`。
-- M3 项目三自动化与压测、M4 服务器部署及真实 DeepSeek 验收尚未开始。
+- M0 本地工具与数据库环境、M1 项目一、M2 项目二、M3 项目三接口自动化与 JMeter 本地冒烟已完成；验证记录分别见 `docs/m1-verification.md`、`docs/m2-verification.md`、`docs/m3-verification.md`。
+- M4 服务器部署、真实 DeepSeek 低并发联调及正式性能验收尚未开始；正式性能数据不得引用本地冒烟数字。
 - 本机使用 stub 模型完成项目二联调；真实模型效果、时延和服务器性能数字尚未验证。

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "P2 文案生成响应",
+  "type": "object",
+  "required": ["code", "message", "data"],
+  "properties": {
+    "code": {"const": 0},
+    "message": {"type": "string"},
+    "data": {
+      "type": "object",
+      "required": ["title", "description", "suggestedPriceMin", "suggestedPriceMax", "degraded"],
+      "properties": {
+        "title": {"type": "string", "minLength": 1},
+        "description": {"type": "string", "minLength": 1},
+        "suggestedPriceMin": {"type": "number"},
+        "suggestedPriceMax": {"type": "number"},
+        "degraded": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

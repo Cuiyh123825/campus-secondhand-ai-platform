@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "P2 导购响应",
+  "type": "object",
+  "required": ["code", "message", "data"],
+  "properties": {
+    "code": {"const": 0},
+    "message": {"type": "string"},
+    "data": {
+      "type": "object",
+      "required": ["conversationId", "answer", "products", "degraded"],
+      "properties": {
+        "conversationId": {"type": "string", "minLength": 1},
+        "answer": {"type": "string"},
+        "products": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "title", "price", "condition", "categoryName"],
+            "properties": {
+              "id": {"type": "integer", "minimum": 1},
+              "title": {"type": "string"},
+              "price": {"type": "number"},
+              "condition": {"enum": ["NEW", "LIKE_NEW", "GOOD", "FAIR"]},
+              "categoryName": {"type": "string"}
+            },
+            "additionalProperties": false
+          }
+        },
+        "degraded": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

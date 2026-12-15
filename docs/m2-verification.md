@@ -44,4 +44,4 @@ powershell -ExecutionPolicy Bypass -File .\deploy\local\run-ai-assistant.ps1 -En
 
 - 本机未配置真实 DeepSeek Key，真实模型调用、流式协议兼容性与时延表现留待服务器 M4 验收。
 - 本机验证使用 stub 与本地演示/测试数据；真实导购效果和价格样本充分性需要在服务器演示库中复核。
-- 项目三的接口自动化、JMeter 压测与 Allure 报告尚未开始。
+- 项目三的接口自动化、JMeter 本地冒烟与 Allure 报告见 [M3 验证记录](m3-verification.md)；服务器正式压测与真实 DeepSeek 仍在 M4 待验证。

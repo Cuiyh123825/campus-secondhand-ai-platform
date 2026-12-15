@@ -43,6 +43,9 @@ class AppConfig:
     env: str
     market_base_url: str
     ai_base_url: str
+    stub_base_url: str
+    admin_username: str
+    admin_password: str
     db: DBConfig
     http: HTTPConfig
 
@@ -123,6 +126,9 @@ def load_config(
         env=selected,
         market_base_url=str(_required(merged, "market_base_url", "")).rstrip("/"),
         ai_base_url=str(_required(merged, "ai_base_url", "")).rstrip("/"),
+        stub_base_url=str(merged.get("stub_base_url", "http://127.0.0.1:9000")).rstrip("/"),
+        admin_username=str(merged.get("admin_username", "")),
+        admin_password=str(merged.get("admin_password", "")),
         db=DBConfig(
             host=str(_required(db_raw, "host", "db")),
             port=port,

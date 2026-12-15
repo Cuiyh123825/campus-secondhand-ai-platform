@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "P1 登录响应",
+  "type": "object",
+  "required": ["code", "message", "data"],
+  "properties": {
+    "code": {"const": 0},
+    "message": {"type": "string"},
+    "data": {
+      "type": "object",
+      "required": ["token", "tokenType", "expiresIn", "user"],
+      "properties": {
+        "token": {"type": "string", "minLength": 10},
+        "tokenType": {"const": "Bearer"},
+        "expiresIn": {"type": "integer", "minimum": 1},
+        "user": {
+          "type": "object",
+          "required": ["id", "username", "nickname", "role", "createdAt"],
+          "properties": {
+            "id": {"type": "integer", "minimum": 1},
+            "username": {"type": "string"},
+            "nickname": {"type": "string"},
+            "role": {"enum": ["USER", "ADMIN"]},
+            "createdAt": {"type": "string"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "P1 用户信息",
+  "type": "object",
+  "required": ["code", "message", "data"],
+  "properties": {
+    "code": {"const": 0},
+    "message": {"type": "string"},
+    "data": {
+      "type": "object",
+      "required": ["id", "username", "nickname", "role", "createdAt"],
+      "properties": {
+        "id": {"type": "integer", "minimum": 1},
+        "username": {"type": "string"},
+        "nickname": {"type": "string"},
+        "role": {"enum": ["USER", "ADMIN"]},
+        "createdAt": {"type": "string"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

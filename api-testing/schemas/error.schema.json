@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "统一错误响应",
+  "type": "object",
+  "required": ["code", "message", "data"],
+  "properties": {
+    "code": {"type": "integer", "not": {"const": 0}},
+    "message": {"type": "string", "minLength": 1},
+    "data": {"type": "null"}
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,14 @@
+copywriting:
+  name: 自行车
+  condition: LIKE_NEW
+  purchasePrice: 400
+  categoryId: 4
+  keywords: 校园代步，九成新
+
+guide:
+  budget_question: 500以内九成新自行车
+  no_result_question: 0.001元以内的商品有吗
+  sensitive_question: 代考服务多少钱
+  no_result_reply: 暂时没有找到符合条件的在售商品
+
+sensitive_word: 代考

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "P1 商品详情",
+  "type": "object",
+  "required": ["code", "message", "data"],
+  "properties": {
+    "code": {"const": 0},
+    "message": {"type": "string"},
+    "data": {
+      "type": "object",
+      "required": ["id", "title", "description", "price", "originalPrice", "condition",
+                   "coverImage", "categoryId", "categoryName", "status", "createdAt",
+                   "updatedAt", "userId", "sellerNickname", "favoriteCount"],
+      "properties": {
+        "id": {"type": "integer", "minimum": 1},
+        "title": {"type": "string"},
+        "description": {"type": "string"},
+        "price": {"type": "number"},
+        "originalPrice": {"type": ["number", "null"]},
+        "condition": {"enum": ["NEW", "LIKE_NEW", "GOOD", "FAIR"]},
+        "coverImage": {"type": ["string", "null"]},
+        "categoryId": {"type": "integer"},
+        "categoryName": {"type": "string"},
+        "status": {"enum": ["ON_SALE", "OFF_SHELF"]},
+        "createdAt": {"type": "string"},
+        "updatedAt": {"type": "string"},
+        "userId": {"type": "integer", "minimum": 1},
+        "sellerNickname": {"type": "string"},
+        "favoriteCount": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

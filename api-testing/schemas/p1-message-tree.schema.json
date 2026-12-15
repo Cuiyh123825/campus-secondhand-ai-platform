@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "P1 留言树",
+  "type": "object",
+  "required": ["code", "message", "data"],
+  "properties": {
+    "code": {"const": 0},
+    "message": {"type": "string"},
+    "data": {
+      "type": "object",
+      "required": ["roots"],
+      "properties": {
+        "roots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "productId", "userId", "nickname", "content", "createdAt", "children"],
+            "properties": {
+              "id": {"type": "integer", "minimum": 1},
+              "productId": {"type": "integer", "minimum": 1},
+              "userId": {"type": "integer", "minimum": 1},
+              "nickname": {"type": "string"},
+              "content": {"type": "string"},
+              "createdAt": {"type": "string"},
+              "children": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["id", "productId", "userId", "nickname", "rootId",
+                               "replyToUserId", "replyToNickname", "content", "createdAt"],
+                  "properties": {
+                    "id": {"type": "integer", "minimum": 1},
+                    "productId": {"type": "integer", "minimum": 1},
+                    "userId": {"type": "integer", "minimum": 1},
+                    "nickname": {"type": "string"},
+                    "rootId": {"type": "integer", "minimum": 1},
+                    "replyToUserId": {"type": ["integer", "null"]},
+                    "replyToNickname": {"type": ["string", "null"]},
+                    "content": {"type": "string"},
+                    "createdAt": {"type": "string"}
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "P1 留言创建响应",
+  "type": "object",
+  "required": ["code", "message", "data"],
+  "properties": {
+    "code": {"const": 0},
+    "message": {"type": "string"},
+    "data": {
+      "type": "object",
+      "required": ["id", "productId", "userId", "rootId", "replyToUserId", "content", "createdAt"],
+      "properties": {
+        "id": {"type": "integer", "minimum": 1},
+        "productId": {"type": "integer", "minimum": 1},
+        "userId": {"type": "integer", "minimum": 1},
+        "rootId": {"type": "integer", "minimum": 0},
+        "replyToUserId": {"type": ["integer", "null"]},
+        "content": {"type": "string"},
+        "createdAt": {"type": "string"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

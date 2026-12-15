@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "P1 健康检查",
+  "type": "object",
+  "required": ["code", "message", "data"],
+  "properties": {
+    "code": {"const": 0},
+    "message": {"type": "string"},
+    "data": {
+      "type": "object",
+      "required": ["status", "service"],
+      "properties": {
+        "status": {"const": "UP"},
+        "service": {"const": "market-server"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

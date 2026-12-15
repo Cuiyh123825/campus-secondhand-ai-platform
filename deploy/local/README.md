@@ -95,3 +95,27 @@ powershell -ExecutionPolicy Bypass -File .\deploy\local\run-ai-assistant.ps1 -En
 - stub 支持 `normal`、`slow`、`error`、`bad_json`、`disconnect`；`slow` 可通过 `-Delay` 指定额外延迟（秒）。
 - 本地模型 Key 仅用于临时冒烟，正式验收以服务器环境为准。
 - 本地验证记录见 `docs\m2-verification.md`。
+
+## 运行项目三
+
+项目三的集成测试需要同时启动本地 MySQL/Redis、项目一 test 实例（8081）、项目二 test 实例（8001）和 stub（9000），并通过未提交的 `deploy\env\local\api-testing.env` 注入测试库账号、管理员凭据与测试地址。仓库根目录执行：
+
+```powershell
+# 启动/检查基础服务
+powershell -ExecutionPolicy Bypass -File .\deploy\local\start-local.ps1
+
+# 三个应用/模型终端
+powershell -ExecutionPolicy Bypass -File .\deploy\local\start-ai-stub.ps1 -Mode normal
+powershell -ExecutionPolicy Bypass -File .\deploy\local\run-market-server.ps1 -Environment test
+powershell -ExecutionPolicy Bypass -File .\deploy\local\run-ai-assistant.ps1 -Environment test
+
+# 全部用例（Runner 会清理并重写 .tmp\allure-results）
+powershell -ExecutionPolicy Bypass -File .\api-testing\scripts\run-tests.ps1 -Suite all
+
+# JMeter 本地冒烟
+powershell -ExecutionPolicy Bypass -File .\api-testing\scripts\run-jmeter.ps1 -Plan all -Threads 1 -Rampup 1 -Duration 1
+```
+
+- 项目三只操作 `campus_market_it`；DBClient 在连接前拒绝演示库名称。
+- 集成测试的 fixture 会清理自己创建的商品、留言、收藏、测试用户和敏感词；Redis 测试库中的临时上下文/缓存可在验证后按本地需要清理。
+- 本地验证记录见 `docs\m3-verification.md`。

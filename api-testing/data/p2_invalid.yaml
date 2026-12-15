@@ -1,0 +1,54 @@
+cases:
+  - name: 文案生成名称为空
+    path: /api/ai/copywriting
+    payload:
+      name: " "
+      condition: GOOD
+      purchasePrice: 100
+    expected_code: 40000
+    expected_status: 400
+
+  - name: 文案生成成色非法
+    path: /api/ai/copywriting
+    payload:
+      name: 台灯
+      condition: UNKNOWN
+      purchasePrice: 100
+    expected_code: 40000
+    expected_status: 400
+
+  - name: 文案生成入手价为 0
+    path: /api/ai/copywriting
+    payload:
+      name: 台灯
+      condition: GOOD
+      purchasePrice: 0
+    expected_code: 40000
+    expected_status: 400
+
+  - name: 文案生成拒绝额外字段
+    path: /api/ai/copywriting
+    payload:
+      name: 台灯
+      condition: GOOD
+      purchasePrice: 100
+      unexpected: true
+    expected_code: 40000
+    expected_status: 400
+
+  - name: 导购问题为空
+    path: /api/ai/guide
+    payload:
+      question: " "
+      stream: false
+    expected_code: 40000
+    expected_status: 400
+
+  - name: 导购 conversationId 非法
+    path: /api/ai/guide
+    payload:
+      question: 有没有自行车
+      conversationId: not-a-uuid
+      stream: false
+    expected_code: 40000
+    expected_status: 400

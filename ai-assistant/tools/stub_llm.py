@@ -39,12 +39,15 @@ def _guide_reply() -> str:
     return "根据在售商品和预算条件，建议优先查看下面这些匹配商品，具体成色和价格请以商品页为准。"
 
 
+_MODES = {"normal", "slow", "error", "bad_json", "disconnect"}
+
+
 def _mode(request: Request, default: str) -> str:
     return request.headers.get("X-Stub-Mode", default)
 
 
-def _delay(request: Request) -> float:
-    raw = request.headers.get("X-Stub-Delay", os.getenv("STUB_DELAY", "0"))
+def _delay(request: Request, default: float = 0.0) -> float:
+    raw = request.headers.get("X-Stub-Delay", str(default))
     try:
         return max(0.0, float(raw))
     except ValueError:
@@ -53,18 +56,47 @@ def _delay(request: Request) -> float:
 
 def create_app(default_mode: str | None = None) -> FastAPI:
     fallback_mode = default_mode or os.getenv("STUB_MODE", "normal")
+    try:
+        initial_delay = max(0.0, float(os.getenv("STUB_DELAY", "0")))
+    except ValueError:
+        initial_delay = 0.0
+    state = {"mode": fallback_mode, "delay": initial_delay}
     app = FastAPI(title="Campus Market LLM Stub", version="0.1.0")
 
     @app.get("/health")
     async def health() -> dict:
-        return {"status": "UP", "mode": fallback_mode}
+        return {"status": "UP", "mode": state["mode"]}
+
+    @app.get("/__stub/control")
+    async def get_control() -> dict:
+        return {"mode": state["mode"], "delay": state["delay"]}
+
+    @app.post("/__stub/control")
+    async def set_control(request: Request) -> Any:
+        payload = await request.json()
+        mode = str(payload.get("mode", state["mode"]))
+        if mode not in _MODES:
+            return JSONResponse(
+                status_code=400,
+                content={"error": f"unsupported stub mode: {mode}"},
+            )
+        try:
+            delay = max(0.0, float(payload.get("delay", state["delay"])))
+        except (TypeError, ValueError):
+            return JSONResponse(
+                status_code=400,
+                content={"error": "delay must be a non-negative number"},
+            )
+        state["mode"] = mode
+        state["delay"] = delay
+        return {"mode": state["mode"], "delay": state["delay"]}
 
     @app.post("/chat/completions")
     @app.post("/v1/chat/completions")
     async def chat_completions(request: Request) -> Any:
         payload = await request.json()
-        mode = _mode(request, fallback_mode)
-        delay = _delay(request)
+        mode = _mode(request, state["mode"])
+        delay = _delay(request, state["delay"])
         if mode == "slow" and delay <= 0:
             delay = 1.0
         messages = payload.get("messages") or []

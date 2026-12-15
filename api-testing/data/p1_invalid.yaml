@@ -1,0 +1,124 @@
+cases:
+  - name: 注册用户名过短
+    method: POST
+    path: /api/auth/register
+    auth: none
+    payload:
+      username: ab
+      password: "123456"
+      nickname: 测试用户
+    expected_code: 40000
+    expected_status: 400
+
+  - name: 注册用户名含非法字符
+    method: POST
+    path: /api/auth/register
+    auth: none
+    payload:
+      username: bad name
+      password: "123456"
+      nickname: 测试用户
+    expected_code: 40000
+    expected_status: 400
+
+  - name: 注册密码过短
+    method: POST
+    path: /api/auth/register
+    auth: none
+    payload:
+      username: it_short_password
+      password: "123"
+      nickname: 测试用户
+    expected_code: 40000
+    expected_status: 400
+
+  - name: 登录用户名为空
+    method: POST
+    path: /api/auth/login
+    auth: none
+    payload:
+      username: " "
+      password: "123456"
+    expected_code: 40000
+    expected_status: 400
+
+  - name: 发布商品标题为空
+    method: POST
+    path: /api/products
+    auth: admin
+    payload:
+      title: " "
+      description: 商品描述
+      price: 10
+      categoryId: 1
+      condition: GOOD
+    expected_code: 40000
+    expected_status: 400
+
+  - name: 发布商品价格为 0
+    method: POST
+    path: /api/products
+    auth: admin
+    payload:
+      title: 测试商品
+      description: 商品描述
+      price: 0
+      categoryId: 1
+      condition: GOOD
+    expected_code: 40000
+    expected_status: 400
+
+  - name: 发布商品成色非法
+    method: POST
+    path: /api/products
+    auth: admin
+    payload:
+      title: 测试商品
+      description: 商品描述
+      price: 10
+      categoryId: 1
+      condition: UNKNOWN
+    expected_code: 40000
+    expected_status: 400
+
+  - name: 发布商品价格小数位过多
+    method: POST
+    path: /api/products
+    auth: admin
+    payload:
+      title: 测试商品
+      description: 商品描述
+      price: 1.999
+      categoryId: 1
+      condition: GOOD
+    expected_code: 40000
+    expected_status: 400
+
+  - name: 添加留言内容为空
+    method: POST
+    path: /api/products/{product_id}/messages
+    auth: admin
+    payload:
+      content: " "
+    expected_code: 40000
+    expected_status: 400
+
+  - name: 添加敏感词为空
+    method: POST
+    path: /api/admin/sensitive-words
+    auth: admin
+    payload:
+      word: " "
+    expected_code: 40000
+    expected_status: 400
+
+  - name: 添加敏感词超长
+    method: POST
+    path: /api/admin/sensitive-words
+    auth: admin
+    payload:
+      word: "超长敏感词占位"
+    expected_code: 40000
+    expected_status: 400
+    override:
+      word_length: 101
