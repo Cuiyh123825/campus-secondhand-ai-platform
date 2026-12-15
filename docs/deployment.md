@@ -88,7 +88,7 @@ powershell -ExecutionPolicy Bypass -File .\api-testing\scripts\run-jmeter.ps1 -P
 - 一个公开 monorepo 包含三个项目与 `web-client`；`main` 为默认分支，根 README 提供三个项目、前端源码与 GitHub Pages 的链接。
 - `.github/workflows/ci.yml` 在 push/pull_request 时运行四个确定性单测 job：项目一 `mvn -B test`（JDK 17）、项目二 `python -m pytest`（Python 3.13）、项目三 `python -m pytest tests/unit`（Python 3.13）、`web-client` 的 `npm run type-check && npm run test:unit && npm run build`（Node 22）。CI 不启动 MySQL/Redis，不执行依赖本地服务的集成测试。
 - `.github/workflows/pages.yml` 在 `main` 推送或手动触发时执行 `npm ci && npm run build:pages` 并部署静态站点到 GitHub Pages。
-- Pages 工作流已通过 `actions/configure-pages` 的 `enablement: true` 在首次运行时尝试自动启用 Pages。若仓库策略要求手动操作，在仓库 `Settings → Pages` 把 **Build and deployment / Source** 设为 **GitHub Actions**，必要时重新运行 Pages 工作流。未启用时 Pages API 返回 404，工作流无法发布站点。
+- Pages 已在仓库 `Settings → Pages` 启用（**Build and deployment / Source** = **GitHub Actions**）。`.github/workflows/pages.yml` 在推送 `main` 后自动部署；若修改了 Pages Source 或禁用了 Pages，需要重新启用后手动运行工作流。
 - 推送前确认 `deploy/env/local/`、`.env`、`.tmp/`、`.m2/`、`node_modules/`、`dist/` 等被忽略；不要把真实 Key、数据库密码或本地环境文件提交到仓库。
 - GitHub Pages 只托管静态前端（首页与项目总览），不代理项目一/项目二，也不托管后端在线服务；项目链接指向仓库内各项目 README。
 
@@ -103,5 +103,5 @@ powershell -ExecutionPolicy Bypass -File .\api-testing\scripts\run-jmeter.ps1 -P
 - M2：项目二完成，41 个单元测试通过，已用 stub 完成本地接口联调。
 - M3：项目三完成，45 个自动化测试通过，Allure 结果已生成，JMeter 本地冒烟通过。
 - M4：本地完整运行、真实 DeepSeek 冒烟和 GitHub 发布已完成；首次 CI [run 49506204843](https://github.com/Cuiyh123825/campus-secondhand-ai-platform/actions/runs/49506204843) 三个 job 通过，执行结果记录在 [M4 本地验证记录](m4-local-verification.md)。
-- M5：`web-client` 可视化体验站本地功能与验证完成（29 个 Vitest，type-check/build/build:pages 通过），GitHub Pages 工作流已就绪并配置自动启用尝试；推送后以 GitHub Actions 的 Pages 工作流结果为准，记录见 [M5 可视化验证记录](m5-visualization.md)。
+- M5：`web-client` 可视化体验站本地功能与验证完成（29 个 Vitest，type-check/build/build:pages 通过），GitHub Pages 已启用（Source=GitHub Actions），线上部署由 Pages 工作流自动执行；记录见 [M5 可视化验证记录](m5-visualization.md)。
 - 当前 CI 已从首次的三个 job 扩展为四个 job（新增 `web-client`），后续运行结果以 GitHub Actions 页面为准。

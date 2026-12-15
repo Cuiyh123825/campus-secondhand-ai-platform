@@ -57,7 +57,7 @@ npm run dev
 - 静态构建已在本地 `vite preview --mode showcase` 验证：站点位于 `/campus-secondhand-ai-platform/` 子路径，首页 200，访问 `#/market` 会被守卫重定向回首页（showcase 不调用后端）。
 - showcase 模式（`VITE_SHOWCASE=1`）基础路径为 `/campus-secondhand-ai-platform/`，使用 hash 路由；只允许首页与项目总览，其他路由回到首页；使用演示商品和演示统计数据，不发起 API 请求。
 - 权限边界：GitHub Pages 只托管静态前端，不代理项目一/项目二，因此线上站点展示的是作品说明与演示界面，完整互动需按 README 在本机启动 demo 服务。
-- 验证时仓库的 Pages 尚未启用（GitHub Pages API 返回 404）。Pages 工作流已配置 `actions/configure-pages` 的 `enablement: true`，会在首次运行尝试自动启用；如果仓库策略要求手动操作，需要将 `Settings → Pages` 的 **Build and deployment / Source** 设为 **GitHub Actions** 后重新运行工作流。
+- 验证时仓库的 Pages 尚未启用（GitHub Pages API 返回 404）；随后在仓库中把 Pages 的 **Build and deployment / Source** 设为 **GitHub Actions**（`build_type=workflow`）。`.github/workflows/pages.yml` 在推送 `main` 后自动构建并部署静态站点。
 
 showcase 静态首页：
 
@@ -66,4 +66,4 @@ showcase 静态首页：
 
 ## 结论
 
-M5 的本地前端功能、单测、两种构建和本地页面验证均已完成；GitHub Pages 工作流已准备好，并在首次运行时尝试自动启用 Pages。线上站点未实际部署前，本记录不把 Pages 访问写成已通过。
+M5 的本地前端功能、单测、两种构建和本地页面验证均已完成；GitHub Pages 已启用（Source=GitHub Actions），线上站点由 Pages 工作流部署。部署后的可访问性以 GitHub Actions 的 Pages 工作流结果和线上 URL 为准。

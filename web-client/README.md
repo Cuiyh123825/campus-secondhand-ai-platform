@@ -69,7 +69,7 @@ npm run build:pages
 - 工作流：`.github/workflows/pages.yml`（push `main` 或手动 `workflow_dispatch`）。
 - 构建命令：`npm ci && npm run build:pages`，发布 `web-client/dist`。
 - 目标地址：<https://cuiyh123825.github.io/campus-secondhand-ai-platform/>。
-- 工作流会通过 `actions/configure-pages` 的 `enablement: true` 在首次运行尝试自动启用 Pages；若仓库策略要求手动操作，再在 `Settings → Pages` 将 **Build and deployment / Source** 设为 **GitHub Actions** 并重跑工作流。
+- Pages 已在仓库 `Settings → Pages` 启用（**Build and deployment / Source** = **GitHub Actions**），推送 `main` 后工作流自动部署。
 - showcase 模式只允许首页与项目总览路由，其他路由会回到首页；商品卡片与统计数字为演示数据，不会把本地环境文件或 Key 带进静态产物。
 
 ## 代码结构

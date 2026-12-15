@@ -119,7 +119,7 @@ npm run build
 npm run build:pages
 ```
 
-- 本地验证与截图见 `docs\m5-visualization.md`；GitHub Pages 工作流已配置自动启用尝试（若仓库策略要求手动，则启用 Source=GitHub Actions）。
+- 本地验证与截图见 `docs\m5-visualization.md`；GitHub Pages 已启用（Source=GitHub Actions），推送 `main` 后自动部署。
 
 ## 运行项目三
 

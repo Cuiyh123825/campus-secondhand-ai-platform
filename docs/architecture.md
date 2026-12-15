@@ -77,5 +77,5 @@ api-testing (项目三) 同时调用项目一、项目二接口，并读取测�
 
 - M0 本地工具与数据库环境、M1 项目一、M2 项目二、M3 项目三接口自动化与 JMeter 本地冒烟已完成；验证记录分别见 `docs/m1-verification.md`、`docs/m2-verification.md`、`docs/m3-verification.md`。
 - M4 改为本地完整运行与 GitHub 发布：当前不采用服务器部署，真实 DeepSeek 冒烟与 GitHub CI 结果记录见 `docs/m4-local-verification.md`。
-- M5 增加统一可视化体验站：本地前端、29 个 Vitest、type-check 与两种构建已验证；GitHub Pages 工作流已就绪并配置首次自动启用尝试，推送后验证线上发布。记录见 `docs/m5-visualization.md`。
+- M5 增加统一可视化体验站：本地前端、29 个 Vitest、type-check 与两种构建已验证；GitHub Pages 已启用（Source=GitHub Actions），推送后由 Pages 工作流自动部署。记录见 `docs/m5-visualization.md`。
 - 本机验证与 GitHub Actions 单测 CI 分工明确；本地 JMeter 冒烟数字不代表正式性能提升。

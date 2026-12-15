@@ -15,20 +15,20 @@
 ## 仓库与项目链接
 
 - GitHub 仓库：<https://github.com/Cuiyh123825/campus-secondhand-ai-platform>
-- 可视化体验站（GitHub Pages，工作流首次运行会尝试自动启用）：<https://cuiyh123825.github.io/campus-secondhand-ai-platform/>
+- 可视化体验站（GitHub Pages）：<https://cuiyh123825.github.io/campus-secondhand-ai-platform/>
 - 项目一：<https://github.com/Cuiyh123825/campus-secondhand-ai-platform/tree/main/market-server>
 - 项目二：<https://github.com/Cuiyh123825/campus-secondhand-ai-platform/tree/main/ai-assistant>
 - 项目三：<https://github.com/Cuiyh123825/campus-secondhand-ai-platform/tree/main/api-testing>
 - 前端源码：<https://github.com/Cuiyh123825/campus-secondhand-ai-platform/tree/main/web-client>
 
-## 当前状态：M0-M5 本地完成（GitHub Pages 工作流已就绪）
+## 当前状态：M0-M5 本地完成，GitHub Pages 已启用
 
 - 本地 MySQL 8.0.46、Redis 5.0.14.1、JMeter 5.6.3、Allure 2.32.0 已安装在 `D:\python\Project`，启停脚本、演示库/测试库、最小权限账号和本地环境文件已就绪。
 - 项目一（M1）已完成：JWT 登录鉴权、商品分页/搜索/上下架、收藏、扁平化留言、DFA 敏感词热更新、Redis 商品缓存、统一异常与响应、Knife4j、JUnit5 + Mockito；42 个单元测试通过，本地 8081 测试实例冒烟通过，验证后已清理测试数据。
 - 项目二（M2）已完成：AI 商品文案生成、基于规则提取与数据库条件检索的轻量导购、SSE 流式输出、Redis 对话上下文、敏感词输入拦截与流式输出过滤、模型失败降级、stub 模型与 41 个单元测试；本地 8000/8001 实例已联调，验证后已清理 Redis 上下文并停止应用实例。
 - 项目三（M3）已完成：Pytest 接口自动化、JSON Schema 与数据库落库断言、AI 文案/导购异常与 SSE 专项测试、Allure 报告、JMeter 计划和 GitHub Actions 单测 CI；本地 45 个测试通过（框架单测 9、集成 36），JMeter 已用 1 线程冒烟通过。
 - M4 本地验证：项目一 42、项目二 41、项目三 45 个自动化测试通过；demo 8080/8000 可访问，真实 DeepSeek 文案、导购非流式与 SSE 冒烟通过；本地真实模型结果见 [M4 本地验证记录](docs/m4-local-verification.md)。GitHub Actions 首次运行（[run 49506204843](https://github.com/Cuiyh123825/campus-secondhand-ai-platform/actions/runs/49506204843)，当时三个 job）全部通过；当前 CI 已新增 `web-client` job。
-- M5 可视化体验站：已完成 Vue 3 + Vite + TypeScript 统一前端，覆盖市集筛选/详情、登录注册、发布/编辑/下架、收藏、留言树、AI 导购 SSE、AI 文案、项目总览；29 个 Vitest 用例、`type-check` 与两种构建全部通过，本地 5173 联调记录与截图见 [M5 可视化验证记录](docs/m5-visualization.md)。GitHub Pages 工作流已就绪：`.github/workflows/pages.yml` 通过 `actions/configure-pages` 的 `enablement: true` 在首次运行尝试自动启用；若仓库策略要求手动操作，将 `Settings → Pages` 的 Source 选择为 `GitHub Actions` 后重跑工作流。
+- M5 可视化体验站：已完成 Vue 3 + Vite + TypeScript 统一前端，覆盖市集筛选/详情、登录注册、发布/编辑/下架、收藏、留言树、AI 导购 SSE、AI 文案、项目总览；29 个 Vitest 用例、`type-check` 与两种构建全部通过，本地 5173 联调记录与截图见 [M5 可视化验证记录](docs/m5-visualization.md)。GitHub Pages 已启用（Build and deployment / Source = GitHub Actions），`.github/workflows/pages.yml` 会在推送 `main` 后自动构建并部署。
 
 ## 文档
 
