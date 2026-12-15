@@ -12,6 +12,7 @@ target/
 
 # Test / tool transient directories
 pytest-cache-files-*/
+.pytest-tmp/
 .repositories
 *.lastUpdated
 

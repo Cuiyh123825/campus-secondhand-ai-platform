@@ -64,7 +64,7 @@ powershell -ExecutionPolicy Bypass -File .\deploy\local\init-local-db.ps1
 | 项目二 test | 8001 | `campus_market_it` | 1 | `deploy\env\local\ai-assistant-test.env` |
 | 项目三 | — | `campus_market_it` | — | `deploy\env\local\api-testing.env` |
 
-真实 DeepSeek Key 不写入仓库；本地若需要模型冒烟，可将 Key 填入未提交的 `ai-assistant-demo.env` 或 `ai-assistant-test.env`，正式验收仍以服务器环境为准。
+真实 DeepSeek Key 不写入仓库；本地演示冒烟时将 Key 填入未提交的 `ai-assistant-demo.env`，本地测试固定使用 stub（`ai-assistant-test.env` 指向 `127.0.0.1:9000`）。
 
 ## 启动项目一
 
@@ -93,8 +93,8 @@ powershell -ExecutionPolicy Bypass -File .\deploy\local\run-ai-assistant.ps1 -En
 
 - 两个应用脚本都读取未提交的 `deploy\env\local\ai-assistant-*.env`，以前台方式运行；按 `Ctrl+C` 停止。
 - stub 支持 `normal`、`slow`、`error`、`bad_json`、`disconnect`；`slow` 可通过 `-Delay` 指定额外延迟（秒）。
-- 本地模型 Key 仅用于临时冒烟，正式验收以服务器环境为准。
-- 本地验证记录见 `docs\m2-verification.md`。
+- 本地模型 Key 仅用于本地冒烟；不提交仓库、不回显。
+- 本地验证记录见 `docs\m2-verification.md`；真实模型与 GitHub 发布见 `docs\m4-local-verification.md`。
 
 ## 运行项目三
 

@@ -41,6 +41,6 @@ powershell -ExecutionPolicy Bypass -File .\deploy\local\run-market-server.ps1 -E
 
 ## 限制
 
-- 这是本机测试实例验证，不替代服务器部署验收。
-- 未进行服务器性能压测，不提供索引/缓存性能提升数字。
+- 这是本机测试实例验证；当前项目不采用服务器部署。
+- 未进行正式性能压测，不提供索引/缓存性能提升数字。
 - 本记录只覆盖项目一本地验证；项目二、项目三的后续验证分别见 [M2 验证记录](m2-verification.md)、[M3 验证记录](m3-verification.md)。

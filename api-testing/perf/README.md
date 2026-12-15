@@ -24,11 +24,11 @@ powershell -ExecutionPolicy Bypass -File .\api-testing\scripts\run-jmeter.ps1 -P
 - `-P1Port`、`-P2Port`：项目一/项目二端口，默认 8081/8001
 - `-OutDir`：相对仓库根目录的结果目录，默认 `.tmp/jmeter`
 
-本地验证只做 **1 线程、1 秒冒烟**，用于确认计划能执行、请求没有错误；正式性能结论必须在服务器（M4）上按数据量、并发阶梯、缓存开关和索引对比分别记录。
+本地验证只做 **1 线程、1 秒冒烟**，用于确认计划能执行、请求没有错误；当前项目不包含服务器压测环境，不把本地结果写成正式性能结论。若后续需要正式性能数据，应单独准备压测环境，并按数据量、并发阶梯、缓存开关和索引对比分别记录。
 
 ## Windows 启动器注意
 
-`jmeter.bat` 在部分 Windows shell 中会把 `-Jhost=127.0.0.1` 这类点分主机值拆开，报 `Unknown arg: .0.0.1`。Runner 默认使用 `localhost`；在服务器上从本机执行 JMeter 时也应优先使用 `localhost`（即在服务器上运行 JMeter，再压本机端口）。PowerShell 传参时请把属性拼成完整字符串，例如 `"-Jport=$port"`，不要写成 `-Jport=$run.port`。
+`jmeter.bat` 在部分 Windows shell 中会把 `-Jhost=127.0.0.1` 这类点分主机值拆开，报 `Unknown arg: .0.0.1`。Runner 默认使用 `localhost`。PowerShell 传参时请把属性拼成完整字符串，例如 `"-Jport=$port"`，不要写成 `-Jport=$run.port`。
 
 ## 结果
 

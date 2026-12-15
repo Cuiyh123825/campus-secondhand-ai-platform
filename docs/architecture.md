@@ -14,7 +14,7 @@ api-testing (项目三) 同时调用项目一、项目二接口，并读取测�
 
 - 项目一负责用户、商品、收藏、留言、敏感词等业务数据与业务规则，是数据源头。
 - 项目二不维护商品数据，只读项目一同一数据库中的 `product`、`category`、`sensitive_word`。
-- 项目三只操作测试库 `campus_market_it`，通过 HTTP 调接口、用 PyMySQL 做落库断言；压测与集成验收在服务器执行。
+- 项目三只操作测试库 `campus_market_it`，通过 HTTP 调接口、用 PyMySQL 做落库断言；集成测试在本机执行，GitHub Actions 只运行不依赖外部服务的确定性单测。
 
 ## 2. 目录职责
 
@@ -24,8 +24,8 @@ api-testing (项目三) 同时调用项目一、项目二接口，并读取测�
 | `ai-assistant/` | 项目二 FastAPI 应用，含测试用 stub 大模型服务 |
 | `api-testing/` | 项目三 Pytest 自动化框架、Allure 附件、JMeter 计划与性能脚本 |
 | `deploy/sql/` | 库/表结构、基础种子与演示种子 |
-| `deploy/env/` | 服务器环境变量样例 |
-| `deploy/systemd/` | 应用 systemd 单元模板 |
+| `deploy/env/` | 环境变量样例 |
+| `deploy/systemd/` | systemd 部署模板（历史/可选，不在当前验收范围） |
 | `deploy/local/` | Windows 本地 MySQL/Redis 启停、数据库初始化和应用启动脚本 |
 | `docs/` | 架构、数据库、接口契约、部署与验收记录 |
 
@@ -41,11 +41,11 @@ api-testing (项目三) 同时调用项目一、项目二接口，并读取测�
 
 ## 4. 验证边界
 
-- **本机（Windows）**：JDK 17、Maven、Python 3.13 保持原有位置；MySQL 8.0.46、Redis 5.0.14.1、JMeter 5.6.3、Allure 2.32.0 统一安装在 `D:\python\Project`，由 `deploy/local` 脚本启停。可用于本地开发、演示库/测试库集成、stub 模型驱动的接口测试以及 JMeter/Allure 试跑。
-- **服务器（Linux）**：安装 JDK 17、MySQL 8、Redis、Python 3.10+、JMeter、Allure；承担正式部署验收、真实 DeepSeek 低并发冒烟、项目三全量用例与性能证据。
+- **本机（Windows）**：JDK 17、Maven、Python 3.13 保持原有位置；MySQL 8.0.46、Redis 5.0.14.1、JMeter 5.6.3、Allure 2.32.0 统一安装在 `D:\python\Project`，由 `deploy/local` 脚本启停。承担本地演示、演示库/测试库集成、真实 DeepSeek 冒烟、项目三全量用例与 Allure/JMeter 验证。
+- **GitHub**：托管单个公开仓库的源码、README 与 GitHub Actions 单测 CI；不提供 Spring Boot/FastAPI 的在线运行环境。项目三没有常驻服务，运行指测试执行和报告生成。
 - 本地不默认启用 Docker；MySQL 与 Redis 仅监听 `127.0.0.1`，不注册 Windows 服务。
-- 真实 DeepSeek Key 只放在未提交的本地环境文件或服务器密钥环境中；本地模型测试默认使用 stub，不依赖 Key。
-- 本机与服务器执行记录分开：未在目标环境实际执行的索引、真实缓存行为、模型联调与性能数字，仍标记为“待验证”。
+- 真实 DeepSeek Key 只放在未提交的本地环境文件 `deploy/env/local/ai-assistant-demo.env`；单元测试和集成测试默认使用 stub。
+- 本地验证与 GitHub CI 记录分开：CI 只覆盖三个项目的确定性单测，未实际执行的集成、真实模型或正式性能数据仍标记为未验证。
 
 ## 5. 项目二请求链路
 
@@ -65,5 +65,5 @@ api-testing (项目三) 同时调用项目一、项目二接口，并读取测�
 ## 7. 当前实现状态
 
 - M0 本地工具与数据库环境、M1 项目一、M2 项目二、M3 项目三接口自动化与 JMeter 本地冒烟已完成；验证记录分别见 `docs/m1-verification.md`、`docs/m2-verification.md`、`docs/m3-verification.md`。
-- M4 服务器部署、真实 DeepSeek 低并发联调及正式性能验收尚未开始；正式性能数据不得引用本地冒烟数字。
-- 本机使用 stub 模型完成项目二联调；真实模型效果、时延和服务器性能数字尚未验证。
+- M4 改为本地完整运行与 GitHub 发布：当前不采用服务器部署，真实 DeepSeek 冒烟与 GitHub CI 结果记录见 `docs/m4-local-verification.md`。
+- 本机验证与 GitHub Actions 单测 CI 分工明确；本地 JMeter 冒烟数字不代表正式性能提升。

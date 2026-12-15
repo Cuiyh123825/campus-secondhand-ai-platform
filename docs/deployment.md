@@ -1,35 +1,86 @@
-# 部署说明（本地环境已就绪，服务器待接入）
+# 本地运行与 GitHub 发布
 
-## 本机职责与环境
+项目当前不部署到云服务器。三个项目在本地 Windows 上运行和验收，GitHub 托管一个公开 monorepo 的源码、README 与确定性单元测试 CI。GitHub 不提供 Spring Boot/FastAPI 的在线运行环境；项目三没有常驻服务，“运行”指 Pytest/Allure/JMeter 执行。
 
-本机用于开发、编译、单元测试和本地联调，不作为最终性能证据环境。
+## 本机环境
 
 - 已有 JDK 17：`D:\Java\JDK17`；Maven 3.9.11：`D:\python\Project\Maven\apache-maven-3.9.11`；Python 3.13.1：`D:\python\Python 3.13.1`。
-- 已安装 MySQL 8.0.46、Redis 5.0.14.1、Apache JMeter 5.6.3、Allure CLI 2.32.0，统一位于 `D:\python\Project`。
-- MySQL 和 Redis 仅监听 `127.0.0.1`，不注册 Windows 服务；使用 `deploy/local/start-local.ps1`、`status-local.ps1`、`stop-local.ps1` 启停，使用 `init-local-db.ps1` 幂等初始化库、种子和账号。
-- 本地环境文件位于 `deploy/env/local/`，已被 `.gitignore` 忽略。本地演示实例与测试实例使用不同端口、数据库和 Redis DB，具体映射见 [本地环境说明](../deploy/local/README.md)。
+- 已安装 MySQL 8.0.46、Redis 5.0.14.1、Apache JMeter 5.6.3、Allure CLI 2.32.0，位于 `D:\python\Project`。
+- MySQL 和 Redis 只监听 `127.0.0.1`，不注册 Windows 服务；使用 `deploy/local/start-local.ps1`、`status-local.ps1`、`stop-local.ps1` 启停，`init-local-db.ps1` 幂等初始化库、种子与最小权限账号。
+- 本地环境文件在 `deploy/env/local/`，已被 `.gitignore` 忽略。演示/测试端口、数据库和 Redis DB 的映射见 [本地环境说明](../deploy/local/README.md)。
 - 不使用 Docker。JMeter 与 Allure 由测试命令调用，不常驻。
 
-## 服务器要求
+## 本地演示启动
 
-- Ubuntu 22.04 / 24.04（其他发行版亦可，脚本按实际系统调整），建议 2C4G 起；做压测建议 4C8G 或将压测机与应用机分开。
-- 可 sudo 安装：OpenJDK 17、MySQL 8、Redis、Python 3.10+、JMeter 5.6.x、Allure CLI。
-- 安全组/防火墙只开放必要的应用端口（默认 8080、8000），MySQL 3306 与 Redis 6379 仅本机/内网访问。
-- 服务器可访问 Maven Central / PyPI / DeepSeek API（或提供代理）。
-- 真实 `LLM_API_KEY` 只写入服务器环境文件（权限 600）或密钥管理器，不提交仓库、不写入日志和测试报告。
+以下命令都在仓库根目录执行：
 
-## 部署步骤（后续由 `deploy/server-setup.sh` 自动化）
+```powershell
+# 基础服务
+powershell -ExecutionPolicy Bypass -File .\deploy\local\start-local.ps1
+powershell -ExecutionPolicy Bypass -File .\deploy\local\status-local.ps1
 
-1. 安装依赖服务并启动 MySQL、Redis。
-2. 执行 `deploy/sql` 脚本初始化演示库与测试库，并创建最小权限账号。
-3. 配置 `deploy/env` 模板为服务器实际 `.env`（权限 600，不提交仓库）。
-4. 本机 `mvn package` 后将 jar 同步到服务器，启动 systemd 服务；项目二使用 venv/uvicorn 启动。
-5. 服务器上执行项目三的 pytest、Allure、JMeter 与验收脚本并保存证据。
+# 项目一（演示：8080 / campus_market / Redis DB0）
+powershell -ExecutionPolicy Bypass -File .\deploy\local\run-market-server.ps1 -Environment demo
+
+# 项目二（演示：8000 / campus_market / Redis DB0）
+powershell -ExecutionPolicy Bypass -File .\deploy\local\run-ai-assistant.ps1 -Environment demo
+```
+
+首次或重新初始化数据库时执行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deploy\local\init-local-db.ps1
+```
+
+项目二演示实例默认读取 `deploy/env/local/ai-assistant-demo.env`。真实 DeepSeek 冒烟需要在该未提交文件中设置：
+
+```text
+LLM_BASE_URL=https://api.deepseek.com
+LLM_API_KEY=
+LLM_MODEL=deepseek-chat
+```
+
+在本地未提交的 `ai-assistant-demo.env` 中，把真实 Key 填到 `LLM_API_KEY` 这一项的等号后面。测试和自动化验证默认使用本地 stub（`127.0.0.1:9000`）。Key 只放在未提交的本地环境文件中，不提交仓库、不写入日志或测试报告。
+
+演示启动后可访问：
+
+- 项目一：`http://127.0.0.1:8080/api/health`、Knife4j `http://127.0.0.1:8080/doc.html`
+- 项目二：`http://127.0.0.1:8000/health`、`POST /api/ai/copywriting`、`POST /api/ai/guide`
+
+## 本地测试与清理
+
+项目三集成测试使用独立测试实例：项目一 `8081`、项目二 `8001`、stub `9000`、库 `campus_market_it`、Redis DB1。
+
+```powershell
+# 测试实例
+powershell -ExecutionPolicy Bypass -File .\deploy\local\start-ai-stub.ps1 -Mode normal
+powershell -ExecutionPolicy Bypass -File .\deploy\local\run-market-server.ps1 -Environment test
+powershell -ExecutionPolicy Bypass -File .\deploy\local\run-ai-assistant.ps1 -Environment test
+
+# 项目三全部用例（含 Allure）
+powershell -ExecutionPolicy Bypass -File .\api-testing\scripts\run-tests.ps1 -Suite all
+
+# JMeter 本地冒烟
+powershell -ExecutionPolicy Bypass -File .\api-testing\scripts\run-jmeter.ps1 -Plan all -Threads 1 -Rampup 1 -Duration 3
+```
+
+停止应用与测试实例时按对应终端 `Ctrl+C`；基础服务用 `stop-local.ps1` 停止。详细本地验证见 [本地环境说明](../deploy/local/README.md)、[M1 验证记录](m1-verification.md)、[M2 验证记录](m2-verification.md)、[M3 验证记录](m3-verification.md) 和 [M4 本地验证记录](m4-local-verification.md)。
+
+## GitHub 发布
+
+- 一个公开 monorepo 包含三个项目；`main` 为默认分支，根 README 提供三个项目的目录链接。
+- `.github/workflows/ci.yml` 在 push/pull_request 时运行三个确定性单元测试 job：项目一 `mvn -B test`（JDK 17）、项目二 `python -m pytest`（Python 3.13）、项目三 `python -m pytest tests/unit`（Python 3.13）。CI 不启动 MySQL/Redis，不执行依赖本地服务的集成测试。
+- 推送前确认 `deploy/env/local/`、`.env`、`.tmp/`、`.m2/` 等被忽略；不要把真实 Key、数据库密码或本地环境文件提交到仓库。
+- GitHub 只托管代码、文档和 CI，不托管后端在线服务；项目链接指向仓库内各项目 README。
+
+## 历史/可选部署
+
+`deploy/systemd/` 与旧的 Linux 服务器部署说明不再属于当前验收范围，仅作为后续自行部署时的参考。当前三项目验收以本机演示、本机自动化和 GitHub 单测 CI 为准。
 
 ## 当前状态
 
-- M0：本地工具、数据库、Redis、启停脚本与本地环境模板已就绪。
-- M1：项目一（`market-server`）后端已完成；42 个单元测试通过；本地 8081 测试实例冒烟通过（认证、商品、收藏、留言树、管理员权限、DFA 热更新、Redis 缓存键），验证后已清理测试数据。本地启动入口为 `deploy/local/run-market-server.ps1 -Environment test`。
-- M2：项目二（`ai-assistant`）已完成；41 个单元测试通过；本地 8000/8001 实例分别在演示库/测试库上完成文案、导购、SSE、上下文、敏感词和降级联调，验证后已清理 Redis 上下文并停止应用实例。本地模型使用 stub（`:9000`）；真实 DeepSeek、服务器部署、systemd 与正式验收待 M4。
-- M3：项目三（`api-testing`）接口自动化与基础性能测试框架已在本地完成并验证；45 个测试通过（框架单测 9、P1/P2 集成 36），Allure 报告已生成，JMeter 3 个计划以 1 线程冒烟通过；本地验证记录见 `docs/m3-verification.md`。Gitee Actions 模板因无远端尚未执行，正式压测、真实 DeepSeek 联调与服务器验收待 M4。
-- 服务器尚未接入；部署脚本、systemd 单元与正式验收记录在后续里程碑补齐，未实际执行前均标记为“待验证”。
+- M0：本地工具、数据库、Redis、启停脚本与本地环境模板就绪。
+- M1：项目一后端完成，42 个单元测试通过，已做本地接口冒烟。
+- M2：项目二完成，41 个单元测试通过，已用 stub 完成本地接口联调。
+- M3：项目三完成，45 个自动化测试通过，Allure 结果已生成，JMeter 本地冒烟通过。
+- M4：本地完整运行、真实 DeepSeek 冒烟和 GitHub 发布进行中；实际执行结果记录在 [M4 本地验证记录](m4-local-verification.md)。

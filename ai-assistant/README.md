@@ -76,6 +76,6 @@ tools/stub_llm.py   本地/测试用 stub 模型服务
 tests/              单元测试
 ```
 
-## 服务器运行
+## 模型配置
 
-环境变量见 [部署环境模板](../deploy/env/ai-assistant.env.example)。`LLM_BASE_URL` 指向 OpenAI 兼容接口，`LLM_API_KEY` 只放在服务器环境文件（权限 600）或密钥管理器中，不提交仓库、不写入日志或测试报告。真实 DeepSeek 低并发冒烟属于 M4 服务器验收，本机尚未执行。
+环境变量见 [环境配置模板](../deploy/env/ai-assistant.env.example)。真实 DeepSeek 冒烟时，将 `LLM_BASE_URL` 指向 `https://api.deepseek.com`，并把 `LLM_API_KEY` 写入未提交的 `deploy/env/local/ai-assistant-demo.env`；Key 不提交仓库、不写入日志或测试报告。测试实例固定使用本地 stub，不依赖真实 Key。项目在本地运行，不依赖服务器部署。

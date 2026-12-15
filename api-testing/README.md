@@ -1,6 +1,6 @@
 # 项目三：Web 与 AI 接口自动化及基础性能测试框架
 
-Python + Pytest + requests + Allure + YAML + JSON Schema + PyMySQL；JMeter 压测计划与服务端执行。
+Python + Pytest + requests + Allure + YAML + JSON Schema + PyMySQL；JMeter 压测计划与本地执行。
 
 ## 当前状态：M3 本地实现与验证完成
 
@@ -10,9 +10,9 @@ Python + Pytest + requests + Allure + YAML + JSON Schema + PyMySQL；JMeter 压�
 - `APIClient`（JSON 请求、Bearer token、SSE 流）、`DBClient`（只允许测试库）、JSON Schema 校验、YAML 数据、SSE 解析、脱敏、日志；
 - P1 认证/商品/收藏/留言/敏感词管理员用例，响应 Schema 与数据库落库断言；
 - P2 文案/导购正常、参数异常、敏感词、模型错误、非法 JSON 重试、超时、无结果、SSE 正常/降级/中途断开用例；
-- Allure 报告、3 个 JMeter 计划、JMeter/测试 Runner 与 Gitee Actions 单测模板。
+- Allure 报告、3 个 JMeter 计划、JMeter/测试 Runner 与 GitHub Actions 单测 CI。
 
-本地集成测试 36 个、框架单元测试 9 个，合计 45 个通过；详情见 [M3 本地验证记录](../docs/m3-verification.md)。服务器 M4 真实 DeepSeek、正式压测和 CI 执行仍待验证。
+本地集成测试 36 个、框架单元测试 9 个，合计 45 个通过；详情见 [M3 本地验证记录](../docs/m3-verification.md)。集成测试依赖本地服务；GitHub Actions 只运行不依赖外部服务的确定性单测。
 
 ## 目录
 
@@ -63,7 +63,7 @@ Runner 会加载 `deploy/env/local/api-testing.env`，用显式 `-c api-testing/
 powershell -ExecutionPolicy Bypass -File .\api-testing\scripts\run-jmeter.ps1 -Plan all -Threads 1 -Rampup 1 -Duration 1
 ```
 
-计划与参数说明见 [perf/README.md](perf/README.md)。本地只做 1 线程冒烟；正式并发、缓存开关、索引对比和响应分位数据在服务器 M4 采集，**不会把本地 spike 写成性能结论**。
+计划与参数说明见 [perf/README.md](perf/README.md)。本地只做 1 线程冒烟；当前项目不包含服务器压测环境，**不会把本地 spike 写成性能结论**。若后续需要正式性能数据，应单独准备压测环境、数据量与并发方案。
 
 ## 覆盖要点
 
@@ -75,6 +75,6 @@ powershell -ExecutionPolicy Bypass -File .\api-testing\scripts\run-jmeter.ps1 -P
 - 项目二文案生成、导购查询、降级、SSE 事件顺序、无结果、敏感词、stub 错误/超时模式；
 - DBClient 在连接前拒绝 `campus_market` 等非测试库；用例结束通过 fixture 清理自己创建的数据。
 
-## CI 模板
+## CI
 
-[Gitee Actions 模板](../.gitee/workflows/api-testing.yml) 仅执行框架单元测试。由于当前仓库尚未配置远端，也没有推送过，该模板标记为“待验证”；服务器上的集成测试与 M4 验收另行执行。
+[GitHub Actions 工作流](../.github/workflows/ci.yml) 与项目一、项目二的单测一起运行：项目三 job 只执行框架单元测试，不连接 MySQL/Redis。需要本地服务与 test 实例的 36 个集成测试继续由 `run-tests.ps1` 在本地执行。

@@ -36,12 +36,12 @@ powershell -ExecutionPolicy Bypass -File .\api-testing\scripts\run-jmeter.ps1 -P
 | 关键词搜索 | 1350 | 1 ms | 56 ms | 0% |
 | AI 导购（非流式，stub） | 9 | 349 ms | 397 ms | 0% |
 
-这些数字只用于确认 JMeter 计划可执行、请求链路通、测试实例可正常响应；**不是正式性能提升数据**。正式并发、缓存开关、索引对比、服务器资源监控和真实 DeepSeek 低并发验收留待 M4。
+这些数字只用于确认 JMeter 计划可执行、请求链路通、测试实例可正常响应；**不是正式性能提升数据**。当前项目不包含服务器压测环境，正式并发、缓存开关、索引对比和 Redis/MySQL 资源监控不在本次验收范围。
 
 ## 清理与限制
 
 - 验证后测试库恢复为：测试用户 0、商品 0、收藏 0、留言 0、管理员 1、基础敏感词 8；Redis DB1 已清空（DBSIZE=0）。
 - 项目一/项目二 test 实例与 stub 均已停止（8081/8001/9000 无监听）；MySQL/Redis 基础服务保留运行。
-- 本地 JMeter 使用 stub 与单线程；真实模型超时、服务器网络、systemd 与正式压力数据未在本机验证。
-- Gitee Actions 模板已提交到 `.gitee/workflows/api-testing.yml`，但仓库尚无远端、未实际执行，标记为待验证。
-- 本记录不替代 M4 服务器验收。
+- 本地 JMeter 使用 stub 与单线程；真实模型超时和正式压力数据未在本机验证。
+- GitHub Actions 单测 CI 配置在 `.github/workflows/ci.yml`，需推送后查看实际结果；集成测试仍由本地 `run-tests.ps1` 执行。
+- 当前项目改为本地完整运行与 GitHub 发布，后续验证记录见 [M4 本地验证记录](m4-local-verification.md)。

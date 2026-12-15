@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  market-server:
+    name: market-server unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Run market-server tests
+        working-directory: market-server
+        run: mvn -B test
+
+  ai-assistant:
+    name: ai-assistant unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install dependencies
+        working-directory: ai-assistant
+        run: pip install -r requirements.txt
+      - name: Run ai-assistant tests
+        working-directory: ai-assistant
+        run: python -m pytest -q
+
+  api-testing:
+    name: api-testing unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install dependencies
+        working-directory: api-testing
+        run: pip install -r requirements.txt
+      - name: Run api-testing unit tests
+        working-directory: api-testing
+        run: python -m pytest tests/unit -q

@@ -47,6 +47,6 @@ powershell -ExecutionPolicy Bypass -File .\deploy\local\run-market-server.ps1 -E
 
 统一响应、错误码、鉴权与端点见 [接口契约](../docs/api-contract.md)；表结构见 [数据库设计](../docs/db-schema.md)。
 
-## 服务器运行
+## 运行环境
 
-依赖 MySQL 8 与 Redis；环境变量见 [部署环境模板](../deploy/env/market-server.env.example)。服务器部署与正式验收待 M4。
+依赖 MySQL 8 与 Redis；环境变量见 [环境模板](../deploy/env/market-server.env.example)。演示与测试实例由 `deploy/local` 脚本在本地启动，不需要服务器部署。

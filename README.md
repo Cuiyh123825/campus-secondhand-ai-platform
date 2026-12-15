@@ -1,19 +1,29 @@
 # 校园二手交易平台项目组
 
+[![CI](https://github.com/Cuiyh123825/campus-secondhand-ai-platform/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Cuiyh123825/campus-secondhand-ai-platform/actions/workflows/ci.yml)
+
 面向校园场景的二手闲置交易平台后端，以及围绕它建设的轻量 AI 应用与接口自动化/性能测试框架。
 
 | 目录 | 项目 | 技术栈 | 运行位置 |
 | --- | --- | --- | --- |
-| [market-server](market-server/README.md) | 项目一：校园二手闲置交易平台（后端） | Spring Boot、MyBatis-Plus、MySQL、Redis、JWT、DFA、JUnit5 + Mockito、Knife4j | 本机开发 / Linux 服务器 |
-| [ai-assistant](ai-assistant/README.md) | 项目二：二手交易 AI 智能导购与商品文案助手 | FastAPI、DeepSeek（OpenAI 兼容接口）、PyMySQL、Redis、SSE | 本机开发 / Linux 服务器 |
-| [api-testing](api-testing/README.md) | 项目三：Web 与 AI 接口自动化及基础性能测试框架 | Pytest、requests、Allure、YAML、PyMySQL、JSON Schema、JMeter | 本机单测 / 服务器集成执行 |
+| [market-server](market-server/README.md) | 项目一：校园二手闲置交易平台（后端） | Spring Boot、MyBatis-Plus、MySQL、Redis、JWT、DFA、JUnit5 + Mockito、Knife4j | 本地演示 / GitHub 托管 |
+| [ai-assistant](ai-assistant/README.md) | 项目二：二手交易 AI 智能导购与商品文案助手 | FastAPI、DeepSeek（OpenAI 兼容接口）、PyMySQL、Redis、SSE | 本地演示 / GitHub 托管 |
+| [api-testing](api-testing/README.md) | 项目三：Web 与 AI 接口自动化及基础性能测试框架 | Pytest、requests、Allure、YAML、PyMySQL、JSON Schema、JMeter | 本地测试 / GitHub CI |
 
-## 当前状态：M0 本地环境、M1 项目一后端、M2 项目二与 M3 项目三自动化/性能测试
+## 仓库与项目链接
+
+- GitHub 仓库：<https://github.com/Cuiyh123825/campus-secondhand-ai-platform>
+- 项目一：<https://github.com/Cuiyh123825/campus-secondhand-ai-platform/tree/main/market-server>
+- 项目二：<https://github.com/Cuiyh123825/campus-secondhand-ai-platform/tree/main/ai-assistant>
+- 项目三：<https://github.com/Cuiyh123825/campus-secondhand-ai-platform/tree/main/api-testing>
+
+## 当前状态：M0-M3 完成，M4 本地验证完成、GitHub 发布进行中
 
 - 本地 MySQL 8.0.46、Redis 5.0.14.1、JMeter 5.6.3、Allure 2.32.0 已安装在 `D:\python\Project`，启停脚本、演示库/测试库、最小权限账号和本地环境文件已就绪。
 - 项目一（M1）已完成：JWT 登录鉴权、商品分页/搜索/上下架、收藏、扁平化留言、DFA 敏感词热更新、Redis 商品缓存、统一异常与响应、Knife4j、JUnit5 + Mockito；42 个单元测试通过，本地 8081 测试实例冒烟通过，验证后已清理测试数据。
 - 项目二（M2）已完成：AI 商品文案生成、基于规则提取与数据库条件检索的轻量导购、SSE 流式输出、Redis 对话上下文、敏感词输入拦截与流式输出过滤、模型失败降级、stub 模型与 41 个单元测试；本地 8000/8001 实例已联调，验证后已清理 Redis 上下文并停止应用实例。
-- 项目三（M3）已完成：Pytest 接口自动化、JSON Schema 与数据库落库断言、AI 文案/导购异常与 SSE 专项测试、Allure 报告、JMeter 计划和单测 CI 模板；本地 45 个测试通过（框架单测 9、集成 36），JMeter 已用 1 线程冒烟通过；服务器正式压测与真实 DeepSeek 验收（M4）待执行。
+- 项目三（M3）已完成：Pytest 接口自动化、JSON Schema 与数据库落库断言、AI 文案/导购异常与 SSE 专项测试、Allure 报告、JMeter 计划和 GitHub Actions 单测 CI；本地 45 个测试通过（框架单测 9、集成 36），JMeter 已用 1 线程冒烟通过。
+- M4 本地验证：项目一 42、项目二 41、项目三 45 个自动化测试通过；demo 8080/8000 可访问，真实 DeepSeek 文案、导购非流式与 SSE 冒烟通过；本地真实模型结果见 [M4 本地验证记录](docs/m4-local-verification.md)。
 
 ## 文档
 
@@ -24,6 +34,7 @@
 - [M1 本地验证记录](docs/m1-verification.md)
 - [M2 本地验证记录](docs/m2-verification.md)
 - [M3 本地验证记录](docs/m3-verification.md)
+- [M4 本地验证与 GitHub 发布记录](docs/m4-local-verification.md)
 - [本地 Windows 基础环境](deploy/local/README.md)
 
 ## 本地验证命令
@@ -67,4 +78,5 @@ powershell -ExecutionPolicy Bypass -File .\api-testing\scripts\run-jmeter.ps1 -P
 ## 约束
 
 - 不提交 `.env`、本地环境文件、API Key、数据库密码、`target/`、`.venv/`、`.m2/`。
-- 未实际执行的行为（服务器部署、真实模型输出、CI、压测数字）不写成已完成。
+- 不依赖云服务器；应用在本地运行，GitHub 负责源码、README 与单测 CI，不提供后端在线运行环境。
+- 未实际执行的行为（真实模型输出、GitHub CI 结果、正式性能数据）不写成已完成。
