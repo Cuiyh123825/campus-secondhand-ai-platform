@@ -63,6 +63,7 @@ powershell -ExecutionPolicy Bypass -File .\deploy\local\init-local-db.ps1
 | 项目二 demo | 8000 | `campus_market` | 0 | `deploy\env\local\ai-assistant-demo.env` |
 | 项目二 test | 8001 | `campus_market_it` | 1 | `deploy\env\local\ai-assistant-test.env` |
 | 项目三 | — | `campus_market_it` | — | `deploy\env\local\api-testing.env` |
+| 可视化前端 | 5173 | 通过 Vite 代理访问 demo 8080/8000 | — | `web-client\.env.development` |
 
 真实 DeepSeek Key 不写入仓库；本地演示冒烟时将 Key 填入未提交的 `ai-assistant-demo.env`，本地测试固定使用 stub（`ai-assistant-test.env` 指向 `127.0.0.1:9000`）。
 
@@ -95,6 +96,30 @@ powershell -ExecutionPolicy Bypass -File .\deploy\local\run-ai-assistant.ps1 -En
 - stub 支持 `normal`、`slow`、`error`、`bad_json`、`disconnect`；`slow` 可通过 `-Delay` 指定额外延迟（秒）。
 - 本地模型 Key 仅用于本地冒烟；不提交仓库、不回显。
 - 本地验证记录见 `docs\m2-verification.md`；真实模型与 GitHub 发布见 `docs\m4-local-verification.md`。
+
+## 启动可视化前端
+
+先按上面的说明启动项目一 demo（8080）和项目二 demo（8000），再在仓库根目录执行：
+
+```powershell
+cd web-client
+npm install
+npm run dev
+```
+
+- 浏览器打开 <http://127.0.0.1:5173>；AI 页面为 `/#/ai/guide` 和 `/#/ai/copywriting`。
+- Vite 代理把 `/api` 转发到项目一 8080，把 `/ai-api` 和 `/ai-health` 转发到项目二 8000，不需要改后端 CORS。
+- 前端页面覆盖市集、商品详情/发布/编辑/下架、收藏、留言、登录注册、AI 导购、AI 文案和项目总览。
+- 测试与构建：
+
+```powershell
+npm run type-check
+npm run test:unit
+npm run build
+npm run build:pages
+```
+
+- 本地验证与截图见 `docs\m5-visualization.md`；GitHub Pages 工作流已配置自动启用尝试（若仓库策略要求手动，则启用 Source=GitHub Actions）。
 
 ## 运行项目三
 

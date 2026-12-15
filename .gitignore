@@ -1,3 +1,8 @@
+# Web / Node
+node_modules/
+dist/
+coverage/
+
 # Python
 .venv/
 __pycache__/
@@ -19,6 +24,8 @@ pytest-cache-files-*/
 # Local runtime / secrets
 .env
 .env.*
+!web-client/.env.development
+!web-client/.env.showcase
 *.local
 deploy/env/local/
 *.log

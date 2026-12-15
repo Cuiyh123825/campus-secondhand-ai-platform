@@ -1,0 +1,69 @@
+# M5 可视化体验站验证记录
+
+记录日期：2026-12-15（Asia/Shanghai）。本记录对应会话中的 M5 里程碑，前端源码位于 `web-client/`。
+
+## 目标
+
+在不改项目一、项目二接口和数据库结构的前提下，用 Vue 3 搭建统一可视化体验站：本地模式连接 demo 后端，覆盖市集、登录注册、发布/编辑/下架、收藏、留言、AI 导购和 AI 文案；同时为 GitHub Pages 提供不依赖后端的静态作品展示页。
+
+## 本地联调
+
+启动方式：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deploy\local\start-local.ps1
+powershell -ExecutionPolicy Bypass -File .\deploy\local\run-market-server.ps1 -Environment demo
+powershell -ExecutionPolicy Bypass -File .\deploy\local\run-ai-assistant.ps1 -Environment demo
+cd web-client
+npm install
+npm run dev
+```
+
+验证结果：
+
+- MySQL 3306、Redis 6379、项目一 8080、项目二 8000 均正常；`GET /api/products` 在 8080 返回在售商品，`GET /health` 在 8000 返回正常。
+- 前端 dev server 在 <http://127.0.0.1:5173> 可访问；Vite 代理把 `/api` 转到 8080、`/ai-api` 转到 8000 的 `/api`、`/ai-health` 转到 8000 的 `/health`。
+- 已用无头 Chrome 截图检查首页、市集、项目总览、登录、AI 导购、AI 文案页面，页面内容与样式均正常。
+- 登录/注册页可进入；登录后路由守卫与 token 持久化逻辑由 Vitest 覆盖，真实接口的 401 行为与项目一契约一致。
+- AI 导购的流式展示依赖 `meta/delta/done` 事件；后端失败时的 `fallback/error` 事件会被前端转成降级/错误提示。
+- 注意：前端 hash 路由的 AI 页面路径是 `/#/ai/guide` 和 `/#/ai/copywriting`（不是 `/ai-guide`）。
+
+截图：
+
+![首页](assets/m5-home.png)
+
+![市集](assets/m5-market.png)
+
+![AI 导购](assets/m5-guide.png)
+
+![项目总览](assets/m5-projects.png)
+
+## 自动化验证
+
+| 检查 | 结果 |
+| --- | --- |
+| `npm run type-check` | 通过 |
+| `npm run test:unit` | 4 个文件、29 个用例全部通过 |
+| `npm run build` | 通过，1657 个模块，主 bundle 约 135KB（gzip 51.7KB） |
+| `npm run build:pages` | 通过，showcase 构建生成到 `dist/` |
+| 前端 Vitest 覆盖 | HTTP 客户端/401、SSE 帧解析、auth store、表单校验 |
+
+全仓库验证口径：项目一 42、项目二 41、项目三 45、前端 29，共 **157** 个自动化用例。GitHub Actions CI 的 `web-client` job 运行 type-check、29 个 Vitest 和普通构建；项目三 CI 仍只跑不依赖外部服务的单测。
+
+## GitHub Pages
+
+- 工作流：`.github/workflows/pages.yml`；静态构建命令 `npm ci && npm run build:pages`，产物为 `web-client/dist`。
+- 目标站点：<https://cuiyh123825.github.io/campus-secondhand-ai-platform/>。
+- 静态构建已在本地 `vite preview --mode showcase` 验证：站点位于 `/campus-secondhand-ai-platform/` 子路径，首页 200，访问 `#/market` 会被守卫重定向回首页（showcase 不调用后端）。
+- showcase 模式（`VITE_SHOWCASE=1`）基础路径为 `/campus-secondhand-ai-platform/`，使用 hash 路由；只允许首页与项目总览，其他路由回到首页；使用演示商品和演示统计数据，不发起 API 请求。
+- 权限边界：GitHub Pages 只托管静态前端，不代理项目一/项目二，因此线上站点展示的是作品说明与演示界面，完整互动需按 README 在本机启动 demo 服务。
+- 验证时仓库的 Pages 尚未启用（GitHub Pages API 返回 404）。Pages 工作流已配置 `actions/configure-pages` 的 `enablement: true`，会在首次运行尝试自动启用；如果仓库策略要求手动操作，需要将 `Settings → Pages` 的 **Build and deployment / Source** 设为 **GitHub Actions** 后重新运行工作流。
+
+showcase 静态首页：
+
+![Showcase 首页](assets/m5-showcase-home.png)
+- 安全：`deploy/env/local/`、真实 DeepSeek Key、数据库密码不进入构建；`.env.showcase` 只包含站点模式和基础路径等非敏感配置。
+
+## 结论
+
+M5 的本地前端功能、单测、两种构建和本地页面验证均已完成；GitHub Pages 工作流已准备好，并在首次运行时尝试自动启用 Pages。线上站点未实际部署前，本记录不把 Pages 访问写成已通过。

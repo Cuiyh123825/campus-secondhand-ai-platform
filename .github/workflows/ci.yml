@@ -51,3 +51,26 @@ jobs:
       - name: Run api-testing unit tests
         working-directory: api-testing
         run: python -m pytest tests/unit -q
+
+  web-client:
+    name: web-client checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web-client/package-lock.json
+      - name: Install dependencies
+        working-directory: web-client
+        run: npm ci
+      - name: Type-check
+        working-directory: web-client
+        run: npm run type-check
+      - name: Run unit tests
+        working-directory: web-client
+        run: npm run test:unit
+      - name: Build
+        working-directory: web-client
+        run: npm run build
