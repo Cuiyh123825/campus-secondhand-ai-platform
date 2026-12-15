@@ -1,5 +1,5 @@
 -- 演示数据：仅执行到演示库 campus_market
--- 演示账号：demo / 123456（BCrypt 哈希在 M1 阶段用实际依赖复核）
+-- 演示账号：demo / admin123（BCrypt 哈希在 M1 阶段用实际依赖复核）
 SET NAMES utf8mb4;
 
 INSERT IGNORE INTO `user` (id, username, password_hash, nickname, role)

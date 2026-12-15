@@ -81,12 +81,18 @@ showcase 静态首页：
 
 ## 线上部署验证
 
-- 首次 Pages 部署验证（commit `6c8ed80`）：工作流 run `49517919917` 成功，站点 <https://cuiyh123825.github.io/campus-secondhand-ai-platform/> 返回 HTTP 200，页面标题为“校园二手集市 · 让闲置遇见下一位同学”，入口 JS 资源返回 HTTP 200；线上首页渲染与本地 `build:pages` 一致。
+- 首次 Pages 部署验证（视觉改版前，commit `6c8ed80`）：工作流 run `49517919917` 成功，站点 <https://cuiyh123825.github.io/campus-secondhand-ai-platform/> 返回 HTTP 200，当时页面标题为“校园二手集市 · 让闲置遇见下一位同学”，入口 JS 资源返回 HTTP 200；线上首页渲染与本地 `build:pages` 一致。
 - 同一提交的 CI run `49517920068` 成功，4 个 job 全绿。
 - GitHub Pages 只托管静态 showcase；本地完整 demo 的运行方式见 [README](../README.md) 和 [本地脚本说明](../deploy/local/README.md)。
+
+### 视觉改版后再次验证（commit `4308b54`）
+
+- CI run [49523726928](https://github.com/Cuiyh123825/campus-secondhand-ai-platform/actions/runs/49523726928) 成功，4 个 job 全绿；Pages run [49523727141](https://github.com/Cuiyh123825/campus-secondhand-ai-platform/actions/runs/49523727141) 成功。
+- 线上站点返回 HTTP 200，页面标题为“校园二手交易平台”；入口资源 `/assets/index-bKfFijr7.js` 和 `/assets/index-COUHbDNC.css` 均返回 HTTP 200。
+- 无头 Chrome 渲染线上首页确认已切换到新视觉；首页右侧的展示截图使用更新后的商品列表页面，视觉改版在本地构建与线上站点一致。
 
 - 安全：`deploy/env/local/`、真实 DeepSeek Key、数据库密码不进入构建；`.env.showcase` 只包含站点模式和基础路径等非敏感配置。
 
 ## 结论
 
-M5 的本地前端功能、单测、两种构建、本地页面验证和 GitHub Pages 线上部署验证均已完成；GitHub Pages 已启用（Source=GitHub Actions），线上站点可访问。后续文档或前端变更仍由 Pages 工作流自动部署，结果以最新一次 GitHub Actions 的 Pages 工作流为准。
+M5 的本地前端功能、单测、两种构建、本地页面验证和 GitHub Pages 线上部署验证均已完成；2026-12-15 完成“去 AI 化”视觉改版，改版提交 `4308b54` 的 CI 与 Pages 工作流均通过，线上站点已使用新视觉。GitHub Pages 已启用（Source=GitHub Actions），线上站点可访问。后续文档或前端变更仍由 Pages 工作流自动部署，结果以最新一次 GitHub Actions 的 Pages 工作流为准。
