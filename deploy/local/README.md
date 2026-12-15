@@ -75,3 +75,23 @@ powershell -ExecutionPolicy Bypass -File .\deploy\local\run-market-server.ps1 -E
 ```
 
 脚本读取未提交的 `deploy\env\local\market-server-*.env`，以前台方式启动并加载对应环境变量；默认 `test`（8081 / `campus_market_it` / Redis DB1），传 `-Environment demo` 使用 8080 / `campus_market` / Redis DB0。按 `Ctrl+C` 停止。
+
+## 启动项目二
+
+项目二依赖本地 MySQL/Redis，并需要一个 OpenAI 兼容的模型服务。本地未配置真实 Key 时使用 stub：
+
+```powershell
+# 终端 1：stub 模型，127.0.0.1:9000
+powershell -ExecutionPolicy Bypass -File .\deploy\local\start-ai-stub.ps1 -Mode normal
+
+# 终端 2：演示实例（8000 / campus_market / Redis DB0）
+powershell -ExecutionPolicy Bypass -File .\deploy\local\run-ai-assistant.ps1 -Environment demo
+
+# 或测试实例（8001 / campus_market_it / Redis DB1）
+powershell -ExecutionPolicy Bypass -File .\deploy\local\run-ai-assistant.ps1 -Environment test
+```
+
+- 两个应用脚本都读取未提交的 `deploy\env\local\ai-assistant-*.env`，以前台方式运行；按 `Ctrl+C` 停止。
+- stub 支持 `normal`、`slow`、`error`、`bad_json`、`disconnect`；`slow` 可通过 `-Delay` 指定额外延迟（秒）。
+- 本地模型 Key 仅用于临时冒烟，正式验收以服务器环境为准。
+- 本地验证记录见 `docs\m2-verification.md`。

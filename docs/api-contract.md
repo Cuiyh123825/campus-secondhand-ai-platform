@@ -24,8 +24,9 @@
 | 40401 | 资源不存在 |
 | 40901 | 数据冲突（如用户名已存在） |
 | 50000 | 服务器内部错误 |
+| 50300 | 依赖服务暂不可用（如 AI 服务数据库不可用） |
 
-HTTP 状态码与业务语义一致：参数错误 400、未认证 401、无权限 403、不存在 404、冲突 409、内部错误 500。敏感词命中返回 HTTP 400 + code 40001。
+HTTP 状态码与业务语义一致：参数错误 400、未认证 401、无权限 403、不存在 404、冲突 409、内部错误 500、依赖不可用 503。敏感词命中返回 HTTP 400 + code 40001。
 
 ### 分页
 
@@ -140,6 +141,8 @@ JWT 载荷包含 `userId`、`username`、`role`、`exp`；服务端通过拦截�
 }
 ```
 
+`degraded=true` 表示价格样本不足、模型调用失败或模型 JSON 解析失败；此时仍返回可用的标题、描述和价格区间。
+
 ### 导购请求
 
 ```json
@@ -163,6 +166,8 @@ JWT 载荷包含 `userId`、`username`、`role`、`exp`；服务端通过拦截�
 }
 ```
 
+`degraded=true` 表示没有匹配商品、模型调用失败或模型回答为空；无匹配商品时不会调用模型。
+
 ### SSE 事件
 
 `Content-Type: text/event-stream; charset=utf-8`
@@ -181,4 +186,6 @@ data: {"conversationId":"uuid","finishReason":"stop"}
 - `meta` 总是在最前面，商品卡片来自数据库查询结果。
 - 上游在首字前失败时发送 `event: fallback`，data 含 `message` 与 `products`，随后发送 `done`。
 - 流中途失败发送 `event: error`，data 含 `message`，随后发送 `done`。
+- `done` 的 `finishReason` 取值为 `stop`（正常结束）、`fallback`（首字前降级）或 `error`（已输出后失败）。
+- 模型输出经敏感词过滤后下发，命中的词替换为 `***`。
 - 敏感词输入在建立 SSE 之前以 HTTP 400 + code 40001 拒绝。

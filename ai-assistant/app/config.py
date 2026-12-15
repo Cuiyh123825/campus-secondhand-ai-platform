@@ -4,12 +4,16 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    app_port: int = 8000
+
     llm_base_url: str = "https://api.deepseek.com"
     llm_api_key: str = ""
     llm_model: str = "deepseek-chat"
     llm_connect_timeout_seconds: float = 5.0
-    llm_read_timeout_seconds: float = 20.0
-    llm_total_timeout_seconds: float = 30.0
+    llm_first_token_timeout_seconds: float = 20.0
+    llm_read_timeout_seconds: float = 30.0
+    llm_total_timeout_seconds: float = 60.0
+    llm_copywriting_total_timeout_seconds: float = 30.0
 
     db_host: str = "127.0.0.1"
     db_port: int = 3306

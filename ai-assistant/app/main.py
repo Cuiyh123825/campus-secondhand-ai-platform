@@ -1,21 +1,164 @@
-from fastapi import FastAPI
+from __future__ import annotations
 
-from app.config import settings
+import logging
+from contextlib import asynccontextmanager
+from dataclasses import dataclass
+from typing import Any
 
-app = FastAPI(
-    title="二手交易 AI 智能导购与商品文案助手",
-    version="0.1.0",
-)
+from fastapi import Depends, FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, StreamingResponse
+
+from app.config import Settings
+from app.context import ConversationContext
+from app.copywriting import CopywritingService
+from app.db import Database
+from app.errors import ApiError, DatabaseUnavailable, envelope
+from app.guide import GuideService
+from app.llm import LLMClient
+from app.schemas import CopywritingRequest, GuideRequest
+from app.sensitive import SensitiveWordService
+
+logger = logging.getLogger(__name__)
 
 
-@app.get("/health")
-def health() -> dict:
-    return {
-        "code": 0,
-        "message": "ok",
-        "data": {
-            "status": "UP",
-            "service": "ai-assistant",
-            "model": settings.llm_model,
-        },
-    }
+@dataclass
+class Services:
+    settings: Settings
+    db: Any
+    sensitive: Any
+    context: Any
+    llm: Any
+
+    async def start(self) -> None:
+        await self.sensitive.start()
+
+    async def stop(self) -> None:
+        await self.sensitive.stop()
+        await self.context.close()
+
+
+def build_services(settings: Settings | None = None) -> Services:
+    settings = settings or Settings()
+    db = Database(settings)
+    return Services(
+        settings=settings,
+        db=db,
+        sensitive=SensitiveWordService(db, settings.sensitive_refresh_seconds),
+        context=ConversationContext(settings.redis_url),
+        llm=LLMClient(settings),
+    )
+
+
+def get_services(request: Request) -> Services:
+    return request.app.state.services
+
+
+def success(data: object) -> dict:
+    return envelope(0, "ok", data)
+
+
+def create_app(services: Services | None = None) -> FastAPI:
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        active_services = services or build_services()
+        await active_services.start()
+        app.state.services = active_services
+        try:
+            yield
+        finally:
+            await active_services.stop()
+
+    app = FastAPI(
+        title="校园二手交易 AI 导购与文案助手",
+        version="0.2.0",
+        description="基于二手交易业务的轻量 AI 文案生成与规则检索导购服务",
+        lifespan=lifespan,
+    )
+
+    @app.exception_handler(ApiError)
+    async def api_error_handler(_: Request, exc: ApiError) -> JSONResponse:
+        return JSONResponse(
+            status_code=exc.http_status,
+            content=envelope(exc.code, exc.message, exc.data),
+        )
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error_handler(_: Request, exc: RequestValidationError) -> JSONResponse:
+        errors = exc.errors()
+        first = errors[0] if errors else {}
+        location = ".".join(
+            str(part)
+            for part in first.get("loc", [])
+            if part not in {"body", "query", "path"}
+        )
+        message = "参数校验失败"
+        if location:
+            message += f"：{location}"
+        detail = first.get("msg")
+        if detail:
+            message += f" {detail}"
+        return JSONResponse(status_code=400, content=envelope(40000, message))
+
+    @app.exception_handler(DatabaseUnavailable)
+    async def database_error_handler(_: Request, __: DatabaseUnavailable) -> JSONResponse:
+        logger.warning("数据库不可用，P2 请求返回 50300")
+        return JSONResponse(
+            status_code=503,
+            content=envelope(50300, "数据库暂不可用"),
+        )
+
+    @app.exception_handler(Exception)
+    async def unhandled_error_handler(_: Request, exc: Exception) -> JSONResponse:
+        logger.exception("AI 服务未处理异常: %s", type(exc).__name__)
+        return JSONResponse(status_code=500, content=envelope(50000, "服务内部错误"))
+
+    @app.get("/health")
+    async def health(services: Services = Depends(get_services)) -> dict:
+        return success(
+            {
+                "status": "UP",
+                "service": "ai-assistant",
+                "model": services.settings.llm_model,
+            }
+        )
+
+    @app.post("/api/ai/copywriting")
+    async def copywriting(
+        payload: CopywritingRequest,
+        services: Services = Depends(get_services),
+    ) -> dict:
+        result = await CopywritingService(
+            db=services.db,
+            llm=services.llm,
+            sensitive=services.sensitive,
+            settings=services.settings,
+        ).generate(payload)
+        return success(result.model_dump(mode="json", by_alias=True))
+
+    @app.post("/api/ai/guide")
+    async def guide(
+        payload: GuideRequest,
+        services: Services = Depends(get_services),
+    ):
+        service = GuideService(
+            db=services.db,
+            llm=services.llm,
+            sensitive=services.sensitive,
+            context=services.context,
+            settings=services.settings,
+        )
+        plan = await service.prepare(payload)
+        if payload.stream:
+            return StreamingResponse(
+                service.stream_events(plan),
+                media_type="text/event-stream",
+                headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+            )
+        result = await service.non_stream(plan)
+        return success(result.model_dump(mode="json", by_alias=True))
+
+    return app
+
+
+app = create_app()
