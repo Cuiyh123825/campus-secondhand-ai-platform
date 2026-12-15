@@ -43,5 +43,5 @@ powershell -ExecutionPolicy Bypass -File .\api-testing\scripts\run-jmeter.ps1 -P
 - 验证后测试库恢复为：测试用户 0、商品 0、收藏 0、留言 0、管理员 1、基础敏感词 8；Redis DB1 已清空（DBSIZE=0）。
 - 项目一/项目二 test 实例与 stub 均已停止（8081/8001/9000 无监听）；MySQL/Redis 基础服务保留运行。
 - 本地 JMeter 使用 stub 与单线程；真实模型超时和正式压力数据未在本机验证。
-- GitHub Actions 单测 CI 配置在 `.github/workflows/ci.yml`，需推送后查看实际结果；集成测试仍由本地 `run-tests.ps1` 执行。
+- GitHub Actions 单测 CI 配置在 `.github/workflows/ci.yml`；首次推送后 [run 49506204843](https://github.com/Cuiyh123825/campus-secondhand-ai-platform/actions/runs/49506204843) 的三个 job 通过；集成测试仍由本地 `run-tests.ps1` 执行。
 - 当前项目改为本地完整运行与 GitHub 发布，后续验证记录见 [M4 本地验证记录](m4-local-verification.md)。

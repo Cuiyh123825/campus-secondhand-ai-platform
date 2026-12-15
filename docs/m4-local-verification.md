@@ -21,9 +21,9 @@
 
 ## GitHub 发布
 
-- 发布仓库为 <https://github.com/Cuiyh123825/campus-secondhand-ai-platform>，默认分支 `main`。
+- 发布仓库为 <https://github.com/Cuiyh123825/campus-secondhand-ai-platform>，默认分支 `main`；首次发布提交 `cdc7e46`。
 - `.github/workflows/ci.yml` 在 push/pull_request 时运行三个确定性单测 job；不启动 MySQL/Redis，不执行集成测试。
-- CI 实际结果：见该仓库 Actions 页面和后续提交记录。
+- CI 实际结果：[run 49506204843](https://github.com/Cuiyh123825/campus-secondhand-ai-platform/actions/runs/49506204843) 状态 `success`，三个 job 全部 `success`（market-server unit tests、ai-assistant unit tests、api-testing unit tests）。
 
 ## 限制
 

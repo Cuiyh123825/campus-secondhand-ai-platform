@@ -83,4 +83,4 @@ powershell -ExecutionPolicy Bypass -File .\api-testing\scripts\run-jmeter.ps1 -P
 - M1：项目一后端完成，42 个单元测试通过，已做本地接口冒烟。
 - M2：项目二完成，41 个单元测试通过，已用 stub 完成本地接口联调。
 - M3：项目三完成，45 个自动化测试通过，Allure 结果已生成，JMeter 本地冒烟通过。
-- M4：本地完整运行、真实 DeepSeek 冒烟和 GitHub 发布进行中；实际执行结果记录在 [M4 本地验证记录](m4-local-verification.md)。
+- M4：本地完整运行、真实 DeepSeek 冒烟和 GitHub 发布已完成；首次 CI [run 49506204843](https://github.com/Cuiyh123825/campus-secondhand-ai-platform/actions/runs/49506204843) 三个 job 通过，执行结果记录在 [M4 本地验证记录](m4-local-verification.md)。
