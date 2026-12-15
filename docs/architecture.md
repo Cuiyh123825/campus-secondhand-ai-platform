@@ -71,7 +71,8 @@ api-testing (项目三) 同时调用项目一、项目二接口，并读取测�
 1. 本地启动 `web-client` dev server（5173），Vite 将 `/api` 代理到项目一 8080，将 `/ai-api` 和 `/ai-health` 代理到项目二 8000。
 2. 展示层使用项目一 JWT 登录与商品/收藏/留言接口，使用项目二文案生成与 SSE 导购接口；401 时清理本地 token 并回到登录页。
 3. 静态 showcase 模式使用 `VITE_SHOWCASE=1` 构建，hash 路由只保留首页与项目总览，使用演示数据，不发起 API 请求。
-4. 页面截图与验证结果见 `docs/m5-visualization.md`，前端使用说明见 `web-client/README.md`。
+4. 视觉层采用白底、近黑正文、单一深绿主色的编辑型设计，使用系统字体、细分割线、表格化入口和统一占位/状态样式；不使用渐变、发光、悬浮卡片或装饰性英文眉标。
+5. 页面截图与验证结果见 `docs/m5-visualization.md`，前端使用说明见 `web-client/README.md`。
 
 ## 8. 当前实现状态
 

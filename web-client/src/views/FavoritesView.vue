@@ -71,21 +71,17 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="favorites-page">
+  <div class="favorites">
     <div class="container">
-      <div class="favorites-head">
+      <div class="favorites__head">
         <div>
-          <p class="eyebrow">KEPT FOR LATER</p>
           <h1>我的收藏</h1>
-          <p>先把心动的记下来，需要的时候再回来看看。</p>
+          <p>收藏的商品会保留在这里，商品下架后仍可查看。</p>
         </div>
-        <div class="favorites-head__count" aria-live="polite">
-          <strong>{{ total }}</strong>
-          <span>件收藏</span>
-        </div>
+        <span class="favorites__count" aria-live="polite">共 {{ total }} 件</span>
       </div>
 
-      <div v-if="loading" class="favorites-grid" aria-label="正在加载收藏">
+      <div v-if="loading" class="favorites__grid" aria-label="正在加载收藏">
         <div v-for="item in 6" :key="item" class="favorites-skeleton">
           <div class="favorites-skeleton__image"></div>
           <div class="favorites-skeleton__line"></div>
@@ -104,14 +100,14 @@ onMounted(load)
 
       <StatePanel
         v-else-if="!favorites.length"
-        title="还没有收藏任何闲置"
-        description="在商品页点一下收藏，它们就会出现在这里。"
-        action-label="去校园市集逛逛"
+        title="还没有收藏任何商品"
+        description="在商品详情页点击收藏，收藏的商品会出现在这里。"
+        action-label="去商品列表看看"
         @action="$router.push({ name: 'market' })"
       />
 
       <template v-else>
-        <div class="favorites-grid">
+        <div class="favorites__grid">
           <ProductCard v-for="item in favorites" :key="item.id" :product="item">
             <button
               type="button"
@@ -120,19 +116,19 @@ onMounted(load)
               :title="`取消收藏 ${item.title}`"
               @click="removeFavorite(item)"
             >
-              <HeartOff :size="13" /> 取消收藏
+              <HeartOff :size="12" /> 取消收藏
             </button>
           </ProductCard>
         </div>
 
-        <div v-if="totalPages > 1" class="favorites-pager" aria-label="分页">
+        <div v-if="totalPages > 1" class="favorites__pager" aria-label="分页">
           <button
             type="button"
             class="btn btn--ghost btn--sm"
             :disabled="page <= 1"
             @click="goPage(page - 1)"
           >
-            <ChevronLeft :size="15" /> 上一页
+            <ChevronLeft :size="14" /> 上一页
           </button>
           <span>第 {{ page }} / {{ totalPages }} 页</span>
           <button
@@ -141,7 +137,7 @@ onMounted(load)
             :disabled="page >= totalPages"
             @click="goPage(page + 1)"
           >
-            下一页 <ChevronRight :size="15" />
+            下一页 <ChevronRight :size="14" />
           </button>
         </div>
       </template>
@@ -150,60 +146,71 @@ onMounted(load)
 </template>
 
 <style scoped>
-.favorites-page {
-  padding: 46px 0 55px;
+.favorites {
+  padding: 46px 0 64px;
 }
 
-.favorites-head {
+.favorites__head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 23px;
-  margin-bottom: 28px;
+  gap: 24px;
+  margin-bottom: 26px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
 }
 
-.favorites-head h1 {
-  margin: 11px 0 9px;
-  font-family: var(--font-display);
-  font-size: clamp(37px, 4.5vw, 55px);
-  letter-spacing: -0.04em;
-  line-height: 1.1;
+.favorites__head h1 {
+  margin: 0 0 8px;
+  font-size: clamp(30px, 4vw, 38px);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
 }
 
-.favorites-head p:not(.eyebrow) {
+.favorites__head p {
   margin: 0;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 1.8;
 }
 
-.favorites-head__count {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
+.favorites__count {
   flex-shrink: 0;
-}
-
-.favorites-head__count strong {
-  color: var(--green);
-  font-family: var(--font-display);
-  font-size: 44px;
-  line-height: 1;
-}
-
-.favorites-head__count span {
   color: var(--ink-faint);
-  font-size: 11px;
+  font-size: 12px;
 }
 
-.favorites-grid {
+.favorites__grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 19px;
+  gap: 20px;
+}
+
+.favorite-remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 0;
+  border: 0;
+  color: var(--ink-soft);
+  background: transparent;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.favorite-remove:hover:not(:disabled) {
+  color: var(--danger);
+}
+
+.favorite-remove:disabled {
+  cursor: wait;
+  opacity: 0.55;
 }
 
 .favorites-skeleton {
   overflow: hidden;
-  padding-bottom: 18px;
+  padding-bottom: 16px;
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-md);
   background: var(--surface);
@@ -211,85 +218,70 @@ onMounted(load)
 
 .favorites-skeleton__image,
 .favorites-skeleton__line {
-  background: linear-gradient(90deg, #ede6d8 25%, #f8f4ea 50%, #ede6d8 75%);
-  background-size: 200% 100%;
-  animation: favorites-shimmer 1.4s ease-in-out infinite;
+  background: var(--surface-muted);
+  animation: favorites-pulse 1.2s ease-in-out infinite;
 }
 
 .favorites-skeleton__image {
   aspect-ratio: 4 / 3;
+  border-bottom: 1px solid var(--line-soft);
 }
 
 .favorites-skeleton__line {
-  height: 11px;
-  margin: 16px 17px 0;
-  border-radius: 999px;
+  height: 10px;
+  margin: 14px 14px 0;
+  border-radius: 2px;
 }
 
 .favorites-skeleton__line--short {
-  width: 48%;
-  margin-top: 10px;
+  width: 50%;
+  margin-top: 8px;
 }
 
-@keyframes favorites-shimmer {
-  to {
-    background-position: -200% 0;
+@keyframes favorites-pulse {
+  50% {
+    opacity: 0.55;
   }
 }
 
-.favorite-remove {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 7px;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  color: var(--ink-soft);
-  background: transparent;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.favorite-remove:hover:not(:disabled) {
-  color: var(--danger);
-  background: var(--danger-soft);
-}
-
-.favorite-remove:disabled {
-  opacity: 0.5;
-  cursor: wait;
-}
-
-.favorites-pager {
+.favorites__pager {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  margin-top: 30px;
-  color: var(--ink-soft);
-  font-size: 12px;
+  gap: 16px;
+  margin-top: 36px;
+  color: var(--ink-faint);
+  font-size: 13px;
 }
 
-@media (max-width: 900px) {
-  .favorites-grid {
+@media (max-width: 960px) {
+  .favorites__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 640px) {
-  .favorites-page {
-    padding-top: 30px;
+  .favorites {
+    padding-top: 34px;
   }
 
-  .favorites-head {
-    align-items: flex-start;
+  .favorites__head {
     flex-direction: column;
-    gap: 15px;
+    align-items: flex-start;
+    gap: 12px;
   }
 
-  .favorites-grid {
+  .favorites__head h1 {
+    font-size: 30px;
+  }
+
+  .favorites__grid {
     grid-template-columns: 1fr;
+  }
+
+  .favorites__pager {
+    justify-content: space-between;
+    gap: 8px;
   }
 }
 </style>

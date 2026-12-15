@@ -28,7 +28,7 @@
 - 项目二（M2）已完成：AI 商品文案生成、基于规则提取与数据库条件检索的轻量导购、SSE 流式输出、Redis 对话上下文、敏感词输入拦截与流式输出过滤、模型失败降级、stub 模型与 41 个单元测试；本地 8000/8001 实例已联调，验证后已清理 Redis 上下文并停止应用实例。
 - 项目三（M3）已完成：Pytest 接口自动化、JSON Schema 与数据库落库断言、AI 文案/导购异常与 SSE 专项测试、Allure 报告、JMeter 计划和 GitHub Actions 单测 CI；本地 45 个测试通过（框架单测 9、集成 36），JMeter 已用 1 线程冒烟通过。
 - M4 本地验证：项目一 42、项目二 41、项目三 45 个自动化测试通过；demo 8080/8000 可访问，真实 DeepSeek 文案、导购非流式与 SSE 冒烟通过；本地真实模型结果见 [M4 本地验证记录](docs/m4-local-verification.md)。GitHub Actions 首次运行（[run 49506204843](https://github.com/Cuiyh123825/campus-secondhand-ai-platform/actions/runs/49506204843)，当时三个 job）全部通过；当前 CI 已新增 `web-client` job。
-- M5 可视化体验站：已完成 Vue 3 + Vite + TypeScript 统一前端，覆盖市集筛选/详情、登录注册、发布/编辑/下架、收藏、留言树、AI 导购 SSE、AI 文案、项目总览；29 个 Vitest 用例、`type-check` 与两种构建全部通过，本地 5173 联调记录与截图见 [M5 可视化验证记录](docs/m5-visualization.md)。GitHub Pages 已启用（Build and deployment / Source = GitHub Actions）并完成首次线上验证（[run 49517919917](https://github.com/Cuiyh123825/campus-secondhand-ai-platform/actions/runs/49517919917)），`.github/workflows/pages.yml` 会在推送 `main` 后自动构建并部署。
+- M5 可视化体验站：已完成 Vue 3 + Vite + TypeScript 统一前端，覆盖市集筛选/详情、登录注册、发布/编辑/下架、收藏、留言树、AI 导购 SSE、AI 文案、项目总览；2026-12-15 完成全部页面的去 AI 化视觉改版，统一为白底、近黑正文、深绿主色的编辑型界面。29 个 Vitest 用例、`type-check`、两种构建与无头浏览器截图检查全部通过，联调记录与截图见 [M5 可视化验证记录](docs/m5-visualization.md)。GitHub Pages 已启用（Build and deployment / Source = GitHub Actions）并完成首次线上验证（[run 49517919917](https://github.com/Cuiyh123825/campus-secondhand-ai-platform/actions/runs/49517919917)），`.github/workflows/pages.yml` 会在推送 `main` 后自动构建并部署。
 
 ## 文档
 

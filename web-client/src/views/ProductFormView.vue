@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, Image as ImageIcon, Save, Sparkles } from 'lucide-vue-next'
+import { ArrowLeft, Image as ImageIcon, Save } from 'lucide-vue-next'
 import SmartImage from '@/components/SmartImage.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -52,7 +52,7 @@ const selectedCategoryName = computed(
   () => categories.value.find((category) => category.id === form.categoryId)?.name ?? '未选择分类',
 )
 const previewPrice = computed(() => formatPrice(form.price || null))
-const previewTitle = computed(() => form.title.trim() || '未命名闲置')
+const previewTitle = computed(() => form.title.trim() || '商品标题')
 
 function messageOf(value: unknown, fallback: string): string {
   return value instanceof Error ? value.message : fallback
@@ -163,7 +163,7 @@ async function submit(): Promise<void> {
     const saved = isEdit.value
       ? await marketApi.updateProduct(productId.value, input)
       : await marketApi.createProduct(input)
-    toast.push(isEdit.value ? '闲置已更新' : '闲置已发布，祝它找到下一位主人', 'success')
+    toast.push(isEdit.value ? '商品已更新' : '商品已发布', 'success')
     if (saved.status === 'ON_SALE') {
       await router.push({ name: 'product-detail', params: { id: saved.id } })
     } else {
@@ -192,42 +192,39 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="product-form-page">
+  <div class="product-form">
     <div class="container">
       <button type="button" class="back-link" @click="goBack">
-        <ArrowLeft :size="15" /> 返回{{ isEdit ? '我的闲置' : '校园市集' }}
+        <ArrowLeft :size="14" /> 返回{{ isEdit ? '我的商品' : '商品列表' }}
       </button>
 
-      <div class="product-form-head">
-        <div>
-          <p class="eyebrow">{{ isEdit ? 'EDIT YOUR FIND' : 'PASS IT ON' }}</p>
-          <h1>{{ isEdit ? '把闲置的信息改得更清楚。' : '把它交给下一位同学。' }}</h1>
-          <p>
-            {{
-              isEdit
-                ? '更准确的描述和价格，会让有需要的人更快做决定。'
-                : '写清楚成色、用途和价格，再配一个封面。发布后就会出现在校园市集里。'
-            }}
-          </p>
-        </div>
+      <div class="product-form__head">
+        <h1>{{ isEdit ? '编辑商品' : '发布闲置' }}</h1>
+        <p>
+          {{
+            isEdit
+              ? '修改标题、描述、价格或分类后保存。'
+              : '填写商品信息后发布，发布后商品会出现在商品列表中。'
+          }}
+        </p>
       </div>
 
       <div v-if="loading" class="product-form-loading" aria-label="正在加载商品信息">
-        <div class="product-form-loading__card"></div>
-        <div class="product-form-loading__card product-form-loading__card--side"></div>
+        <div class="product-form-loading__panel"></div>
+        <div class="product-form-loading__panel product-form-loading__panel--side"></div>
       </div>
 
       <StatePanel
         v-else-if="pageError && !form.title"
         tone="error"
-        title="暂时不能编辑这件闲置"
+        title="暂时不能编辑这件商品"
         :description="pageError"
-        action-label="回到我的闲置"
+        action-label="回到我的商品"
         @action="router.push({ name: 'my-products' })"
       />
 
-      <div v-else class="product-form-grid">
-        <form class="product-form card" novalidate @submit.prevent="submit">
+      <div v-else class="product-form__grid">
+        <form class="product-form__form" novalidate @submit.prevent="submit">
           <p v-if="pageError" class="notice notice--error" role="alert">{{ pageError }}</p>
 
           <section class="form-section">
@@ -259,7 +256,7 @@ onMounted(async () => {
                   id="product-description"
                   v-model="form.description"
                   class="textarea"
-                  placeholder="成色、使用多久、配件是否齐全、适合什么场景、希望在哪里交易..."
+                  placeholder="说明成色、使用时间、配件和交易方式"
                   maxlength="5000"
                   :class="{ 'textarea--error': errors.description }"
                   :aria-invalid="Boolean(errors.description)"
@@ -303,7 +300,7 @@ onMounted(async () => {
                   @input="clearError('originalPrice')"
                 />
                 <p v-if="errors.originalPrice" class="field__error">{{ errors.originalPrice }}</p>
-                <p v-else class="field__hint">填写入手时的价格，方便别人判断折扣。</p>
+                <p v-else class="field__hint">填写入手时的价格，方便判断折扣。</p>
               </div>
 
               <div class="field">
@@ -370,7 +367,7 @@ onMounted(async () => {
               </div>
               <p v-if="errors.coverImage" class="field__error">{{ errors.coverImage }}</p>
               <p v-else class="field__hint">
-                填写一个公开可访问的图片地址；留空时，页面会用智能渐变封面展示标题。
+                填写一个公开可访问的图片地址；留空时显示“暂无图片”占位。
               </p>
             </div>
           </section>
@@ -380,17 +377,17 @@ onMounted(async () => {
               取消
             </button>
             <button type="submit" class="btn btn--primary btn--lg" :disabled="submitting">
-              <Save :size="16" /> {{ submitting ? '保存中…' : isEdit ? '保存修改' : '发布闲置' }}
+              <Save :size="15" /> {{ submitting ? '保存中…' : isEdit ? '保存修改' : '发布闲置' }}
             </button>
           </div>
         </form>
 
         <aside class="product-preview-wrap">
-          <p class="eyebrow">LIVE PREVIEW</p>
-          <article class="product-preview card">
+          <p class="preview-label">商品预览</p>
+          <article class="product-preview">
             <div class="product-preview__media">
-              <SmartImage :src="form.coverImage || null" :alt="previewTitle" seed="preview" />
-              <span class="product-preview__pill">{{ conditionLabel(form.condition) }}</span>
+              <SmartImage :src="form.coverImage || null" :alt="previewTitle" />
+              <span class="chip">{{ conditionLabel(form.condition) }}</span>
             </div>
             <div class="product-preview__body">
               <span class="product-preview__category">{{ selectedCategoryName }}</span>
@@ -402,14 +399,13 @@ onMounted(async () => {
             </div>
           </article>
 
-          <div class="product-tips card">
-            <Sparkles :size="19" />
-            <h3>让闲置更快被看见</h3>
+          <div class="product-tips">
+            <h3>填写提示</h3>
             <ul>
-              <li>标题写清楚“是什么 + 成色 + 用途”，比只写物品名更好搜。</li>
-              <li>描述里说明是否有瑕疵、配件是否齐全、交易方式与地点。</li>
-              <li>价格和成色保持一致，九成新和有使用痕迹别写混。</li>
-              <li>封面图尽量明亮、主体清楚，避免使用来源不明的图片。</li>
+              <li>标题说明物品、成色和用途。</li>
+              <li>描述里写明瑕疵、配件和交易地点。</li>
+              <li>价格与成色保持一致。</li>
+              <li>封面图选择清晰、可公开访问的图片地址。</li>
             </ul>
           </div>
         </aside>
@@ -419,14 +415,15 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.product-form-page {
-  padding: 27px 0 55px;
+.product-form {
+  padding: 28px 0 64px;
 }
 
 .back-link {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
+  padding: 0;
   border: 0;
   color: var(--ink-soft);
   background: transparent;
@@ -435,86 +432,56 @@ onMounted(async () => {
 }
 
 .back-link:hover {
-  color: var(--green);
+  color: var(--accent);
 }
 
-.product-form-head {
-  margin: 29px 0 28px;
+.product-form__head {
+  margin: 17px 0 28px;
 }
 
-.product-form-head h1 {
-  margin: 11px 0 9px;
-  font-family: var(--font-display);
-  font-size: clamp(35px, 4.5vw, 54px);
-  letter-spacing: -0.035em;
-  line-height: 1.13;
-}
-
-.product-form-head p:not(.eyebrow) {
-  max-width: 610px;
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: 13px;
-  line-height: 1.8;
-}
-
-.product-form-loading,
-.product-form-grid {
-  display: grid;
-  grid-template-columns: 1.25fr 0.75fr;
-  align-items: start;
-  gap: 23px;
-}
-
-.product-form-loading__card {
-  min-height: 600px;
-  border-radius: var(--radius-md);
-  background: linear-gradient(90deg, #ede6d8 25%, #f8f4ea 50%, #ede6d8 75%);
-  background-size: 200% 100%;
-  animation: form-shimmer 1.4s ease-in-out infinite;
-}
-
-.product-form-loading__card--side {
-  min-height: 340px;
-}
-
-@keyframes form-shimmer {
-  to {
-    background-position: -200% 0;
-  }
-}
-
-.product-form {
-  padding: 27px;
-}
-
-.form-section + .form-section {
-  margin-top: 27px;
-  padding-top: 25px;
-  border-top: 1px solid var(--line-soft);
-}
-
-.form-section h2 {
-  margin: 0 0 17px;
-  font-family: var(--font-display);
-  font-size: 24px;
+.product-form__head h1 {
+  margin: 0 0 8px;
+  font-size: clamp(28px, 3.4vw, 36px);
+  font-weight: 600;
+  line-height: 1.25;
   letter-spacing: -0.02em;
 }
 
-.product-form > .notice {
-  margin-bottom: 18px;
+.product-form__head p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.8;
 }
 
-.inline-link {
-  border: 0;
-  padding: 0;
-  color: var(--green);
-  background: transparent;
-  font-size: inherit;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
+.product-form__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.product-form__form {
+  min-width: 0;
+}
+
+.form-section {
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+}
+
+.form-section h2 {
+  margin: 0 0 16px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.product-form .form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.product-form .form-stack {
+  gap: 16px;
 }
 
 .cover-input {
@@ -524,160 +491,182 @@ onMounted(async () => {
 .cover-input > svg {
   position: absolute;
   top: 50%;
-  left: 13px;
-  color: var(--ink-faint);
+  left: 12px;
   transform: translateY(-50%);
-  pointer-events: none;
+  color: var(--ink-faint);
 }
 
 .cover-input__input {
-  padding-left: 38px;
+  padding-left: 36px;
 }
 
 .product-form__footer {
   display: flex;
   justify-content: flex-end;
-  gap: 9px;
-  margin-top: 30px;
-  padding-top: 21px;
-  border-top: 1px solid var(--line-soft);
+  gap: 8px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
 }
 
 .product-preview-wrap {
   position: sticky;
-  top: 85px;
+  top: 96px;
+  min-width: 0;
 }
 
-.product-preview-wrap > .eyebrow {
-  margin-bottom: 11px;
+.preview-label {
+  margin: 0 0 12px;
+  color: var(--ink-faint);
+  font-size: 12px;
 }
 
 .product-preview {
   overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
 }
 
 .product-preview__media {
   position: relative;
   aspect-ratio: 4 / 3;
+  background: var(--surface-muted);
 }
 
-.product-preview__pill {
+.product-preview__media .chip {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  padding: 4px 9px;
-  border-radius: 999px;
-  color: #665116;
-  background: var(--amber-soft);
-  font-size: 10px;
-  font-weight: 700;
+  top: 10px;
+  right: 10px;
+  background: rgba(255, 255, 255, 0.92);
 }
 
 .product-preview__body {
-  padding: 16px 18px 20px;
+  padding: 14px;
 }
 
 .product-preview__category {
-  color: var(--ink-soft);
-  font-size: 11px;
+  color: var(--ink-faint);
+  font-size: 12px;
 }
 
 .product-preview h3 {
-  min-height: 1.5em;
-  margin: 7px 0 13px;
-  font-size: 19px;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
+  margin: 5px 0 10px;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .product-preview__price {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  gap: 8px;
 }
 
 .product-preview__price strong {
-  color: var(--green);
-  font-family: var(--font-display);
-  font-size: 30px;
+  font-size: 18px;
+  font-weight: 600;
 }
 
 .product-preview__price del {
   color: var(--ink-faint);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .product-tips {
-  margin-top: 17px;
-  padding: 21px;
-}
-
-.product-tips > svg {
-  color: var(--amber-deep);
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
 }
 
 .product-tips h3 {
-  margin: 9px 0 12px;
-  font-size: 15px;
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .product-tips ul {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
   margin: 0;
-  padding-left: 17px;
+  padding: 0;
+  list-style: none;
+}
+
+.product-tips li {
+  position: relative;
+  margin-bottom: 7px;
+  padding-left: 11px;
   color: var(--ink-soft);
   font-size: 12px;
-  line-height: 1.75;
+  line-height: 1.7;
+}
+
+.product-tips li::before {
+  position: absolute;
+  top: 0.75em;
+  left: 0;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--ink-faint);
+  content: '';
+}
+
+.product-form-loading {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 48px;
+}
+
+.product-form-loading__panel {
+  height: 460px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  animation: form-pulse 1.2s ease-in-out infinite;
+}
+
+.product-form-loading__panel--side {
+  height: 300px;
+}
+
+@keyframes form-pulse {
+  50% {
+    opacity: 0.55;
+  }
 }
 
 @media (max-width: 900px) {
-  .product-form-loading,
-  .product-form-grid {
+  .product-form__grid,
+  .product-form-loading {
     grid-template-columns: 1fr;
+    gap: 28px;
   }
 
   .product-preview-wrap {
     position: static;
-    order: -1;
-  }
-
-  .product-preview {
-    display: grid;
-    grid-template-columns: 0.8fr 1fr;
-  }
-
-  .product-preview__media {
-    aspect-ratio: auto;
-    min-height: 190px;
+    max-width: 420px;
   }
 }
 
-@media (max-width: 580px) {
-  .product-form-page {
-    padding-top: 18px;
+@media (max-width: 640px) {
+  .product-form__head h1 {
+    font-size: 28px;
   }
 
-  .product-form {
-    padding: 20px;
-  }
-
-  .product-preview {
+  .product-form .form-grid {
     grid-template-columns: 1fr;
-  }
-
-  .product-preview__media {
-    aspect-ratio: 4 / 3;
-    min-height: 0;
   }
 
   .product-form__footer {
     flex-direction: column-reverse;
+    align-items: stretch;
   }
 
   .product-form__footer .btn {
     width: 100%;
+    justify-content: center;
   }
 }
 </style>

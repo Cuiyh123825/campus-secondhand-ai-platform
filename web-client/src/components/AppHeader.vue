@@ -31,16 +31,16 @@ const userMenuOpen = ref(false)
 const userMenuRef = ref<HTMLElement | null>(null)
 
 const localNav: NavItem[] = [
-  { label: '逛闲置', to: '/market' },
-  { label: '发布闲置', to: '/products/new', exact: true },
-  { label: 'AI 导购', to: '/ai/guide' },
-  { label: '文案助手', to: '/ai/copywriting' },
-  { label: '项目总览', to: '/projects' },
+  { label: '商品', to: '/market' },
+  { label: '发布', to: '/products/new', exact: true },
+  { label: '找货', to: '/ai/guide' },
+  { label: '文案', to: '/ai/copywriting' },
+  { label: '项目', to: '/projects' },
 ]
 
 const showcaseNav: NavItem[] = [
-  { label: '展示台', to: '/', exact: true },
-  { label: '项目总览', to: '/projects' },
+  { label: '首页', to: '/', exact: true },
+  { label: '项目说明', to: '/projects' },
 ]
 
 const navItems = computed(() => (isShowcase ? showcaseNav : localNav))
@@ -88,13 +88,9 @@ onBeforeUnmount(() => document.removeEventListener('click', handleDocumentClick)
 <template>
   <header class="site-header">
     <div class="container site-header__inner">
-      <RouterLink class="brand" to="/" aria-label="校园二手闲置首页" @click="closeMenus">
+      <RouterLink class="brand" to="/" aria-label="校园二手交易首页" @click="closeMenus">
         <span class="brand__mark">拾</span>
-        <span class="brand__copy">
-          <span class="brand__name">校园二手闲置</span>
-          <span class="brand__tag">{{ isShowcase ? '工程作品展示' : 'CAMPUS MARKET' }}</span>
-        </span>
-        <span v-if="isShowcase" class="brand__badge">SHOWCASE</span>
+        <span class="brand__name">校园二手交易</span>
       </RouterLink>
 
       <nav id="site-nav" class="site-nav" :class="{ 'site-nav--open': menuOpen }" aria-label="主导航">
@@ -112,7 +108,7 @@ onBeforeUnmount(() => document.removeEventListener('click', handleDocumentClick)
         <div class="site-nav__mobile">
           <template v-if="isShowcase">
             <a class="btn btn--primary btn--md" :href="REPO_URL" target="_blank" rel="noreferrer">
-              在 GitHub 查看源码 <ExternalLink :size="15" />
+              在 GitHub 查看源码 <ExternalLink :size="14" />
             </a>
           </template>
           <template v-else-if="auth.isAuthenticated">
@@ -146,7 +142,7 @@ onBeforeUnmount(() => document.removeEventListener('click', handleDocumentClick)
             >
               <span class="user-menu__avatar">{{ avatarInitial }}</span>
               <span class="user-menu__name">{{ auth.user?.nickname || '同学' }}</span>
-              <ChevronDown :size="15" :class="{ 'is-rotated': userMenuOpen }" />
+              <ChevronDown :size="14" :class="{ 'is-rotated': userMenuOpen }" />
             </button>
 
             <Transition name="menu">
@@ -179,8 +175,8 @@ onBeforeUnmount(() => document.removeEventListener('click', handleDocumentClick)
           </div>
         </template>
 
-        <a v-else class="header-github btn btn--ghost btn--sm" :href="REPO_URL" target="_blank" rel="noreferrer">
-          GitHub <ExternalLink :size="14" />
+        <a v-else class="header-github" :href="REPO_URL" target="_blank" rel="noreferrer">
+          GitHub <ExternalLink :size="13" />
         </a>
 
         <button
@@ -191,8 +187,8 @@ onBeforeUnmount(() => document.removeEventListener('click', handleDocumentClick)
           aria-label="打开导航"
           @click="menuOpen = !menuOpen"
         >
-          <X v-if="menuOpen" :size="22" />
-          <Menu v-else :size="22" />
+          <X v-if="menuOpen" :size="20" />
+          <Menu v-else :size="20" />
         </button>
       </div>
     </div>
@@ -205,16 +201,16 @@ onBeforeUnmount(() => document.removeEventListener('click', handleDocumentClick)
   top: 0;
   z-index: 50;
   border-bottom: 1px solid var(--line);
-  background: rgba(245, 241, 231, 0.86);
-  backdrop-filter: blur(18px);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
 }
 
 .site-header__inner {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 24px;
-  min-height: 72px;
+  gap: 28px;
+  min-height: 64px;
 }
 
 .brand {
@@ -229,77 +225,61 @@ onBeforeUnmount(() => document.removeEventListener('click', handleDocumentClick)
 .brand__mark {
   display: grid;
   place-items: center;
-  width: 39px;
-  height: 39px;
-  border-radius: 13px;
-  color: #f8f2e5;
-  background:
-    radial-gradient(circle at 30% 20%, rgba(240, 205, 139, 0.8), transparent 35%),
-    linear-gradient(145deg, #2a6b4e, #1d3f31);
-  box-shadow: 0 6px 14px rgba(30, 65, 49, 0.24);
-  font-family: var(--font-display);
-  font-size: 22px;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  color: #fff;
+  background: var(--accent);
+  font-size: 17px;
+  font-weight: 600;
   line-height: 1;
 }
 
-.brand__copy {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  line-height: 1.15;
-}
-
 .brand__name {
-  font-family: var(--font-display);
-  font-size: 18px;
-  letter-spacing: 0.01em;
-}
-
-.brand__tag {
-  color: var(--ink-faint);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-}
-
-.brand__badge {
-  padding: 3px 7px;
-  border: 1px solid var(--amber);
-  border-radius: 999px;
-  color: var(--amber-deep);
-  font-size: 8px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .site-nav {
   display: flex;
-  align-items: center;
-  gap: 3px;
+  align-self: stretch;
+  align-items: stretch;
+  gap: 22px;
 }
 
 .nav-link {
   position: relative;
-  padding: 8px 12px;
-  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
   color: var(--ink-soft);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
-  transition:
-    color 160ms ease,
-    background 160ms ease;
+  transition: color 150ms ease;
+}
+
+.nav-link::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: transparent;
+  content: '';
 }
 
 .nav-link:hover {
   color: var(--ink);
-  background: rgba(31, 43, 36, 0.05);
 }
 
 .nav-link.is-active {
-  color: var(--green);
-  background: var(--green-soft);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.nav-link.is-active::after {
+  background: var(--accent);
 }
 
 .site-nav__mobile {
@@ -327,25 +307,25 @@ onBeforeUnmount(() => document.removeEventListener('click', handleDocumentClick)
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 10px 5px 6px;
+  min-height: 36px;
+  padding: 3px 9px 3px 4px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   color: var(--ink);
-  background: var(--surface-translucent);
+  background: var(--surface);
   cursor: pointer;
   transition:
-    border-color 160ms ease,
-    background 160ms ease;
+    border-color 150ms ease,
+    background-color 150ms ease;
 }
 
 .user-menu__trigger:hover {
-  border-color: rgba(36, 92, 67, 0.35);
-  background: var(--surface);
+  border-color: var(--accent);
 }
 
 .user-menu__trigger svg {
   color: var(--ink-faint);
-  transition: transform 160ms ease;
+  transition: transform 150ms ease;
 }
 
 .user-menu__trigger svg.is-rotated {
@@ -355,47 +335,47 @@ onBeforeUnmount(() => document.removeEventListener('click', handleDocumentClick)
 .user-menu__avatar {
   display: grid;
   place-items: center;
-  width: 29px;
-  height: 29px;
-  border-radius: 50%;
-  color: #f9f4e8;
-  background: linear-gradient(145deg, #3e7c5f, #274a39);
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  color: var(--accent);
+  background: var(--accent-soft);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .user-menu__avatar--lg {
-  width: 38px;
-  height: 38px;
-  font-size: 15px;
+  width: 34px;
+  height: 34px;
+  font-size: 14px;
 }
 
 .user-menu__name {
-  max-width: 90px;
+  max-width: 96px;
   overflow: hidden;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .user-menu__panel {
   position: absolute;
-  top: calc(100% + 10px);
+  top: calc(100% + 8px);
   right: 0;
-  width: 232px;
-  padding: 12px;
+  width: 228px;
+  padding: 8px;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   background: var(--surface);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-menu);
 }
 
 .user-menu__head {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 5px 7px 12px;
+  padding: 7px 7px 12px;
   border-bottom: 1px solid var(--line-soft);
 }
 
@@ -416,7 +396,7 @@ onBeforeUnmount(() => document.removeEventListener('click', handleDocumentClick)
 .user-menu__identity small {
   overflow: hidden;
   color: var(--ink-faint);
-  font-size: 11px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -434,13 +414,13 @@ onBeforeUnmount(() => document.removeEventListener('click', handleDocumentClick)
   align-items: center;
   gap: 9px;
   width: 100%;
-  padding: 9px 9px;
+  padding: 8px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   color: var(--ink-soft);
   background: transparent;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
@@ -448,50 +428,59 @@ onBeforeUnmount(() => document.removeEventListener('click', handleDocumentClick)
 
 .user-menu__links a:hover,
 .user-menu__logout:hover {
-  color: var(--green);
-  background: var(--green-soft);
+  color: var(--ink);
+  background: var(--surface-muted);
 }
 
 .user-menu__logout {
   border-top: 1px solid var(--line-soft);
-  border-radius: 0 0 9px 9px;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
   padding-top: 11px;
-  color: var(--ink-soft);
 }
 
 .menu-toggle {
   display: none;
   place-items: center;
-  width: 39px;
-  height: 39px;
+  width: 36px;
+  height: 36px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   color: var(--ink);
-  background: var(--surface-translucent);
+  background: var(--surface);
   cursor: pointer;
+}
+
+.header-github {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.header-github:hover {
+  color: var(--ink);
 }
 
 .menu-enter-active,
 .menu-leave-active {
   transition:
-    opacity 150ms ease,
-    transform 150ms ease;
+    opacity 140ms ease,
+    transform 140ms ease;
 }
 
 .menu-enter-from,
 .menu-leave-to {
   opacity: 0;
-  transform: translateY(-5px);
+  transform: translateY(-4px);
 }
 
 @media (max-width: 900px) {
   .site-header__inner {
     gap: 12px;
-    min-height: 64px;
-  }
-
-  .brand__tag {
-    display: none;
+    min-height: 60px;
   }
 
   .site-nav {
@@ -502,12 +491,12 @@ onBeforeUnmount(() => document.removeEventListener('click', handleDocumentClick)
     right: 0;
     flex-direction: column;
     align-items: stretch;
-    gap: 5px;
-    padding: 13px;
+    gap: 0;
+    padding: 8px;
     border: 1px solid var(--line);
-    border-radius: 0 0 18px 18px;
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
     background: var(--surface);
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-menu);
   }
 
   .site-nav--open {
@@ -515,8 +504,16 @@ onBeforeUnmount(() => document.removeEventListener('click', handleDocumentClick)
   }
 
   .nav-link {
-    padding: 11px 13px;
-    border-radius: 10px;
+    min-height: 42px;
+    padding: 0 10px;
+  }
+
+  .nav-link::after {
+    display: none;
+  }
+
+  .nav-link.is-active {
+    background: var(--accent-soft);
   }
 
   .site-nav__mobile {
@@ -524,18 +521,14 @@ onBeforeUnmount(() => document.removeEventListener('click', handleDocumentClick)
     flex-direction: column;
     gap: 8px;
     margin-top: 8px;
-    padding-top: 13px;
+    padding: 12px 2px 2px;
     border-top: 1px solid var(--line-soft);
   }
 
-  .site-nav__mobile .btn {
-    justify-content: center;
-  }
-
   .site-nav__welcome {
-    margin: 0 0 3px;
+    margin: 0 0 2px;
     color: var(--ink-soft);
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .site-header__auth,
@@ -550,18 +543,14 @@ onBeforeUnmount(() => document.removeEventListener('click', handleDocumentClick)
 }
 
 @media (max-width: 480px) {
-  .brand__badge {
-    display: none;
-  }
-
   .brand__name {
-    font-size: 16px;
+    font-size: 14px;
   }
 
   .brand__mark {
-    width: 35px;
-    height: 35px;
-    font-size: 20px;
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
   }
 }
 </style>

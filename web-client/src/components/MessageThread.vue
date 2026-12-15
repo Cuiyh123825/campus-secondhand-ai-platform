@@ -50,9 +50,7 @@ function replyToChild(root: MessageRoot, child: MessageChild): void {
             <span class="message__avatar message__avatar--child">{{ initialOf(child.nickname) }}</span>
             <div class="message__who">
               <strong>{{ child.nickname }}</strong>
-              <span v-if="child.replyToNickname" class="message__to">
-                回复 {{ child.replyToNickname }}
-              </span>
+              <span v-if="child.replyToNickname" class="message__to">回复 {{ child.replyToNickname }}</span>
               <time :datetime="child.createdAt">{{ formatDateTime(child.createdAt) }}</time>
             </div>
             <button type="button" class="message__reply" @click="replyToChild(root, child)">
@@ -70,20 +68,23 @@ function replyToChild(root: MessageRoot, child: MessageChild): void {
 .message-thread {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 0;
+  border-top: 1px solid var(--line);
 }
 
 .message {
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--surface);
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
 }
 
 .message--child {
-  padding: 14px;
-  border-color: var(--line-soft);
-  background: var(--bg);
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.message--child:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
 }
 
 .message__head {
@@ -96,45 +97,45 @@ function replyToChild(root: MessageRoot, child: MessageChild): void {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  color: #f9f4e8;
-  background: linear-gradient(145deg, #3e7c5f, #274a39);
-  font-size: 14px;
-  font-weight: 700;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .message__avatar--child {
-  width: 32px;
-  height: 32px;
+  width: 26px;
+  height: 26px;
   color: var(--ink-soft);
-  background: var(--amber-bg);
+  background: var(--surface-muted);
   font-size: 12px;
 }
 
 .message__who {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
 }
 
 .message__who strong {
   color: var(--ink);
   font-size: 13px;
+  font-weight: 600;
   line-height: 1.4;
 }
 
 .message__who time {
   color: var(--ink-faint);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .message__to {
-  color: var(--amber-deep);
-  font-size: 11px;
-  font-weight: 600;
+  color: var(--ink-faint);
+  font-size: 12px;
 }
 
 .message__reply {
@@ -143,64 +144,50 @@ function replyToChild(root: MessageRoot, child: MessageChild): void {
   gap: 3px;
   flex-shrink: 0;
   margin-left: auto;
-  padding: 4px 8px;
+  padding: 4px 6px;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   color: var(--ink-faint);
   background: transparent;
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
 }
 
 .message__reply:hover {
-  color: var(--green);
-  background: var(--green-soft);
+  color: var(--ink);
+  background: var(--surface-muted);
 }
 
 .message__content {
-  margin: 11px 0 0 48px;
+  margin: 10px 0 0 40px;
   color: var(--ink-soft);
-  font-size: 13px;
-  line-height: 1.8;
+  font-size: 14px;
+  line-height: 1.75;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .message--child .message__content {
-  margin-left: 42px;
+  margin-left: 36px;
 }
 
 .message__children {
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  margin-top: 14px;
-  margin-left: 48px;
-  padding-left: 14px;
-  border-left: 2px solid var(--green-soft);
-}
-
-.message--child + .message--child {
-  margin-top: 0;
+  margin: 14px 0 0 40px;
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
 }
 
 @media (max-width: 560px) {
-  .message {
-    padding: 14px;
-  }
-
-  .message--child {
-    padding: 12px;
-  }
-
   .message__content,
   .message--child .message__content {
     margin-left: 0;
   }
 
   .message__children {
-    margin-left: 10px;
-    padding-left: 11px;
+    margin-left: 6px;
+    padding-left: 12px;
   }
 }
 </style>

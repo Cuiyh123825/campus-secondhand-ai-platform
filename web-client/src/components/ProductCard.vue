@@ -16,7 +16,6 @@ const props = withDefaults(
 
 const isOnSale = computed(() => props.product.status === 'ON_SALE')
 const linkable = computed(() => props.interactive && isOnSale.value)
-const conditionClass = computed(() => `condition-pill--${props.product.condition.toLowerCase()}`)
 </script>
 
 <template>
@@ -27,12 +26,12 @@ const conditionClass = computed(() => `condition-pill--${props.product.condition
       v-bind="linkable ? { to: { name: 'product-detail', params: { id: product.id } } } : {}"
     >
       <div class="product-card__media">
-        <SmartImage :src="product.coverImage" :alt="product.title" :seed="String(product.id)" />
+        <SmartImage :src="product.coverImage" :alt="product.title" />
       </div>
       <div class="product-card__body">
         <div class="product-card__meta">
           <span class="product-card__category">{{ product.categoryName || '未分类' }}</span>
-          <span class="condition-pill" :class="conditionClass">{{ conditionLabel(product.condition) }}</span>
+          <span class="product-card__condition">{{ conditionLabel(product.condition) }}</span>
         </div>
         <h3 class="product-card__title">{{ product.title }}</h3>
         <div class="product-card__price-row">
@@ -47,7 +46,7 @@ const conditionClass = computed(() => `condition-pill--${props.product.condition
         <span class="status-dot"></span>{{ statusLabel(product.status) }}
       </span>
       <slot>
-        <span v-if="linkable" class="product-card__more">查看 <ArrowUpRight :size="14" /></span>
+        <span v-if="linkable" class="product-card__more">查看 <ArrowUpRight :size="13" /></span>
         <span v-else-if="isOnSale" class="product-card__more">演示</span>
       </slot>
     </div>
@@ -63,16 +62,11 @@ const conditionClass = computed(() => `condition-pill--${props.product.condition
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
-  transition:
-    transform 180ms ease,
-    box-shadow 180ms ease,
-    border-color 180ms ease;
+  transition: border-color 150ms ease;
 }
 
 .product-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(36, 92, 67, 0.35);
-  box-shadow: var(--shadow-md);
+  border-color: #b7c4ba;
 }
 
 .product-card__main {
@@ -87,19 +81,11 @@ div.product-card__main {
 
 .product-card__media {
   aspect-ratio: 4 / 3;
-  overflow: hidden;
-}
-
-.product-card__media :deep(.smart-image) img {
-  transition: transform 500ms ease;
-}
-
-.product-card:hover .product-card__media :deep(.smart-image) img {
-  transform: scale(1.04);
+  border-bottom: 1px solid var(--line-soft);
 }
 
 .product-card__body {
-  padding: 16px 18px 12px;
+  padding: 14px 15px 12px;
 }
 
 .product-card__meta {
@@ -107,55 +93,35 @@ div.product-card__main {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 9px;
+  margin-bottom: 8px;
 }
 
 .product-card__category {
   overflow: hidden;
-  color: var(--ink-soft);
+  color: var(--ink-faint);
   font-size: 12px;
-  letter-spacing: 0.04em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.condition-pill {
+.product-card__condition {
   flex-shrink: 0;
-  padding: 3px 9px;
-  border-radius: 999px;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--ink-soft);
   font-size: 11px;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-.condition-pill--new {
-  color: #1f5b3f;
-  background: #dcece1;
-}
-
-.condition-pill--like_new {
-  color: #5d4a13;
-  background: #f1e8bc;
-}
-
-.condition-pill--good {
-  color: #6b4a20;
-  background: #f4e2cb;
-}
-
-.condition-pill--fair {
-  color: #70443f;
-  background: #f2dcd7;
+  line-height: 1.5;
 }
 
 .product-card__title {
   display: -webkit-box;
   min-height: 2.9em;
-  margin: 0 0 12px;
+  margin: 0 0 10px;
   overflow: hidden;
   color: var(--ink);
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 600;
   line-height: 1.45;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -164,20 +130,21 @@ div.product-card__main {
 .product-card__price-row {
   display: flex;
   align-items: baseline;
-  gap: 9px;
+  gap: 8px;
 }
 
 .product-card__price {
-  color: var(--green);
-  font-family: var(--font-display);
-  font-size: 21px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
 }
 
 .product-card__original {
   color: var(--ink-faint);
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 .product-card__footer {
@@ -185,9 +152,9 @@ div.product-card__main {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: 40px;
+  min-height: 38px;
   margin-top: auto;
-  padding: 7px 18px 10px;
+  padding: 7px 15px 9px;
   border-top: 1px solid var(--line-soft);
 }
 
@@ -195,9 +162,8 @@ div.product-card__main {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--green);
-  font-size: 11px;
-  font-weight: 600;
+  color: var(--accent);
+  font-size: 12px;
 }
 
 .product-card__status--off {
@@ -214,23 +180,19 @@ div.product-card__main {
 .product-card__more {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   color: var(--ink-soft);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 @media (max-width: 640px) {
   .product-card__body {
-    padding: 14px 14px 10px;
+    padding: 13px 13px 11px;
   }
 
   .product-card__footer {
-    padding: 7px 14px 10px;
-  }
-
-  .product-card__title {
-    font-size: 15px;
+    padding: 7px 13px 9px;
   }
 }
 </style>

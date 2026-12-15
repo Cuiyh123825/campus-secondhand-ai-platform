@@ -28,7 +28,7 @@ const statusFilter = ref<ProductStatus | ''>('')
 const busyId = ref<number | null>(null)
 
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / PAGE_SIZE)))
-const emptyActionLabel = computed(() => (statusFilter.value ? '查看全部闲置' : '发布第一件闲置'))
+const emptyActionLabel = computed(() => (statusFilter.value ? '查看全部商品' : '发布第一件商品'))
 
 function messageOf(value: unknown, fallback: string): string {
   return value instanceof Error ? value.message : fallback
@@ -52,7 +52,7 @@ async function load(): Promise<void> {
   } catch (caught) {
     products.value = []
     total.value = 0
-    error.value = messageOf(caught, '我的闲置暂时没有加载出来')
+    error.value = messageOf(caught, '我的商品暂时没有加载出来')
   } finally {
     loading.value = false
   }
@@ -102,7 +102,7 @@ async function removeProduct(product: ProductSummary): Promise<void> {
   busyId.value = product.id
   try {
     await marketApi.deleteProduct(product.id)
-    toast.push('闲置已删除', 'success')
+    toast.push('商品已删除', 'success')
     await load()
   } catch (caught) {
     toast.push(messageOf(caught, '删除失败'), 'error')
@@ -123,20 +123,19 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="my-products-page">
+  <div class="my-products">
     <div class="container">
-      <div class="my-products-head">
+      <div class="my-products__head">
         <div>
-          <p class="eyebrow">YOUR SHELF</p>
-          <h1>我的闲置</h1>
-          <p>上架、下架、修改信息或删除。每一件闲置都从这里开始流转。</p>
+          <h1>我的商品</h1>
+          <p>修改已发布商品的信息、上下架或删除。</p>
         </div>
-        <RouterLink class="btn btn--primary btn--lg" :to="{ name: 'product-new' }">
-          <Plus :size="17" /> 发布闲置
+        <RouterLink class="btn btn--primary" :to="{ name: 'product-new' }">
+          <Plus :size="15" /> 发布商品
         </RouterLink>
       </div>
 
-      <div class="my-products-toolbar">
+      <div class="my-products__toolbar">
         <div class="filter-tabs" role="tablist" aria-label="按状态筛选">
           <button
             type="button"
@@ -169,10 +168,10 @@ onMounted(load)
             已下架
           </button>
         </div>
-        <span class="my-products-toolbar__count">共 {{ total }} 件</span>
+        <span class="my-products__count">共 {{ total }} 件</span>
       </div>
 
-      <div v-if="loading" class="my-products-grid" aria-label="正在加载我的闲置">
+      <div v-if="loading" class="my-products__grid" aria-label="正在加载我的商品">
         <div v-for="item in 6" :key="item" class="my-products-skeleton">
           <div class="my-products-skeleton__image"></div>
           <div class="my-products-skeleton__line"></div>
@@ -183,7 +182,7 @@ onMounted(load)
       <StatePanel
         v-else-if="error"
         tone="error"
-        title="我的闲置暂时没有加载出来"
+        title="我的商品暂时没有加载出来"
         :description="error"
         action-label="重新加载"
         @action="load"
@@ -191,21 +190,21 @@ onMounted(load)
 
       <StatePanel
         v-else-if="!products.length"
-        :title="statusFilter ? '这个状态下还没有闲置' : '还没有发布过闲置'"
-        :description="statusFilter ? '切换到全部看看，或者重新上架一件。' : '把暂时用不上的东西写下来，让它遇到需要的人。'"
+        :title="statusFilter ? '这个状态下还没有商品' : '还没有发布过商品'"
+        :description="statusFilter ? '切换到全部看看，或者重新上架一件。' : '发布第一件商品后，它会出现在这里。'"
         :action-label="emptyActionLabel"
         @action="handleEmptyAction"
       />
 
       <template v-else>
-        <div class="my-products-grid">
+        <div class="my-products__grid">
           <ProductCard v-for="product in products" :key="product.id" :product="product">
             <div class="owner-actions">
               <template v-if="product.status === 'ON_SALE'">
                 <RouterLink
                   class="owner-action"
                   :to="{ name: 'product-edit', params: { id: product.id } }"
-                  title="编辑这件闲置"
+                  title="编辑商品"
                 >
                   编辑
                 </RouterLink>
@@ -213,10 +212,10 @@ onMounted(load)
                   type="button"
                   class="owner-action"
                   :disabled="busyId !== null"
-                  title="下架后不在市集公开展示"
+                  title="下架后不在商品列表公开展示"
                   @click="toggleStatus(product)"
                 >
-                  <Archive :size="13" /> 下架
+                  <Archive :size="12" /> 下架
                 </button>
               </template>
               <button
@@ -227,29 +226,29 @@ onMounted(load)
                 title="重新上架"
                 @click="toggleStatus(product)"
               >
-                <RotateCcw :size="13" /> 上架
+                <RotateCcw :size="12" /> 上架
               </button>
               <button
                 type="button"
                 class="owner-action owner-action--danger"
                 :disabled="busyId !== null"
-                title="删除这件闲置"
+                title="删除商品"
                 @click="removeProduct(product)"
               >
-                <Trash2 :size="13" />
+                <Trash2 :size="12" />
               </button>
             </div>
           </ProductCard>
         </div>
 
-        <div v-if="totalPages > 1" class="my-products-pager" aria-label="分页">
+        <div v-if="totalPages > 1" class="my-products__pager" aria-label="分页">
           <button
             type="button"
             class="btn btn--ghost btn--sm"
             :disabled="page <= 1"
             @click="goPage(page - 1)"
           >
-            <ChevronLeft :size="15" /> 上一页
+            <ChevronLeft :size="14" /> 上一页
           </button>
           <span>第 {{ page }} / {{ totalPages }} 页</span>
           <button
@@ -258,7 +257,7 @@ onMounted(load)
             :disabled="page >= totalPages"
             @click="goPage(page + 1)"
           >
-            下一页 <ChevronRight :size="15" />
+            下一页 <ChevronRight :size="14" />
           </button>
         </div>
       </template>
@@ -267,84 +266,121 @@ onMounted(load)
 </template>
 
 <style scoped>
-.my-products-page {
-  padding: 46px 0 55px;
+.my-products {
+  padding: 46px 0 64px;
 }
 
-.my-products-head {
+.my-products__head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 23px;
-  margin-bottom: 28px;
+  gap: 24px;
+  margin-bottom: 26px;
 }
 
-.my-products-head h1 {
-  margin: 11px 0 9px;
-  font-family: var(--font-display);
-  font-size: clamp(37px, 4.5vw, 55px);
-  letter-spacing: -0.04em;
-  line-height: 1.1;
+.my-products__head h1 {
+  margin: 0 0 8px;
+  font-size: clamp(30px, 4vw, 38px);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
 }
 
-.my-products-head p:not(.eyebrow) {
+.my-products__head p {
   margin: 0;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.8;
 }
 
-.my-products-toolbar {
+.my-products__toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 15px;
-  margin-bottom: 20px;
-  padding-bottom: 13px;
+  gap: 16px;
+  margin-bottom: 22px;
+  padding-bottom: 2px;
   border-bottom: 1px solid var(--line);
 }
 
 .filter-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 22px;
 }
 
 .filter-tab {
-  padding: 7px 13px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  color: var(--ink-soft);
+  margin-bottom: -3px;
+  padding: 0 0 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--ink-faint);
   background: transparent;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
   cursor: pointer;
 }
 
 .filter-tab:hover {
-  color: var(--green);
+  color: var(--ink);
 }
 
 .filter-tab--active {
-  color: var(--green-deep);
-  background: var(--green-soft);
+  border-bottom-color: var(--accent);
+  color: var(--ink);
+  font-weight: 600;
 }
 
-.my-products-toolbar__count {
+.my-products__count {
   color: var(--ink-faint);
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
-.my-products-grid {
+.my-products__grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 19px;
+  gap: 20px;
+}
+
+.owner-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.owner-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 0;
+  border: 0;
+  color: var(--ink-soft);
+  background: transparent;
+  font-size: 12px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.owner-action:hover:not(:disabled) {
+  color: var(--accent);
+}
+
+.owner-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.owner-action--primary {
+  color: var(--accent);
+}
+
+.owner-action--danger:hover:not(:disabled) {
+  color: var(--danger);
 }
 
 .my-products-skeleton {
   overflow: hidden;
-  padding-bottom: 18px;
+  padding-bottom: 16px;
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-md);
   background: var(--surface);
@@ -352,105 +388,78 @@ onMounted(load)
 
 .my-products-skeleton__image,
 .my-products-skeleton__line {
-  background: linear-gradient(90deg, #ede6d8 25%, #f8f4ea 50%, #ede6d8 75%);
-  background-size: 200% 100%;
-  animation: my-products-shimmer 1.4s ease-in-out infinite;
+  background: var(--surface-muted);
+  animation: my-products-pulse 1.2s ease-in-out infinite;
 }
 
 .my-products-skeleton__image {
   aspect-ratio: 4 / 3;
+  border-bottom: 1px solid var(--line-soft);
 }
 
 .my-products-skeleton__line {
-  height: 11px;
-  margin: 16px 17px 0;
-  border-radius: 999px;
+  height: 10px;
+  margin: 14px 14px 0;
+  border-radius: 2px;
 }
 
 .my-products-skeleton__line--short {
-  width: 48%;
-  margin-top: 10px;
+  width: 50%;
+  margin-top: 8px;
 }
 
-@keyframes my-products-shimmer {
-  to {
-    background-position: -200% 0;
+@keyframes my-products-pulse {
+  50% {
+    opacity: 0.55;
   }
 }
 
-.owner-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
-.owner-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 7px;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  color: var(--ink-soft);
-  background: transparent;
-  font-size: 11px;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.owner-action:hover:not(:disabled) {
-  color: var(--green);
-  background: var(--green-soft);
-}
-
-.owner-action--primary {
-  color: var(--green);
-}
-
-.owner-action--danger:hover:not(:disabled) {
-  color: var(--danger);
-  background: var(--danger-soft);
-}
-
-.owner-action:disabled {
-  opacity: 0.5;
-  cursor: wait;
-}
-
-.my-products-pager {
+.my-products__pager {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  margin-top: 30px;
-  color: var(--ink-soft);
-  font-size: 12px;
+  gap: 16px;
+  margin-top: 36px;
+  color: var(--ink-faint);
+  font-size: 13px;
 }
 
-@media (max-width: 900px) {
-  .my-products-grid {
+@media (max-width: 960px) {
+  .my-products__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 640px) {
-  .my-products-page {
-    padding-top: 30px;
+  .my-products {
+    padding-top: 34px;
   }
 
-  .my-products-head {
-    align-items: flex-start;
+  .my-products__head {
     flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
   }
 
-  .my-products-head .btn {
-    width: 100%;
+  .my-products__head h1 {
+    font-size: 30px;
   }
 
-  .my-products-grid {
+  .my-products__grid {
     grid-template-columns: 1fr;
+  }
+
+  .my-products__toolbar {
+    align-items: flex-end;
+  }
+
+  .filter-tabs {
+    gap: 16px;
+  }
+
+  .my-products__pager {
+    justify-content: space-between;
+    gap: 8px;
   }
 }
 </style>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowRight, Eye, EyeOff, LockKeyhole, ShieldCheck, UserRound } from 'lucide-vue-next'
+import { ArrowRight, Eye, EyeOff, LockKeyhole, UserRound } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
 import type { FormErrors } from '@/utils/validation'
@@ -64,14 +64,14 @@ async function submit(): Promise<void> {
       try {
         await auth.login({ username, password })
       } catch {
-        toast.push('注册成功，请手动登录', 'success')
-        await router.push({ name: 'login' })
+        toast.push('注册成功，请登录', 'success')
+        await router.push({ name: 'login', query: route.query })
         return
       }
-      toast.push('欢迎加入，闲置从今天开始流动', 'success')
+      toast.push('注册成功', 'success')
     } else {
       await auth.login({ username, password })
-      toast.push(`欢迎回来，${auth.user?.nickname ?? username}`, 'success')
+      toast.push('登录成功', 'success')
     }
     await router.push(redirectTarget())
   } catch (caught) {
@@ -94,35 +94,16 @@ onMounted(async () => {
 <template>
   <section class="auth-page">
     <div class="container auth-page__inner">
-      <aside class="auth-visual">
-        <div class="auth-visual__mark">
-          <span class="auth-visual__ring">C</span>
-          <span class="auth-visual__ring auth-visual__ring--amber">F</span>
-        </div>
-        <p class="eyebrow">CAMPUS FINDS</p>
-        <h1>
-          闲置会离开，<br />
-          <em>故事继续。</em>
-        </h1>
-        <p>
-          一个账号，连接发布、收藏、留言与 AI 导购。把校园里暂时用不上的东西，交给下一位正好需要它的同学。
-        </p>
-        <ul class="auth-visual__points">
-          <li><ShieldCheck :size="15" /> JWT 无状态登录，身份校验简洁可靠</li>
-          <li><ShieldCheck :size="15" /> 登录后即可收藏、留言与发布闲置</li>
-          <li><ShieldCheck :size="15" /> 所有接口响应统一、错误信息可读</li>
-        </ul>
+      <aside class="auth-aside">
+        <span class="auth-aside__mark">拾</span>
+        <h1>校园二手交易</h1>
+        <p>发布闲置、收藏商品、留言咨询，并使用找货与文案工具。</p>
       </aside>
 
-      <div class="auth-card">
-        <p class="eyebrow">{{ isRegister ? 'CREATE ACCOUNT' : 'WELCOME BACK' }}</p>
-        <h2>{{ isRegister ? '加入校园市集' : '欢迎回来' }}</h2>
-        <p class="auth-card__lead">
-          {{
-            isRegister
-              ? '用几秒钟建一个账号，下一件闲置就从这里开始。'
-              : '登录后继续你上次的浏览、收藏与留言。'
-          }}
+      <div class="auth-panel">
+        <h2>{{ isRegister ? '注册账号' : '登录' }}</h2>
+        <p class="auth-panel__lead">
+          {{ isRegister ? '注册后即可发布闲置、收藏和留言。' : '登录后管理发布、收藏和留言。' }}
         </p>
 
         <form class="form-stack" novalidate @submit.prevent="submit">
@@ -222,14 +203,14 @@ onMounted(async () => {
 
           <button class="btn btn--primary btn--lg btn--block" type="submit" :disabled="submitting">
             {{ submitting ? '请稍候…' : isRegister ? '注册并登录' : '登录' }}
-            <ArrowRight v-if="!submitting" :size="17" />
+            <ArrowRight v-if="!submitting" :size="16" />
           </button>
         </form>
 
-        <p class="auth-card__switch">
-          {{ isRegister ? '已经有账号了？' : '第一次来？' }}
+        <p class="auth-panel__switch">
+          {{ isRegister ? '已经有账号了？' : '还没有账号？' }}
           <RouterLink :to="isRegister ? { name: 'login', query: route.query } : { name: 'register', query: route.query }">
-            {{ isRegister ? '直接登录' : '创建一个账号' }}
+            {{ isRegister ? '直接登录' : '注册一个账号' }}
           </RouterLink>
         </p>
       </div>
@@ -239,132 +220,72 @@ onMounted(async () => {
 
 <style scoped>
 .auth-page {
-  padding: 46px 0 62px;
+  padding: 48px 0 64px;
 }
 
 .auth-page__inner {
   display: grid;
-  grid-template-columns: 0.95fr 1.05fr;
-  align-items: stretch;
-  max-width: 980px;
+  grid-template-columns: 0.88fr 1.12fr;
+  max-width: 960px;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--surface);
-  box-shadow: var(--shadow-lg);
 }
 
-.auth-visual {
-  position: relative;
-  overflow: hidden;
-  padding: 42px 37px;
-  color: #f4eedf;
-  background:
-    radial-gradient(circle at 85% 12%, rgba(200, 154, 78, 0.26), transparent 35%),
-    linear-gradient(145deg, #213c30, #172a21);
-}
-
-.auth-visual::after {
-  position: absolute;
-  right: -70px;
-  bottom: -80px;
-  width: 260px;
-  height: 260px;
-  border: 1px solid rgba(228, 195, 141, 0.24);
-  border-radius: 50%;
-  content: '';
-}
-
-.auth-visual__mark {
-  display: flex;
-  margin-bottom: 47px;
-}
-
-.auth-visual__ring {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid rgba(244, 238, 223, 0.4);
-  border-radius: 50%;
-  color: #e4c38d;
-  font-family: var(--font-display);
-  font-size: 18px;
-}
-
-.auth-visual__ring--amber {
-  margin-left: -8px;
-  color: #1f3428;
-  background: #e4c38d;
-}
-
-.auth-visual .eyebrow {
-  color: #e4c38d;
-}
-
-.auth-visual h1 {
-  margin: 13px 0 17px;
-  font-family: var(--font-display);
-  font-size: clamp(35px, 4vw, 48px);
-  letter-spacing: -0.04em;
-  line-height: 1.14;
-}
-
-.auth-visual h1 em {
-  color: #e4c38d;
-  font-style: normal;
-}
-
-.auth-visual > p:not(.eyebrow) {
-  max-width: 360px;
-  margin: 0 0 31px;
-  color: rgba(244, 238, 223, 0.65);
-  font-size: 12px;
-  line-height: 1.9;
-}
-
-.auth-visual__points {
+.auth-aside {
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  align-items: flex-start;
+  padding: 42px 38px;
+  color: #fff;
+  background: var(--accent);
+}
+
+.auth-aside__mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.auth-aside h1 {
+  margin: 36px 0 14px;
+  color: #fff;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.auth-aside p {
+  max-width: 300px;
   margin: 0;
-  padding: 0;
-  list-style: none;
-  color: rgba(244, 238, 223, 0.72);
-  font-size: 11px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 14px;
+  line-height: 1.8;
 }
 
-.auth-visual__points li {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.auth-visual__points svg {
-  flex-shrink: 0;
-  color: #e4c38d;
-}
-
-.auth-card {
+.auth-panel {
   display: flex;
   flex-direction: column;
   justify-content: center;
   padding: 42px 46px;
 }
 
-.auth-card h2 {
-  margin: 10px 0 7px;
-  font-family: var(--font-display);
-  font-size: 33px;
-  letter-spacing: -0.03em;
-  line-height: 1.2;
+.auth-panel h2 {
+  margin: 0 0 7px;
+  font-size: 28px;
+  font-weight: 600;
 }
 
-.auth-card__lead {
-  margin: 0 0 22px;
+.auth-panel__lead {
+  margin: 0 0 24px;
   color: var(--ink-soft);
-  font-size: 12px;
-  line-height: 1.8;
+  font-size: 14px;
 }
 
 .input-shell {
@@ -374,7 +295,7 @@ onMounted(async () => {
 .input-shell > svg {
   position: absolute;
   top: 50%;
-  left: 13px;
+  left: 12px;
   color: var(--ink-faint);
   transform: translateY(-50%);
   pointer-events: none;
@@ -385,19 +306,19 @@ onMounted(async () => {
 }
 
 .input-shell__input--action {
-  padding-right: 41px;
+  padding-right: 40px;
 }
 
 .input-shell__action {
   position: absolute;
   top: 50%;
-  right: 8px;
+  right: 6px;
   display: grid;
   place-items: center;
-  width: 29px;
-  height: 29px;
+  width: 30px;
+  height: 30px;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--radius-sm);
   color: var(--ink-faint);
   background: transparent;
   cursor: pointer;
@@ -405,56 +326,66 @@ onMounted(async () => {
 }
 
 .input-shell__action:hover {
-  color: var(--green);
-  background: var(--green-soft);
+  color: var(--ink);
+  background: var(--surface-muted);
 }
 
-.auth-card__switch {
-  margin: 21px 0 0;
+.auth-panel__switch {
+  margin: 22px 0 0;
   color: var(--ink-soft);
-  font-size: 12px;
+  font-size: 13px;
   text-align: center;
 }
 
-.auth-card__switch a {
+.auth-panel__switch a {
   margin-left: 4px;
-  font-weight: 700;
-  text-underline-offset: 3px;
+  color: var(--accent);
+  font-weight: 500;
 }
 
-@media (max-width: 800px) {
+@media (max-width: 760px) {
   .auth-page__inner {
     grid-template-columns: 1fr;
   }
 
-  .auth-visual {
-    padding: 30px 29px;
+  .auth-aside {
+    align-items: center;
+    flex-direction: row;
+    gap: 12px;
+    padding: 20px 24px;
   }
 
-  .auth-visual__mark {
-    margin-bottom: 25px;
+  .auth-aside__mark {
+    width: 30px;
+    height: 30px;
+    font-size: 17px;
   }
 
-  .auth-visual__points {
+  .auth-aside h1 {
+    margin: 0;
+    font-size: 19px;
+  }
+
+  .auth-aside p {
     display: none;
   }
 
-  .auth-visual > p:not(.eyebrow) {
-    margin-bottom: 0;
-  }
-
-  .auth-card {
-    padding: 32px 29px 36px;
+  .auth-panel {
+    padding: 32px 28px 36px;
   }
 }
 
 @media (max-width: 480px) {
   .auth-page {
-    padding-top: 22px;
+    padding-top: 24px;
   }
 
-  .auth-card {
-    padding: 27px 21px 31px;
+  .auth-panel {
+    padding: 26px 20px 30px;
+  }
+
+  .auth-panel h2 {
+    font-size: 25px;
   }
 }
 </style>

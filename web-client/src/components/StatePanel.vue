@@ -29,9 +29,7 @@ const icon = computed(() => {
 
 <template>
   <div class="state-panel" :class="`state-panel--${tone}`" role="status">
-    <div class="state-panel__icon">
-      <component :is="icon" :size="24" />
-    </div>
+    <component :is="icon" :size="26" aria-hidden="true" />
     <h3>{{ title }}</h3>
     <p v-if="description">{{ description }}</p>
     <button v-if="actionLabel" type="button" class="btn btn--ghost btn--sm" @click="$emit('action')">
@@ -48,40 +46,30 @@ const icon = computed(() => {
   justify-content: center;
   gap: 7px;
   padding: 46px 24px;
-  border: 1px dashed var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: var(--surface-translucent);
+  background: var(--surface);
+  color: var(--ink-faint);
   text-align: center;
 }
 
-.state-panel__icon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  margin-bottom: 5px;
-  border-radius: 50%;
-  color: var(--ink-soft);
-  background: var(--bg-deep);
-}
-
-.state-panel--error .state-panel__icon {
+.state-panel--error > svg {
   color: var(--danger);
-  background: var(--danger-soft);
 }
 
 .state-panel h3 {
-  margin: 0;
+  margin: 6px 0 0;
   color: var(--ink);
-  font-size: 17px;
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .state-panel p {
   max-width: 480px;
   margin: 0;
   color: var(--ink-soft);
-  font-size: 13px;
-  line-height: 1.75;
+  font-size: 14px;
+  line-height: 1.7;
 }
 
 .state-panel .btn {

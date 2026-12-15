@@ -9,7 +9,6 @@ import {
   LogIn,
   MessageCircle,
   Send,
-  Store,
   X,
 } from 'lucide-vue-next'
 import MessageThread from '@/components/MessageThread.vue'
@@ -155,7 +154,7 @@ async function offShelf(): Promise<void> {
   statusSaving.value = true
   try {
     await marketApi.changeProductStatus(productId.value, 'OFF_SHELF')
-    toast.push('已下架，你可以在「我的闲置」重新上架', 'success')
+    toast.push('已下架，你可以在「我的商品」重新上架', 'success')
     await router.push({ name: 'my-products' })
   } catch (caught) {
     toast.push(messageOf(caught, '下架操作没有成功'), 'error')
@@ -221,12 +220,12 @@ onMounted(loadProduct)
 </script>
 
 <template>
-  <div class="product-detail-page">
+  <div class="product-detail">
     <div class="container">
       <nav class="detail-crumb" aria-label="面包屑">
-        <RouterLink :to="{ name: 'home' }"><ArrowLeft :size="14" /> 首页</RouterLink>
+        <RouterLink :to="{ name: 'home' }"><ArrowLeft :size="13" /> 首页</RouterLink>
         <span>/</span>
-        <RouterLink :to="{ name: 'market' }">校园市集</RouterLink>
+        <RouterLink :to="{ name: 'market' }">商品</RouterLink>
         <span v-if="product">/</span>
         <span v-if="product" class="detail-crumb__current">{{ product.title }}</span>
       </nav>
@@ -245,28 +244,25 @@ onMounted(loadProduct)
         v-else-if="error || !product"
         tone="error"
         title="这件闲置暂时看不到了"
-        :description="error || '可能已经下架或被删除，去市集看看其他闲置吧。'"
-        action-label="回到校园市集"
+        :description="error || '可能已经下架或被删除，去商品页看看其他闲置吧。'"
+        action-label="回到商品列表"
         @action="router.push({ name: 'market' })"
       />
 
       <template v-else>
         <div class="detail-hero">
           <div class="detail-media">
-            <SmartImage :src="product.coverImage" :alt="product.title" :seed="String(product.id)" />
-            <span class="detail-media__label">CAMPUS FINDS / {{ product.categoryName || '未分类' }}</span>
+            <SmartImage :src="product.coverImage" :alt="product.title" />
           </div>
 
           <div class="detail-info">
             <div class="detail-info__top">
               <div class="detail-tags">
-                <span class="condition-pill" :class="`condition-pill--${product.condition.toLowerCase()}`">
-                  {{ conditionLabel(product.condition) }}
-                </span>
+                <span class="chip">{{ conditionLabel(product.condition) }}</span>
                 <span class="chip">{{ product.categoryName || '未分类' }}</span>
                 <span v-if="product.status === 'OFF_SHELF'" class="chip">{{ statusLabel(product.status) }}</span>
               </div>
-              <span v-if="isOwner" class="detail-owner-note">这是你发布的闲置</span>
+              <span v-if="isOwner" class="detail-owner">你发布的商品</span>
             </div>
 
             <h1>{{ product.title }}</h1>
@@ -278,20 +274,20 @@ onMounted(loadProduct)
               </del>
             </div>
 
-            <div class="detail-facts">
+            <dl class="detail-facts">
               <div>
-                <span>卖家</span>
-                <strong><span class="detail-avatar">{{ initialOf(product.sellerNickname) }}</span>{{ product.sellerNickname }}</strong>
+                <dt>卖家</dt>
+                <dd><span class="detail-avatar">{{ initialOf(product.sellerNickname) }}</span>{{ product.sellerNickname }}</dd>
               </div>
               <div>
-                <span>发布日期</span>
-                <strong>{{ formatDateTime(product.createdAt) }}</strong>
+                <dt>发布日期</dt>
+                <dd>{{ formatDateTime(product.createdAt) }}</dd>
               </div>
               <div>
-                <span>最近更新</span>
-                <strong>{{ formatDateTime(product.updatedAt) }}</strong>
+                <dt>最近更新</dt>
+                <dd>{{ formatDateTime(product.updatedAt) }}</dd>
               </div>
-            </div>
+            </dl>
 
             <div class="detail-actions">
               <button
@@ -301,16 +297,16 @@ onMounted(loadProduct)
                 :disabled="favoriteSaving"
                 @click="toggleFavorite"
               >
-                <Heart :size="18" :fill="favorited ? 'currentColor' : 'none'" />
+                <Heart :size="16" :fill="favorited ? 'currentColor' : 'none'" />
                 {{ favorited ? '已收藏' : '收藏' }}
                 <span class="detail-favorite__count">{{ favoriteCount }}</span>
               </button>
               <a class="btn btn--primary btn--lg" href="#messages">
-                <MessageCircle :size="17" /> 留言咨询
+                <MessageCircle :size="16" /> 留言咨询
               </a>
               <template v-if="canManage">
                 <RouterLink class="btn btn--ghost btn--lg" :to="{ name: 'product-edit', params: { id: product.id } }">
-                  <Edit3 :size="16" /> 编辑
+                  <Edit3 :size="15" /> 编辑
                 </RouterLink>
                 <button
                   v-if="product.status === 'ON_SALE'"
@@ -319,33 +315,31 @@ onMounted(loadProduct)
                   :disabled="statusSaving"
                   @click="offShelf"
                 >
-                  <Archive :size="16" /> 下架
+                  <Archive :size="15" /> 下架
                 </button>
               </template>
             </div>
 
             <p v-if="product.status === 'ON_SALE'" class="detail-hint">
-              <Store :size="14" /> 在售中 · 留言前请先登录，让卖家知道怎么联系你
+              在售中 · 登录后可以留言、回复与收藏
             </p>
           </div>
         </div>
 
         <div class="detail-content-grid">
-          <section class="detail-description card">
-            <p class="eyebrow">ABOUT THIS FIND</p>
+          <section class="detail-description">
             <h2>物品描述</h2>
             <p>{{ product.description }}</p>
           </section>
 
-          <aside class="detail-seller card">
+          <aside class="detail-seller">
             <div class="detail-seller__avatar">{{ initialOf(product.sellerNickname) }}</div>
             <div>
-              <p class="eyebrow">SELLER</p>
               <h3>{{ product.sellerNickname }}</h3>
-              <p class="detail-seller__note">校园闲置发布者</p>
+              <p>商品发布者</p>
             </div>
-            <RouterLink class="btn btn--ghost btn--sm btn--block" :to="{ name: 'market', query: { categoryId: product.categoryId } }">
-              看看 TA 的同类闲置
+            <RouterLink class="btn btn--ghost btn--sm" :to="{ name: 'market', query: { categoryId: product.categoryId } }">
+              看看同类商品
             </RouterLink>
           </aside>
         </div>
@@ -353,17 +347,16 @@ onMounted(loadProduct)
         <section id="messages" class="detail-messages">
           <div class="section-heading">
             <div>
-              <p class="eyebrow">QUESTIONS & REPLIES</p>
-              <h2>留言咨询 · {{ messageCount }}</h2>
-              <p>想了解成色、配件或交易方式？留句话，让信息更透明。</p>
+              <h2>留言 · {{ messageCount }}</h2>
+              <p>询问成色、配件或交易方式，留下一条留言。</p>
             </div>
           </div>
 
-          <div class="message-composer card">
+          <div class="message-composer">
             <template v-if="auth.isAuthenticated">
               <div v-if="replyTarget" class="reply-target">
-                <span>正在回复 <strong>{{ replyTarget.nickname }}</strong></span>
-                <button type="button" aria-label="取消回复" @click="cancelReply"><X :size="14" /> 取消</button>
+                <span>回复 <strong>{{ replyTarget.nickname }}</strong></span>
+                <button type="button" aria-label="取消回复" @click="cancelReply"><X :size="13" /> 取消</button>
               </div>
               <label class="sr-only" for="message-content">留言内容</label>
               <textarea
@@ -371,7 +364,7 @@ onMounted(loadProduct)
                 ref="messageInput"
                 v-model="messageText"
                 class="textarea"
-                placeholder="问问成色、配件、交易地点，或者告诉卖家你也想要..."
+                placeholder="问问成色、配件、交易地点，或者告诉卖家你也想要"
                 maxlength="500"
               ></textarea>
               <div class="message-composer__footer">
@@ -379,16 +372,16 @@ onMounted(loadProduct)
                   {{ messageLength }} / 500
                 </span>
                 <button type="button" class="btn btn--primary btn--sm" :disabled="!canSendMessage" @click="sendMessage">
-                  <Send :size="14" /> {{ messageSending ? '发送中…' : '发布留言' }}
+                  <Send :size="13" /> {{ messageSending ? '发送中…' : '发布留言' }}
                 </button>
               </div>
-              <p v-if="messageError" class="field__error">{{ messageError }}</p>
+              <p v-if="messageError" class="message-error">{{ messageError }}</p>
             </template>
             <div v-else class="message-login">
-              <MessageCircle :size="20" />
+              <MessageCircle :size="18" />
               <p>登录后可以留言、回复与收藏。</p>
               <button type="button" class="btn btn--primary btn--sm" @click="goLogin">
-                <LogIn :size="14" /> 登录后留言
+                <LogIn :size="13" /> 登录后留言
               </button>
             </div>
           </div>
@@ -403,9 +396,9 @@ onMounted(loadProduct)
           />
           <MessageThread v-else-if="messages.roots.length" :tree="messages" @reply="chooseReply" />
           <div v-else class="message-empty">
-            <MessageCircle :size="22" />
+            <MessageCircle :size="20" />
             <strong>还没有人留言</strong>
-            <span>成为第一个问问题的人，也许这件闲置正等着你。</span>
+            <span>成为第一个留言的人。</span>
           </div>
         </section>
       </template>
@@ -414,16 +407,16 @@ onMounted(loadProduct)
 </template>
 
 <style scoped>
-.product-detail-page {
-  padding: 26px 0 50px;
+.product-detail {
+  padding: 28px 0 64px;
 }
 
 .detail-crumb {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 25px;
+  gap: 7px;
+  margin-bottom: 24px;
   color: var(--ink-faint);
   font-size: 12px;
 }
@@ -431,169 +424,81 @@ onMounted(loadProduct)
 .detail-crumb a {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   color: var(--ink-soft);
   text-decoration: none;
 }
 
 .detail-crumb a:hover {
-  color: var(--green);
+  color: var(--accent);
 }
 
 .detail-crumb__current {
+  max-width: 360px;
   overflow: hidden;
-  max-width: 420px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.detail-loading {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 38px;
-}
-
-.detail-loading__media,
-.detail-loading__line {
-  background: linear-gradient(90deg, #ede6d8 25%, #f8f4ea 50%, #ede6d8 75%);
-  background-size: 200% 100%;
-  animation: detail-shimmer 1.4s ease-in-out infinite;
-}
-
-.detail-loading__media {
-  aspect-ratio: 4 / 3;
-  border-radius: var(--radius-lg);
-}
-
-.detail-loading__body {
-  padding: 24px 0;
-}
-
-.detail-loading__line {
-  height: 16px;
-  margin-bottom: 17px;
-  border-radius: 999px;
-}
-
-.detail-loading__line--short {
-  width: 34%;
-  height: 11px;
-}
-
-.detail-loading__line--price {
-  width: 46%;
-  height: 34px;
-  margin-top: 31px;
-}
-
-@keyframes detail-shimmer {
-  to {
-    background-position: -200% 0;
-  }
-}
-
 .detail-hero {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 48px;
   align-items: start;
-  gap: 42px;
+  padding-bottom: 40px;
+  border-bottom: 1px solid var(--line);
 }
 
 .detail-media {
-  position: relative;
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
-}
-
-.detail-media__label {
-  position: absolute;
-  bottom: 16px;
-  left: 16px;
-  padding: 6px 11px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 999px;
-  color: #fffaf0;
-  background: rgba(31, 43, 36, 0.45);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
 }
 
 .detail-info {
-  padding: 7px 0 0;
+  min-width: 0;
+  padding-top: 4px;
 }
 
 .detail-info__top {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 17px;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .detail-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 6px;
 }
 
-.condition-pill {
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.condition-pill--new {
-  color: #1f5b3f;
-  background: #dcece1;
-}
-
-.condition-pill--like_new {
-  color: #5d4a13;
-  background: #f1e8bc;
-}
-
-.condition-pill--good {
-  color: #6b4a20;
-  background: #f4e2cb;
-}
-
-.condition-pill--fair {
-  color: #70443f;
-  background: #f2dcd7;
-}
-
-.detail-owner-note {
-  color: var(--amber-deep);
-  font-size: 11px;
-  font-weight: 700;
+.detail-owner {
+  color: var(--ink-faint);
+  font-size: 12px;
 }
 
 .detail-info h1 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(32px, 4.2vw, 52px);
-  letter-spacing: -0.035em;
-  line-height: 1.15;
+  margin: 18px 0 14px;
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
 }
 
 .detail-price-row {
   display: flex;
   align-items: baseline;
-  gap: 14px;
-  margin: 20px 0 24px;
+  gap: 12px;
 }
 
 .detail-price {
-  color: var(--green);
-  font-family: var(--font-display);
-  font-size: 44px;
-  letter-spacing: -0.03em;
-  line-height: 1;
+  color: var(--ink);
+  font-size: 28px;
+  font-weight: 600;
 }
 
 .detail-original {
@@ -603,152 +508,148 @@ onMounted(loadProduct)
 
 .detail-facts {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px 20px;
-  margin-bottom: 26px;
-  padding: 19px 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 26px 0 0;
+  padding: 18px 0;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
 
 .detail-facts div {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+  min-width: 0;
 }
 
-.detail-facts span {
+.detail-facts dt {
+  margin-bottom: 5px;
   color: var(--ink-faint);
-  font-size: 11px;
+  font-size: 12px;
 }
 
-.detail-facts strong {
+.detail-facts dd {
   display: flex;
   align-items: center;
   gap: 7px;
-  color: var(--ink);
-  font-size: 12px;
-  font-weight: 600;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .detail-avatar {
-  display: grid;
+  display: inline-grid;
   place-items: center;
-  width: 25px;
-  height: 25px;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  color: #f8f1e3;
-  background: var(--green);
-  font-size: 10px;
-  font-weight: 700;
+  color: var(--ink);
+  background: var(--surface-muted);
+  font-size: 11px;
 }
 
 .detail-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 9px;
+  gap: 8px;
+  margin-top: 26px;
 }
 
 .detail-favorite {
-  color: var(--green);
-  background: var(--green-soft);
-  border-color: transparent;
+  border-color: var(--line);
+  background: var(--surface);
 }
 
 .detail-favorite--active {
-  color: #fff8f1;
-  background: var(--danger);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .detail-favorite__count {
-  margin-left: 2px;
-  font-size: 11px;
-  opacity: 0.75;
+  color: var(--ink-faint);
+  font-size: 12px;
 }
 
 .detail-hint {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 18px 0 0;
+  margin: 16px 0 0;
   color: var(--ink-faint);
-  font-size: 11px;
-  line-height: 1.7;
+  font-size: 12px;
 }
 
 .detail-content-grid {
   display: grid;
-  grid-template-columns: 1.45fr 0.55fr;
-  gap: 20px;
-  margin-top: 43px;
-}
-
-.detail-description,
-.detail-seller {
-  padding: 27px;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 48px;
+  padding: 36px 0;
+  border-bottom: 1px solid var(--line);
 }
 
 .detail-description h2 {
-  margin: 9px 0 16px;
-  font-family: var(--font-display);
-  font-size: 31px;
-  letter-spacing: -0.02em;
+  margin: 0 0 14px;
+  font-size: 20px;
+  font-weight: 600;
 }
 
-.detail-description > p:last-child {
+.detail-description p {
   margin: 0;
   color: var(--ink-soft);
   font-size: 14px;
-  line-height: 2;
+  line-height: 1.9;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .detail-seller {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 13px;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 10px 12px;
+  align-items: center;
+  align-content: start;
 }
 
 .detail-seller__avatar {
   display: grid;
   place-items: center;
-  width: 53px;
-  height: 53px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  color: #f9f2e3;
-  background: linear-gradient(145deg, #3e7c5f, #274a39);
-  font-family: var(--font-display);
-  font-size: 25px;
+  color: var(--ink);
+  background: var(--surface-muted);
+  font-size: 15px;
 }
 
 .detail-seller h3 {
-  margin: 5px 0 2px;
-  font-size: 18px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
 }
 
-.detail-seller__note {
-  margin: 0;
+.detail-seller p {
+  margin: 2px 0 0;
   color: var(--ink-faint);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .detail-seller .btn {
-  margin-top: 7px;
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 6px;
 }
 
 .detail-messages {
-  margin-top: 54px;
+  padding-top: 36px;
 }
 
 .message-composer {
-  margin-bottom: 22px;
   padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
 }
 
 .message-composer .textarea {
-  width: 100%;
+  min-height: 104px;
 }
 
 .message-composer__footer {
@@ -756,29 +657,35 @@ onMounted(loadProduct)
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 11px;
+  margin-top: 10px;
 }
 
 .message-composer__count {
   color: var(--ink-faint);
-  font-size: 11px;
+  font-size: 12px;
 }
 
-.message-composer__count.is-over {
+.message-composer__count.is-over,
+.message-error {
   color: var(--danger);
+}
+
+.message-error {
+  margin: 10px 0 0;
+  font-size: 12px;
 }
 
 .reply-target {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   margin-bottom: 10px;
-  padding: 7px 10px;
-  border-radius: 9px;
-  color: var(--amber-deep);
-  background: var(--amber-soft);
-  font-size: 11px;
+  padding: 8px 10px;
+  border-left: 2px solid var(--accent);
+  color: var(--ink-soft);
+  background: var(--bg);
+  font-size: 12px;
 }
 
 .reply-target button {
@@ -786,23 +693,23 @@ onMounted(loadProduct)
   align-items: center;
   gap: 3px;
   border: 0;
-  color: inherit;
+  color: var(--ink-faint);
   background: transparent;
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
 }
 
 .message-login {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   color: var(--ink-soft);
+  font-size: 13px;
 }
 
 .message-login p {
-  flex: 1;
-  margin: 0;
-  font-size: 12px;
+  margin: 0 auto 0 0;
 }
 
 .message-empty {
@@ -810,55 +717,108 @@ onMounted(loadProduct)
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  padding: 42px 20px;
-  border: 1px dashed var(--line);
-  border-radius: var(--radius-md);
+  padding: 38px 0;
   color: var(--ink-faint);
-  text-align: center;
+  font-size: 13px;
 }
 
 .message-empty strong {
   color: var(--ink-soft);
   font-size: 14px;
+  font-weight: 500;
 }
 
-.message-empty span {
-  font-size: 12px;
+.message-empty svg {
+  margin-bottom: 4px;
+}
+
+.detail-loading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 48px;
+}
+
+.detail-loading__media {
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  animation: detail-pulse 1.2s ease-in-out infinite;
+}
+
+.detail-loading__body {
+  padding-top: 12px;
+}
+
+.detail-loading__line {
+  height: 12px;
+  margin-bottom: 14px;
+  border-radius: 2px;
+  background: var(--surface-muted);
+  animation: detail-pulse 1.2s ease-in-out infinite;
+}
+
+.detail-loading__line--short {
+  width: 30%;
+}
+
+.detail-loading__line--price {
+  width: 42%;
+  height: 22px;
+}
+
+@keyframes detail-pulse {
+  50% {
+    opacity: 0.55;
+  }
 }
 
 @media (max-width: 900px) {
   .detail-hero,
   .detail-loading {
     grid-template-columns: 1fr;
-    gap: 25px;
+    gap: 28px;
   }
 
   .detail-content-grid {
     grid-template-columns: 1fr;
+    gap: 28px;
   }
 }
 
-@media (max-width: 560px) {
-  .product-detail-page {
-    padding-top: 17px;
+@media (max-width: 640px) {
+  .product-detail {
+    padding-top: 20px;
+  }
+
+  .detail-hero {
+    gap: 24px;
+  }
+
+  .detail-info__top {
+    align-items: flex-start;
   }
 
   .detail-info h1 {
-    font-size: 36px;
+    font-size: 26px;
   }
 
-  .detail-price {
-    font-size: 38px;
+  .detail-facts {
+    grid-template-columns: 1fr;
+    gap: 10px;
   }
 
-  .detail-description,
-  .detail-seller {
-    padding: 21px;
+  .detail-actions {
+    flex-direction: column;
+    align-items: stretch;
   }
 
-  .message-login {
-    align-items: flex-start;
-    flex-wrap: wrap;
+  .detail-actions .btn {
+    width: 100%;
+  }
+
+  .message-composer__footer {
+    align-items: flex-end;
   }
 }
 </style>

@@ -9,169 +9,114 @@ defineProps<{
 </script>
 
 <template>
-  <article class="project-card" :class="`project-card--${project.accent}`">
-    <div class="project-card__top">
-      <span class="project-card__index">{{ project.index }}</span>
-      <span class="project-card__tagline">{{ project.tagline }}</span>
+  <article class="project-row">
+    <div class="project-row__path">
+      <code>{{ project.repoPath }}/</code>
     </div>
-    <h3>{{ project.name }}</h3>
-    <p>{{ project.description }}</p>
-    <div class="project-card__tech">
-      <span v-for="tech in project.tech" :key="tech" class="chip">{{ tech }}</span>
+    <div class="project-row__body">
+      <h3>{{ project.name }}</h3>
+      <p>{{ project.description }}</p>
+      <p class="project-row__tech">{{ project.tech.join(' · ') }}</p>
     </div>
-    <div class="project-card__bottom">
-      <dl class="project-card__stats">
-        <div v-for="stat in project.stats" :key="stat.label">
-          <dt>{{ stat.label }}</dt>
-          <dd>{{ stat.value }}</dd>
-        </div>
-      </dl>
+    <div class="project-row__meta">
+      <span class="project-row__stat">{{ project.stats[0]?.value }} {{ project.stats[0]?.label }}</span>
       <a
-        class="project-card__link"
+        class="project-row__link"
         :href="`${REPO_TREE_URL}/${project.repoPath}`"
         target="_blank"
         rel="noreferrer"
         :aria-label="`查看 ${project.name} 源码`"
       >
-        源码 <ArrowUpRight :size="15" />
+        源码 <ArrowUpRight :size="13" />
       </a>
     </div>
   </article>
 </template>
 
 <style scoped>
-.project-card {
-  --project-accent: var(--green);
-  --project-soft: var(--green-soft);
-  display: flex;
-  flex-direction: column;
-  min-height: 100%;
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  transition:
-    transform 180ms ease,
-    box-shadow 180ms ease;
+.project-row {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr) 112px;
+  gap: 24px;
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
 }
 
-.project-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-md);
+.project-row:last-child {
+  border-bottom: 1px solid var(--line);
 }
 
-.project-card--amber {
-  --project-accent: var(--amber);
-  --project-soft: var(--amber-soft);
+.project-row__path {
+  padding-top: 2px;
 }
 
-.project-card--blue {
-  --project-accent: #476a8c;
-  --project-soft: #dce6f1;
+.project-row__path code {
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 12px;
 }
 
-.project-card__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 20px;
-}
-
-.project-card__index {
-  color: var(--project-accent);
-  font-family: var(--font-display);
-  font-size: 26px;
-  line-height: 1;
-}
-
-.project-card__tagline {
-  padding: 4px 9px;
-  border-radius: 999px;
-  color: var(--project-accent);
-  background: var(--project-soft);
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.project-card h3 {
-  margin: 0 0 10px;
-  color: var(--ink);
+.project-row h3 {
+  margin: 0 0 7px;
   font-size: 19px;
-  line-height: 1.4;
+  font-weight: 600;
 }
 
-.project-card p {
-  flex: 1;
-  margin: 0 0 18px;
+.project-row p {
+  margin: 0;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.75;
 }
 
-.project-card__tech {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 21px;
+.project-row .project-row__tech {
+  margin-top: 10px;
+  color: var(--ink-faint);
+  font-size: 12px;
+  line-height: 1.6;
 }
 
-.project-card__tech .chip {
-  padding: 3px 8px;
-  font-size: 10px;
-}
-
-.project-card__bottom {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-  padding-top: 15px;
-  border-top: 1px solid var(--line-soft);
-}
-
-.project-card__stats {
-  display: flex;
-  gap: 18px;
-  margin: 0;
-}
-
-.project-card__stats div {
+.project-row__meta {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  align-items: flex-end;
+  gap: 8px;
 }
 
-.project-card__stats dt {
-  color: var(--ink-faint);
-  font-size: 10px;
-}
-
-.project-card__stats dd {
-  margin: 0;
-  color: var(--ink);
+.project-row__stat {
+  color: var(--ink-soft);
   font-size: 12px;
-  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.project-card__link {
+.project-row__link {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  flex-shrink: 0;
-  color: var(--project-accent);
-  font-size: 12px;
-  font-weight: 700;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
   text-decoration: none;
 }
 
-.project-card__link:hover {
+.project-row__link:hover {
+  color: var(--accent);
   text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
-@media (max-width: 640px) {
-  .project-card {
-    padding: 20px;
+@media (max-width: 820px) {
+  .project-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 20px 0;
+  }
+
+  .project-row__meta {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    margin-top: 4px;
   }
 }
 </style>

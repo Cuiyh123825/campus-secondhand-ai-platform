@@ -109,31 +109,29 @@ onMounted(() => {
 <template>
   <div class="market">
     <section class="market-head">
-      <div class="container market-head__inner">
-        <div>
-          <p class="eyebrow">CAMPUS MARKET</p>
-          <h1>校园闲置市集</h1>
-          <p>真实在售商品、分类筛选与关键词搜索。把不需要的东西，交给需要的人。</p>
+      <div class="container">
+        <div class="market-head__title">
+          <h1>商品</h1>
+          <p>当前在售的校园闲置，支持分类筛选、关键词搜索和排序。</p>
         </div>
-        <div class="market-head__count" aria-live="polite">
-          <strong>{{ total }}</strong>
-          <span>件在售</span>
-        </div>
+        <p class="market-count" aria-live="polite">
+          <strong>{{ total }}</strong> 件在售
+        </p>
       </div>
     </section>
 
     <section class="market-body">
       <div class="container">
-        <form class="market-filter card" @submit.prevent="applyFilters">
+        <form class="market-filter" @submit.prevent="applyFilters">
           <div class="market-filter__search">
-            <Search :size="17" aria-hidden="true" />
+            <Search :size="16" aria-hidden="true" />
             <label class="sr-only" for="market-keyword">搜索闲置</label>
             <input
               id="market-keyword"
               v-model="filters.keyword"
               class="input"
               type="search"
-              placeholder="搜一搜教材、自行车、台灯..."
+              placeholder="搜索教材、自行车、台灯"
               maxlength="60"
             />
           </div>
@@ -148,7 +146,7 @@ onMounted(() => {
             </select>
           </div>
 
-          <div class="market-filter__select market-filter__select--sort">
+          <div class="market-filter__select">
             <label class="sr-only" for="market-sort">排序方式</label>
             <select id="market-sort" v-model="filters.sort" class="select" @change="applyFilters">
               <option value="latest">最新发布</option>
@@ -158,8 +156,8 @@ onMounted(() => {
           </div>
 
           <div class="market-filter__actions">
-            <button type="submit" class="btn btn--primary btn--md">搜索</button>
-            <button type="button" class="btn btn--ghost btn--md" @click="resetFilters">
+            <button type="submit" class="btn btn--primary">搜索</button>
+            <button type="button" class="btn btn--ghost" @click="resetFilters">
               <RotateCcw :size="14" /> 重置
             </button>
           </div>
@@ -170,8 +168,8 @@ onMounted(() => {
         </p>
 
         <div class="market-results">
-          <div v-if="loading" class="market-skeleton-grid" aria-label="正在加载商品">
-            <div v-for="item in 6" :key="item" class="market-skeleton">
+          <div v-if="loading" class="market-grid" aria-label="正在加载商品">
+            <div v-for="item in 8" :key="item" class="market-skeleton">
               <div class="market-skeleton__image"></div>
               <div class="market-skeleton__line"></div>
               <div class="market-skeleton__line market-skeleton__line--short"></div>
@@ -189,8 +187,8 @@ onMounted(() => {
 
           <StatePanel
             v-else-if="!products.length"
-            title="没有找到符合条件的闲置"
-            description="换一个关键词、分类或排序方式，或者成为第一个发布的人。"
+            title="没有找到符合条件的商品"
+            description="换一个关键词、分类或排序方式，或者发布第一件闲置。"
             :action-label="emptyActionLabel"
             @action="handleEmptyAction"
           />
@@ -228,10 +226,12 @@ onMounted(() => {
 
 <style scoped>
 .market-head {
-  padding: 50px 0 26px;
+  padding: 54px 0 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
 }
 
-.market-head__inner {
+.market-head .container {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -239,52 +239,43 @@ onMounted(() => {
 }
 
 .market-head h1 {
-  margin: 12px 0 10px;
-  font-family: var(--font-display);
-  font-size: clamp(38px, 5vw, 58px);
-  letter-spacing: -0.04em;
-  line-height: 1.1;
+  margin: 0 0 8px;
+  font-size: clamp(30px, 4vw, 38px);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
 }
 
-.market-head p:not(.eyebrow) {
-  max-width: 520px;
+.market-head__title p {
   margin: 0;
   color: var(--ink-soft);
   font-size: 14px;
   line-height: 1.8;
 }
 
-.market-head__count {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+.market-count {
   flex-shrink: 0;
-  gap: 2px;
-  padding-bottom: 5px;
-}
-
-.market-head__count strong {
-  color: var(--green);
-  font-family: var(--font-display);
-  font-size: 44px;
-  line-height: 1;
-}
-
-.market-head__count span {
+  margin: 0 0 4px;
   color: var(--ink-faint);
-  font-size: 11px;
+  font-size: 13px;
+}
+
+.market-count strong {
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 600;
 }
 
 .market-body {
-  padding-bottom: 28px;
+  padding: 28px 0 64px;
 }
 
 .market-filter {
   display: grid;
-  grid-template-columns: 1.4fr 0.52fr 0.52fr auto;
-  align-items: end;
-  gap: 12px;
-  padding: 16px;
+  grid-template-columns: minmax(220px, 1fr) 160px 160px auto;
+  gap: 10px;
+  align-items: center;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
 }
 
 .market-filter__search {
@@ -293,40 +284,38 @@ onMounted(() => {
 
 .market-filter__search > svg {
   position: absolute;
+  left: 12px;
   top: 50%;
-  left: 13px;
-  color: var(--ink-faint);
   transform: translateY(-50%);
-  pointer-events: none;
+  color: var(--ink-faint);
 }
 
 .market-filter__search .input {
-  padding-left: 39px;
+  padding-left: 36px;
+}
+
+.market-filter__actions {
+  display: flex;
+  gap: 8px;
 }
 
 .market-category-error {
-  margin: 13px 0 0;
+  margin-top: 16px;
 }
 
 .market-results {
-  margin-top: 23px;
+  margin-top: 24px;
 }
 
 .market-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
-}
-
-.market-skeleton-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 20px;
 }
 
 .market-skeleton {
   overflow: hidden;
-  padding-bottom: 18px;
+  padding-bottom: 16px;
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-md);
   background: var(--surface);
@@ -334,29 +323,29 @@ onMounted(() => {
 
 .market-skeleton__image,
 .market-skeleton__line {
-  background: linear-gradient(90deg, #ede6d8 25%, #f8f4ea 50%, #ede6d8 75%);
-  background-size: 200% 100%;
-  animation: market-shimmer 1.4s ease-in-out infinite;
+  background: var(--surface-muted);
+  animation: market-pulse 1.2s ease-in-out infinite;
 }
 
 .market-skeleton__image {
   aspect-ratio: 4 / 3;
+  border-bottom: 1px solid var(--line-soft);
 }
 
 .market-skeleton__line {
-  height: 11px;
-  margin: 16px 17px 0;
-  border-radius: 999px;
+  height: 10px;
+  margin: 14px 14px 0;
+  border-radius: 2px;
 }
 
 .market-skeleton__line--short {
-  width: 48%;
-  margin-top: 10px;
+  width: 52%;
+  margin-top: 8px;
 }
 
-@keyframes market-shimmer {
-  to {
-    background-position: -200% 0;
+@keyframes market-pulse {
+  50% {
+    opacity: 0.55;
   }
 }
 
@@ -364,54 +353,18 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 15px;
-  margin-top: 30px;
+  gap: 16px;
+  margin-top: 38px;
 }
 
 .market-pager__label {
-  color: var(--ink-soft);
-  font-size: 12px;
+  color: var(--ink-faint);
+  font-size: 13px;
 }
 
-@media (max-width: 980px) {
+@media (max-width: 900px) {
   .market-filter {
-    grid-template-columns: 1.4fr 1fr 1fr;
-  }
-
-  .market-filter__actions {
-    grid-column: 1 / -1;
-  }
-
-  .market-grid,
-  .market-skeleton-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 760px) {
-  .market-head {
-    padding-top: 36px;
-  }
-
-  .market-head__inner {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .market-head__count {
-    align-items: flex-start;
-    flex-direction: row;
-    align-items: baseline;
-    gap: 7px;
-  }
-
-  .market-head__count strong {
-    font-size: 32px;
-  }
-
-  .market-filter {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) 150px 150px;
   }
 
   .market-filter__search {
@@ -421,15 +374,23 @@ onMounted(() => {
   .market-filter__actions {
     grid-column: 1 / -1;
   }
-
-  .market-grid,
-  .market-skeleton-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 13px;
-  }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 640px) {
+  .market-head {
+    padding: 40px 0 20px;
+  }
+
+  .market-head .container {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .market-count {
+    margin: 0;
+  }
+
   .market-filter {
     grid-template-columns: 1fr;
   }
@@ -440,12 +401,16 @@ onMounted(() => {
   }
 
   .market-filter__actions {
-    display: flex;
+    flex-wrap: wrap;
   }
 
-  .market-grid,
-  .market-skeleton-grid {
-    grid-template-columns: 1fr;
+  .market-pager {
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .market-pager__label {
+    font-size: 12px;
   }
 }
 </style>
