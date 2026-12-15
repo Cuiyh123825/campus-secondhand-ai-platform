@@ -62,8 +62,15 @@ npm run dev
 showcase 静态首页：
 
 ![Showcase 首页](assets/m5-showcase-home.png)
+
+## 线上部署验证
+
+- 首次 Pages 部署验证（commit `6c8ed80`）：工作流 run `49517919917` 成功，站点 <https://cuiyh123825.github.io/campus-secondhand-ai-platform/> 返回 HTTP 200，页面标题为“校园二手集市 · 让闲置遇见下一位同学”，入口 JS 资源返回 HTTP 200；线上首页渲染与本地 `build:pages` 一致。
+- 同一提交的 CI run `49517920068` 成功，4 个 job 全绿。
+- GitHub Pages 只托管静态 showcase；本地完整 demo 的运行方式见 [README](../README.md) 和 [本地脚本说明](../deploy/local/README.md)。
+
 - 安全：`deploy/env/local/`、真实 DeepSeek Key、数据库密码不进入构建；`.env.showcase` 只包含站点模式和基础路径等非敏感配置。
 
 ## 结论
 
-M5 的本地前端功能、单测、两种构建和本地页面验证均已完成；GitHub Pages 已启用（Source=GitHub Actions），线上站点由 Pages 工作流部署。部署后的可访问性以 GitHub Actions 的 Pages 工作流结果和线上 URL 为准。
+M5 的本地前端功能、单测、两种构建、本地页面验证和 GitHub Pages 线上部署验证均已完成；GitHub Pages 已启用（Source=GitHub Actions），线上站点可访问。后续文档或前端变更仍由 Pages 工作流自动部署，结果以最新一次 GitHub Actions 的 Pages 工作流为准。
