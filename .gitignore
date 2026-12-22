@@ -21,6 +21,12 @@ pytest-cache-files-*/
 .repositories
 *.lastUpdated
 
+# Playwright / Node caches
+test-results/
+playwright-report/
+.playwright-browsers/
+.npmcache/
+
 # Local runtime / secrets
 .env
 .env.*
@@ -29,6 +35,7 @@ pytest-cache-files-*/
 *.local
 deploy/env/local/
 *.log
+deploy/local/backups/
 reports/
 allure-results/
 allure-report/
@@ -36,6 +43,8 @@ jmeter-report/
 .tools/
 .tmp/
 .m2/
+.m2repo/
+.m2repo-settings.xml
 
 # IDE
 .idea/

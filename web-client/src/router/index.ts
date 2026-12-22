@@ -45,6 +45,33 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/orders',
+      name: 'orders',
+      component: () => import('@/views/OrderListView.vue'),
+      props: { role: 'BUYER' },
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/sales',
+      name: 'sales',
+      component: () => import('@/views/OrderListView.vue'),
+      props: { role: 'SELLER' },
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/orders/:id(\\d+)',
+      name: 'order-detail',
+      component: () => import('@/views/OrderDetailView.vue'),
+      props: true,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/notifications',
+      name: 'notifications',
+      component: () => import('@/views/NotificationsView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/ai/guide',
       name: 'ai-guide',
       component: () => import('@/views/AiGuideView.vue'),
@@ -58,6 +85,12 @@ const router = createRouter({
       path: '/projects',
       name: 'projects',
       component: () => import('@/views/ProjectsView.vue'),
+    },
+    {
+      path: '/admin',
+      name: 'admin',
+      component: () => import('@/views/AdminView.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true },
     },
     {
       path: '/login',
@@ -99,6 +132,9 @@ router.beforeEach(async (to) => {
   }
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
     return { name: 'login', query: { redirect: to.fullPath } }
+  }
+  if (to.meta.requiresAdmin && !auth.isAdmin) {
+    return { name: 'home' }
   }
   return true
 })

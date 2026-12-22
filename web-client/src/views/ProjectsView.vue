@@ -29,17 +29,17 @@ const flows = [
 ]
 
 const systemRows = [
-  { role: '浏览器 · Vue 3', detail: '商品、发布、收藏、留言、找货与文案页面', meta: '本地 5173' },
-  { role: 'market-server', detail: 'JWT、商品、收藏、留言树、DFA 与缓存', meta: 'Spring Boot · 8080' },
-  { role: 'ai-assistant', detail: '文案生成、规则找货、SSE 与超时降级', meta: 'FastAPI · 8000' },
-  { role: 'MySQL 8', detail: '商品、分类、收藏、留言和敏感词的事实来源', meta: '3306' },
-  { role: 'Redis', detail: '商品缓存、列表版本号与对话上下文', meta: '6379' },
-  { role: 'GitHub Actions', detail: '4 个 CI 任务与静态展示站发布', meta: '提交后自动运行' },
+  { role: '浏览器 · Vue 3', detail: '商品、发布、收藏、留言、订单、通知、评价、议价、找货与文案页面', meta: '本地 5173' },
+  { role: 'market-server', detail: 'JWT、商品、收藏、留言树、订单、通知、评价/信用、DFA 与缓存', meta: 'Spring Boot · 8080' },
+  { role: 'ai-assistant', detail: '文案生成、规则找货、价格建议、卖家议价、SSE 与超时降级', meta: 'FastAPI · 8000' },
+  { role: 'MySQL 8', detail: '商品、分类、收藏、留言、订单、通知和敏感词的事实来源', meta: '3306' },
+  { role: 'Redis', detail: '商品缓存、列表版本号、对话上下文与限流', meta: '6379' },
+  { role: 'GitHub Actions', detail: '5 个 CI 任务与静态展示站发布', meta: '提交后自动运行' },
 ]
 
 const repoTree = [
-  { path: 'market-server/', detail: 'Spring Boot 后端：JWT、商品、收藏、留言树、DFA、缓存' },
-  { path: 'ai-assistant/', detail: 'FastAPI 文案生成、规则找货、SSE 与降级' },
+  { path: 'market-server/', detail: 'Spring Boot 后端：JWT、商品、收藏、留言树、订单、通知、DFA、缓存' },
+  { path: 'ai-assistant/', detail: 'FastAPI 文案生成、规则找货、价格建议、SSE 与降级' },
   { path: 'api-testing/', detail: 'Pytest 接口测试、Allure、JMeter 与测试数据' },
   { path: 'web-client/', detail: 'Vue 3 前端与静态展示站' },
   { path: 'deploy/', detail: 'SQL、环境变量模板、本地启停脚本' },
@@ -47,9 +47,9 @@ const repoTree = [
 ]
 
 const boundaries = [
-  'JWT、分页、缓存、DFA、留言树都落在可调用接口上，范围清楚，方便演示。',
-  '文案与找货只做检索增强，不引入向量库；模型失败时保留普通搜索入口。',
-  '接口、异常与落库均有测试；CI 在每次提交时运行。',
+  'JWT、分页、缓存、DFA、留言树、订单与通知都落在可调用接口上，范围清楚，方便演示。',
+  '文案、找货与定价只做检索/规则增强，不引入向量库；价格由后端确定性计算，模型失败时保留模板解释。',
+  '交易只支持线下面交和状态记录，不接在线支付；接口、异常与落库均有测试，CI 在每次提交时运行。',
 ]
 </script>
 

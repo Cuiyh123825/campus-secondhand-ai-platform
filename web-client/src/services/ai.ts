@@ -8,10 +8,15 @@ import type {
   GuideMeta,
   GuideResponse,
   HealthData,
+  PriceAdviceInput,
+  PriceAdviceResponse,
+  NegotiationInput,
+  NegotiationResponse,
   SseEvent,
 } from '@/types/api'
 import { ApiError, apiRequest } from './http'
 import { readSse } from './sse'
+import { AUTH_EXPIRED_EVENT, clearStoredToken, getStoredToken } from './token'
 
 export interface GuideStreamHandlers {
   onMeta?: (payload: GuideMeta) => void
@@ -36,6 +41,12 @@ async function throwResponseError(response: Response): Promise<never> {
   } catch {
     payload = null
   }
+  if (response.status === 401) {
+    clearStoredToken()
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT))
+    }
+  }
   throw new ApiError(
     payload?.code ?? response.status,
     payload?.message || `请求失败（${response.status}）`,
@@ -52,7 +63,6 @@ export const aiApi = {
     return apiRequest<CopywritingResponse>('/ai-api/ai/copywriting', {
       method: 'POST',
       body: input,
-      auth: false,
     })
   },
 
@@ -60,7 +70,20 @@ export const aiApi = {
     return apiRequest<GuideResponse>('/ai-api/ai/guide', {
       method: 'POST',
       body: { ...input, stream: false },
-      auth: false,
+    })
+  },
+
+  priceAdvice(input: PriceAdviceInput) {
+    return apiRequest<PriceAdviceResponse>('/ai-api/ai/price-advice', {
+      method: 'POST',
+      body: input,
+    })
+  },
+
+  negotiate(input: NegotiationInput) {
+    return apiRequest<NegotiationResponse>('/ai-api/ai/negotiate', {
+      method: 'POST',
+      body: input,
     })
   },
 
@@ -70,13 +93,18 @@ export const aiApi = {
     signal?: AbortSignal,
   ): Promise<void> {
     let response: Response
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      Accept: 'text/event-stream',
+    }
+    const token = getStoredToken()
+    if (token) {
+      headers.Authorization = `Bearer ${token}`
+    }
     try {
       response = await fetch('/ai-api/ai/guide', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'text/event-stream',
-        },
+        headers,
         body: JSON.stringify({ ...input, stream: true }),
         signal,
       })

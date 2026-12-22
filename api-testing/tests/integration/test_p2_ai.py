@@ -4,7 +4,7 @@ import uuid
 
 import pytest
 
-from framework import load_yaml
+from framework import APIClient, load_yaml
 from helpers import assert_error, assert_ok, event_names, event_payloads
 
 pytestmark = pytest.mark.integration
@@ -58,6 +58,125 @@ def test_p2_health(validator, ai_client):
     response = ai_client.get("/health")
     assert_ok(response, validator, "p2-health")
     assert response.data["status"] == "UP"
+
+
+def test_ai_requires_auth(config):
+    client = APIClient(
+        config.ai_base_url,
+        timeout=(config.http.connect_timeout, config.http.read_timeout),
+        verify_ssl=config.http.verify_ssl,
+        label="ai-unauth",
+    )
+    try:
+        response = client.post("/api/ai/guide", json_body={"question": "自行车"})
+    finally:
+        client.close()
+    assert response.status_code == 401, response.text
+
+
+def test_price_advice_with_samples(ai_client, user_factory, product_factory):
+    owner = user_factory("price")
+    for price in (120.0, 180.0, 260.0):
+        product_factory(
+            owner,
+            title=f"itm3_price_{uuid.uuid4().hex[:8]} 山地自行车",
+            price=price,
+            originalPrice=price * 2,
+            categoryId=4,
+            condition="LIKE_NEW",
+        )
+
+    response = ai_client.post(
+        "/api/ai/price-advice",
+        json_body={
+            "categoryId": 4,
+            "condition": "LIKE_NEW",
+            "title": "山地自行车",
+            "description": "校内代步，支持面交",
+            "purchasePrice": 200.0,
+        },
+    )
+    assert response.status_code == 200, response.text
+    assert response.code == 0, response.text
+    data = response.data
+    assert data["scope"] == "SAME_CONDITION"
+    assert data["sampleCount"] >= 3
+    assert data["low"] <= data["mid"] <= data["high"]
+    assert data["degraded"] is False
+
+
+def test_price_advice_relaxes_scope_when_category_empty(ai_client):
+    response = ai_client.post(
+        "/api/ai/price-advice",
+        json_body={
+            "categoryId": 1,
+            "condition": "NEW",
+            "title": "无在售样本的分类商品",
+        },
+    )
+    assert response.status_code == 200, response.text
+    assert response.code == 0, response.text
+    data = response.data
+    assert data["scope"] in {"ALL", "FALLBACK"}
+    if data["scope"] == "FALLBACK":
+        assert data["low"] is None and data["high"] is None
+        assert data["degraded"] is True
+        assert data["fallbackReason"]
+    else:
+        assert data["sampleCount"] >= 1
+        assert data["low"] <= data["mid"] <= data["high"]
+
+
+def test_negotiation_requires_seller(validator, ai_client, bike_product):
+    response = ai_client.post(
+        "/api/ai/negotiate",
+        json_body={
+            "productId": int(bike_product["id"]),
+            "offer": 300.0,
+            "buyerMessage": "能便宜一点吗",
+        },
+    )
+    assert_error(response, validator, 403, 40300)
+
+
+def test_negotiation_seller_flow(validator, config, user_factory, product_factory):
+    seller = user_factory("nego")
+    product = product_factory(
+        seller,
+        title=f"itm3_{uuid.uuid4().hex[:8]} 议价自行车",
+        price=600.0,
+        originalPrice=1000.0,
+        categoryId=4,
+        condition="LIKE_NEW",
+    )
+    client = APIClient(
+        config.ai_base_url,
+        timeout=(config.http.connect_timeout, config.http.read_timeout),
+        verify_ssl=config.http.verify_ssl,
+        token=seller.token,
+        label="ai-seller",
+    )
+    try:
+        response = client.post(
+            "/api/ai/negotiate",
+            json_body={
+                "productId": int(product["id"]),
+                "offer": 540.0,
+                "buyerMessage": "同学，能少一点吗？",
+            },
+        )
+    finally:
+        client.close()
+
+    assert_ok(response, validator, "p2-negotiation")
+    data = response.data
+    assert data["action"] in {"ACCEPT", "COUNTER", "WALK_AWAY"}
+    assert data["floorPrice"] <= data["targetPrice"] <= data["listingPrice"]
+    assert data["message"].strip()
+    if data["action"] == "COUNTER":
+        assert data["counterPrice"] == data["targetPrice"]
+    else:
+        assert data["counterPrice"] is None
 
 
 @pytest.mark.parametrize("case", P2_INVALID_CASES, ids=lambda case: case["name"])

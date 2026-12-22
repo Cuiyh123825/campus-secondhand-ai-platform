@@ -37,7 +37,15 @@ public class BizException extends RuntimeException {
         return new BizException(ErrorCodes.CONFLICT, message);
     }
 
+    public static BizException tooManyRequests(String message) {
+        return new BizException(ErrorCodes.TOO_MANY_REQUESTS, message);
+    }
+
     public static BizException internal(String message) {
         return new BizException(ErrorCodes.INTERNAL_ERROR, message);
+    }
+
+    public static BizException serviceUnavailable(String message) {
+        return new BizException(ErrorCodes.SERVICE_UNAVAILABLE, message);
     }
 }

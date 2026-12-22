@@ -4,12 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.campusmarket.common.BizException;
 import com.campusmarket.common.PageResult;
 import com.campusmarket.dto.ProductDtos;
@@ -52,7 +54,8 @@ class ProductServiceTest {
     void listPublicReturnsCachedPageWithoutQueryingDatabase() {
         PageResult<ProductDtos.ProductSummary> cached = new PageResult<>(
                 List.of(summary(1L, "台灯")), 1L, 1L, 10L);
-        when(cacheService.getList(1, 10, null, null, "latest")).thenReturn(cached);
+        when(cacheService.getList(1, 10, null, null, "latest"))
+                .thenReturn(new ProductCacheService.Snapshot<>(cached, 0L));
 
         PageResult<ProductDtos.ProductSummary> result =
                 productService.listPublic(1, 10, null, null, null);
@@ -75,7 +78,7 @@ class ProductServiceTest {
     @Test
     void publicDetailBuildsSellerAndFavoriteCountThenCaches() {
         Product product = product(7L, 2L, 1L, "ON_SALE");
-        when(cacheService.getDetail(7L)).thenReturn(null);
+        when(cacheService.getDetail(7L)).thenReturn(new ProductCacheService.Snapshot<>(null, 0L));
         when(productMapper.selectById(7L)).thenReturn(product);
         when(categoryMapper.selectById(1L)).thenReturn(category(1L, "出行"));
         when(userMapper.selectById(2L)).thenReturn(user(2L, "卖家"));
@@ -86,19 +89,19 @@ class ProductServiceTest {
         assertEquals("卖家", detail.sellerNickname());
         assertEquals("出行", detail.categoryName());
         assertEquals(3L, detail.favoriteCount());
-        verify(cacheService).putDetail(detail);
+        verify(cacheService).putDetail(7L, 0L, detail);
     }
 
     @Test
     void publicDetailHidesOffShelfProduct() {
-        when(cacheService.getDetail(7L)).thenReturn(null);
+        when(cacheService.getDetail(7L)).thenReturn(new ProductCacheService.Snapshot<>(null, 0L));
         when(productMapper.selectById(7L)).thenReturn(product(7L, 2L, 1L, "OFF_SHELF"));
 
         BizException exception = assertThrows(BizException.class,
                 () -> productService.getPublicDetail(7L));
 
         assertEquals(40401, exception.getCode());
-        verify(cacheService, never()).putDetail(any());
+        verify(cacheService, never()).putDetail(any(), anyLong(), any());
     }
 
     @Test
@@ -130,10 +133,11 @@ class ProductServiceTest {
     @Test
     void deleteEvictsDetailAndListCaches() {
         when(productMapper.selectById(5L)).thenReturn(product(5L, 2L, 1L, "ON_SALE"));
+        when(productMapper.delete(any(Wrapper.class))).thenReturn(1);
 
         productService.delete(5L, 2L);
 
-        verify(productMapper).deleteById(5L);
+        verify(productMapper).delete(any());
         verify(cacheService).evictDetail(5L);
         verify(cacheService).evictList();
     }

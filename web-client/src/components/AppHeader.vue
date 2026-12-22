@@ -2,15 +2,21 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
+  Bell,
   ChevronDown,
   ExternalLink,
   Heart,
   LogOut,
   Menu,
   Package,
+  ShieldCheck,
+  ShoppingBag,
+  Store,
   X,
 } from 'lucide-vue-next'
+import NotificationBell from '@/components/NotificationBell.vue'
 import { useAuthStore } from '@/stores/auth'
+import { useNotificationStore } from '@/stores/notification'
 import { useToastStore } from '@/stores/toast'
 import { initialOf } from '@/utils/format'
 import { isShowcase, REPO_URL } from '@/config'
@@ -24,26 +30,38 @@ interface NavItem {
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
+const notificationStore = useNotificationStore()
 const toast = useToastStore()
 
 const menuOpen = ref(false)
 const userMenuOpen = ref(false)
 const userMenuRef = ref<HTMLElement | null>(null)
 
-const localNav: NavItem[] = [
-  { label: '商品', to: '/market' },
-  { label: '发布', to: '/products/new', exact: true },
-  { label: '找货', to: '/ai/guide' },
-  { label: '文案', to: '/ai/copywriting' },
-  { label: '项目', to: '/projects' },
-]
+const localNav = computed<NavItem[]>(() => {
+  const items: NavItem[] = [
+    { label: '商品', to: '/market' },
+    { label: '发布', to: '/products/new', exact: true },
+  ]
+  if (auth.isAuthenticated) {
+    items.push({ label: '订单', to: '/orders' })
+  }
+  if (auth.isAdmin) {
+    items.push({ label: '管理', to: '/admin' })
+  }
+  items.push(
+    { label: '找货', to: '/ai/guide' },
+    { label: '文案', to: '/ai/copywriting' },
+    { label: '项目', to: '/projects' },
+  )
+  return items
+})
 
 const showcaseNav: NavItem[] = [
   { label: '首页', to: '/', exact: true },
   { label: '项目说明', to: '/projects' },
 ]
 
-const navItems = computed(() => (isShowcase ? showcaseNav : localNav))
+const navItems = computed<NavItem[]>(() => (isShowcase ? showcaseNav : localNav.value))
 
 const avatarInitial = computed(() =>
   initialOf(auth.user?.nickname ?? auth.user?.username ?? '同学'),
@@ -63,10 +81,19 @@ function closeMenus(): void {
 
 async function logout(): Promise<void> {
   auth.logout()
+  notificationStore.reset()
   closeMenus()
   toast.push('已退出登录', 'info')
   if (route.meta.requiresAuth) {
     await router.push('/')
+  }
+}
+
+function refreshNotifications(): void {
+  if (auth.isAuthenticated) {
+    void notificationStore.refreshUnread()
+  } else {
+    notificationStore.reset()
   }
 }
 
@@ -78,10 +105,21 @@ function handleDocumentClick(event: MouseEvent): void {
 
 watch(
   () => route.fullPath,
-  () => closeMenus(),
+  () => {
+    closeMenus()
+    refreshNotifications()
+  },
 )
 
-onMounted(() => document.addEventListener('click', handleDocumentClick))
+watch(
+  () => auth.isAuthenticated,
+  () => refreshNotifications(),
+)
+
+onMounted(() => {
+  document.addEventListener('click', handleDocumentClick)
+  refreshNotifications()
+})
 onBeforeUnmount(() => document.removeEventListener('click', handleDocumentClick))
 </script>
 
@@ -116,8 +154,20 @@ onBeforeUnmount(() => document.removeEventListener('click', handleDocumentClick)
             <RouterLink class="btn btn--soft btn--md" to="/mine" @click="closeMenus">
               <Package :size="16" /> 我的发布
             </RouterLink>
+            <RouterLink class="btn btn--soft btn--md" to="/orders" @click="closeMenus">
+              <ShoppingBag :size="16" /> 我的订单
+            </RouterLink>
+            <RouterLink class="btn btn--soft btn--md" to="/sales" @click="closeMenus">
+              <Store :size="16" /> 我的出售
+            </RouterLink>
             <RouterLink class="btn btn--soft btn--md" to="/favorites" @click="closeMenus">
               <Heart :size="16" /> 我的收藏
+            </RouterLink>
+            <RouterLink class="btn btn--soft btn--md" to="/notifications" @click="closeMenus">
+              <Bell :size="16" /> 通知
+            </RouterLink>
+            <RouterLink v-if="auth.isAdmin" class="btn btn--soft btn--md" to="/admin" @click="closeMenus">
+              <ShieldCheck :size="16" /> 管理
             </RouterLink>
             <button type="button" class="btn btn--ghost btn--md" @click="logout">
               <LogOut :size="16" /> 退出登录
@@ -132,6 +182,11 @@ onBeforeUnmount(() => document.removeEventListener('click', handleDocumentClick)
 
       <div class="site-header__actions">
         <template v-if="!isShowcase">
+          <NotificationBell
+            v-if="auth.isAuthenticated"
+            class="site-header__bell"
+            @click="closeMenus"
+          />
           <div v-if="auth.isAuthenticated" ref="userMenuRef" class="user-menu">
             <button
               type="button"
@@ -158,8 +213,20 @@ onBeforeUnmount(() => document.removeEventListener('click', handleDocumentClick)
                   <RouterLink to="/mine" role="menuitem" @click="closeMenus">
                     <Package :size="15" /> 我的发布
                   </RouterLink>
+                  <RouterLink to="/orders" role="menuitem" @click="closeMenus">
+                    <ShoppingBag :size="15" /> 我的订单
+                  </RouterLink>
+                  <RouterLink to="/sales" role="menuitem" @click="closeMenus">
+                    <Store :size="15" /> 我的出售
+                  </RouterLink>
                   <RouterLink to="/favorites" role="menuitem" @click="closeMenus">
                     <Heart :size="15" /> 我的收藏
+                  </RouterLink>
+                  <RouterLink to="/notifications" role="menuitem" @click="closeMenus">
+                    <Bell :size="15" /> 通知
+                  </RouterLink>
+                  <RouterLink v-if="auth.isAdmin" to="/admin" role="menuitem" @click="closeMenus">
+                    <ShieldCheck :size="15" /> 管理
                   </RouterLink>
                 </div>
                 <button type="button" class="user-menu__logout" role="menuitem" @click="logout">

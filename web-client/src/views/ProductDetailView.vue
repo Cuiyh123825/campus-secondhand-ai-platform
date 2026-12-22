@@ -9,6 +9,7 @@ import {
   LogIn,
   MessageCircle,
   Send,
+  ShoppingBag,
   X,
 } from 'lucide-vue-next'
 import MessageThread from '@/components/MessageThread.vue'
@@ -17,8 +18,10 @@ import StatePanel from '@/components/StatePanel.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
 import { marketApi } from '@/services/market'
-import type { MessageTree, ProductDetail } from '@/types/api'
+import { orderApi } from '@/services/order'
+import type { MessageTree, OrderDetail, ProductDetail } from '@/types/api'
 import type { MessageReplyTarget } from '@/types/ui'
+import { newIdempotencyKey, toLocalDateTime } from '@/utils/order'
 import {
   conditionLabel,
   formatDateTime,
@@ -47,6 +50,16 @@ const messageError = ref('')
 const messageSending = ref(false)
 const replyTarget = ref<MessageReplyTarget | null>(null)
 const messageInput = ref<HTMLTextAreaElement | null>(null)
+const orderFormOpen = ref(false)
+const orderSubmitting = ref(false)
+const orderError = ref('')
+const orderIdempotencyKey = ref(newIdempotencyKey())
+const createdOrder = ref<OrderDetail | null>(null)
+const orderForm = ref({
+  meetPlace: '',
+  meetTime: '',
+  buyerNote: '',
+})
 
 const canManage = computed(() => {
   if (!product.value || !auth.user) {
@@ -55,6 +68,12 @@ const canManage = computed(() => {
   return auth.user.id === product.value.userId || auth.isAdmin
 })
 const isOwner = computed(() => Boolean(product.value && auth.user?.id === product.value.userId))
+const canEdit = computed(
+  () =>
+    canManage.value &&
+    Boolean(product.value) &&
+    (product.value?.status === 'ON_SALE' || product.value?.status === 'OFF_SHELF'),
+)
 const messageCount = computed(() =>
   messages.value.roots.reduce((total, root) => total + 1 + root.children.length, 0),
 )
@@ -216,6 +235,112 @@ async function goLogin(): Promise<void> {
   await router.push({ name: 'login', query: { redirect: route.fullPath } })
 }
 
+function resetOrderForm(): void {
+  orderForm.value = { meetPlace: '', meetTime: '', buyerNote: '' }
+  orderError.value = ''
+}
+
+function scrollToOrderForm(): void {
+  void nextTick(() => {
+    document.getElementById('order-form')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+  })
+}
+
+async function startOrder(): Promise<void> {
+  if (!product.value || product.value.status !== 'ON_SALE') {
+    return
+  }
+  if (isOwner.value) {
+    return
+  }
+  if (!auth.isAuthenticated) {
+    toast.push('登录后就可以申请购买这件闲置。', 'info')
+    await router.push({ name: 'login', query: { redirect: route.fullPath } })
+    return
+  }
+  if (auth.isAdmin) {
+    toast.push('管理员账号不参与购买。', 'info')
+    return
+  }
+  if (!orderFormOpen.value) {
+    orderFormOpen.value = true
+    orderIdempotencyKey.value = newIdempotencyKey()
+    resetOrderForm()
+  }
+  scrollToOrderForm()
+}
+
+function cancelOrderForm(): void {
+  if (orderSubmitting.value) {
+    return
+  }
+  orderFormOpen.value = false
+  resetOrderForm()
+  orderIdempotencyKey.value = newIdempotencyKey()
+}
+
+async function submitOrder(): Promise<void> {
+  if (!product.value || orderSubmitting.value) {
+    return
+  }
+  if (!auth.isAuthenticated) {
+    await router.push({ name: 'login', query: { redirect: route.fullPath } })
+    return
+  }
+  if (product.value.status !== 'ON_SALE') {
+    orderError.value = '这件商品当前不可购买，请刷新页面查看最新状态。'
+    return
+  }
+
+  const meetPlace = orderForm.value.meetPlace.trim()
+  const meetTime = orderForm.value.meetTime.trim()
+  const buyerNote = orderForm.value.buyerNote.trim()
+  if (meetPlace.length > 200) {
+    orderError.value = '见面地点不能超过 200 个字。'
+    return
+  }
+  if (buyerNote.length > 500) {
+    orderError.value = '给卖家的留言不能超过 500 个字。'
+    return
+  }
+  let normalizedMeetTime: string | null = null
+  if (meetTime) {
+    normalizedMeetTime = toLocalDateTime(meetTime)
+    if (!normalizedMeetTime) {
+      orderError.value = '见面时间格式不正确。'
+      return
+    }
+    if (new Date(normalizedMeetTime).getTime() <= Date.now()) {
+      orderError.value = '见面时间需要晚于当前时间。'
+      return
+    }
+  }
+
+  orderSubmitting.value = true
+  orderError.value = ''
+  try {
+    const order = await orderApi.createOrder(
+      {
+        productId: product.value.id,
+        meetPlace: meetPlace || null,
+        meetTime: normalizedMeetTime,
+        buyerNote: buyerNote || null,
+      },
+      orderIdempotencyKey.value,
+    )
+    createdOrder.value = order
+    orderFormOpen.value = false
+    resetOrderForm()
+    orderIdempotencyKey.value = newIdempotencyKey()
+    product.value = { ...product.value, status: 'RESERVED' as const }
+    toast.push('购买申请已提交，等待卖家确认。', 'success')
+  } catch (caught) {
+    orderError.value = messageOf(caught, '购买申请没有提交成功，请稍后再试。')
+  } finally {
+    orderSubmitting.value = false
+  }
+}
+
 onMounted(loadProduct)
 </script>
 
@@ -260,7 +385,7 @@ onMounted(loadProduct)
               <div class="detail-tags">
                 <span class="chip">{{ conditionLabel(product.condition) }}</span>
                 <span class="chip">{{ product.categoryName || '未分类' }}</span>
-                <span v-if="product.status === 'OFF_SHELF'" class="chip">{{ statusLabel(product.status) }}</span>
+                <span v-if="product.status !== 'ON_SALE'" class="chip">{{ statusLabel(product.status) }}</span>
               </div>
               <span v-if="isOwner" class="detail-owner">你发布的商品</span>
             </div>
@@ -301,10 +426,19 @@ onMounted(loadProduct)
                 {{ favorited ? '已收藏' : '收藏' }}
                 <span class="detail-favorite__count">{{ favoriteCount }}</span>
               </button>
-              <a class="btn btn--primary btn--lg" href="#messages">
+              <button
+                v-if="product.status === 'ON_SALE' && !isOwner && !auth.isAdmin"
+                type="button"
+                class="btn btn--primary btn--lg"
+                @click="startOrder"
+              >
+                <ShoppingBag :size="16" />
+                {{ orderFormOpen ? '填写购买信息' : auth.isAuthenticated ? '申请购买' : '登录后购买' }}
+              </button>
+              <a class="btn btn--ghost btn--lg" href="#messages">
                 <MessageCircle :size="16" /> 留言咨询
               </a>
-              <template v-if="canManage">
+              <template v-if="canEdit">
                 <RouterLink class="btn btn--ghost btn--lg" :to="{ name: 'product-edit', params: { id: product.id } }">
                   <Edit3 :size="15" /> 编辑
                 </RouterLink>
@@ -320,11 +454,94 @@ onMounted(loadProduct)
               </template>
             </div>
 
-            <p v-if="product.status === 'ON_SALE'" class="detail-hint">
-              在售中 · 登录后可以留言、回复与收藏
+            <p class="detail-hint">
+              <template v-if="product.status === 'ON_SALE'">
+                在售中 · 登录后可以留言、回复、收藏或申请购买
+              </template>
+              <template v-else-if="product.status === 'RESERVED'">
+                已被买家申请购买，等待卖家确认
+              </template>
+              <template v-else-if="product.status === 'SOLD'">已售出</template>
+              <template v-else>已下架</template>
             </p>
           </div>
         </div>
+
+        <div v-if="createdOrder" class="order-created" role="status">
+          <div>
+            <strong>购买申请已提交</strong>
+            <p>
+              订单 {{ createdOrder.orderNo }} 已进入“待卖家确认”，商品现已为这笔订单预留。
+            </p>
+          </div>
+          <div class="order-created__actions">
+            <RouterLink
+              class="btn btn--primary btn--sm"
+              :to="{ name: 'order-detail', params: { id: createdOrder.id } }"
+            >
+              查看订单
+            </RouterLink>
+            <button type="button" class="btn btn--ghost btn--sm" @click="createdOrder = null">
+              关闭
+            </button>
+          </div>
+        </div>
+
+        <form v-if="orderFormOpen" id="order-form" class="order-form" @submit.prevent="submitOrder">
+          <div class="order-form__head">
+            <div>
+              <h2>申请购买</h2>
+              <p>提交后商品会为这笔申请预留，等待卖家确认。面交信息可选填。</p>
+            </div>
+            <button
+              type="button"
+              class="btn btn--ghost btn--sm"
+              :disabled="orderSubmitting"
+              @click="cancelOrderForm"
+            >
+              取消
+            </button>
+          </div>
+
+          <div class="order-form__grid">
+            <label>
+              <span>见面地点</span>
+              <input
+                v-model="orderForm.meetPlace"
+                class="order-form__input"
+                type="text"
+                maxlength="200"
+                placeholder="例如：东门快递站"
+              />
+            </label>
+            <label>
+              <span>见面时间</span>
+              <input
+                v-model="orderForm.meetTime"
+                class="order-form__input"
+                type="datetime-local"
+              />
+            </label>
+            <label class="order-form__wide">
+              <span>给卖家留言</span>
+              <textarea
+                v-model="orderForm.buyerNote"
+                class="order-form__input"
+                rows="3"
+                maxlength="500"
+                placeholder="可以说明想要的配件、交易方式等"
+              ></textarea>
+            </label>
+          </div>
+
+          <p v-if="orderError" class="message-error" role="alert">{{ orderError }}</p>
+          <div class="order-form__actions">
+            <button type="submit" class="btn btn--primary" :disabled="orderSubmitting">
+              {{ orderSubmitting ? '提交中…' : '提交购买申请' }}
+            </button>
+            <span>提交后可在“我的购买”中查看进度。</span>
+          </div>
+        </form>
 
         <div class="detail-content-grid">
           <section class="detail-description">
@@ -577,6 +794,113 @@ onMounted(loadProduct)
   font-size: 12px;
 }
 
+.order-created {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+}
+
+.order-created strong {
+  font-size: 0.95rem;
+}
+
+.order-created p {
+  margin: 0.25rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+  line-height: 1.65;
+}
+
+.order-created__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.order-form {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.order-form__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.order-form__head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.order-form__head p {
+  margin: 0.3rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+  line-height: 1.65;
+}
+
+.order-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+}
+
+.order-form__grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.order-form__wide {
+  grid-column: 1 / -1;
+}
+
+.order-form__input {
+  width: 100%;
+  padding: 0.58rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 400;
+}
+
+.order-form__input:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.order-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+}
+
+.order-form__actions span {
+  color: var(--ink-faint);
+  font-size: 0.78rem;
+}
+
 .detail-content-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 280px;
@@ -815,6 +1139,18 @@ onMounted(loadProduct)
 
   .detail-actions .btn {
     width: 100%;
+  }
+
+  .order-form__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .order-form__head {
+    flex-direction: column;
+  }
+
+  .order-created {
+    align-items: flex-start;
   }
 
   .message-composer__footer {

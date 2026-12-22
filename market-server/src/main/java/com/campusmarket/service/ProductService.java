@@ -28,6 +28,7 @@ public class ProductService {
 
     private static final Set<String> CONDITIONS = Set.of("NEW", "LIKE_NEW", "GOOD", "FAIR");
     private static final Set<String> STATUSES = Set.of("ON_SALE", "OFF_SHELF");
+    private static final Set<String> ALL_STATUSES = Set.of("ON_SALE", "OFF_SHELF", "RESERVED", "SOLD");
     private static final Set<String> SORTS = Set.of("latest", "price_asc", "price_desc");
 
     private final ProductMapper productMapper;
@@ -56,10 +57,10 @@ public class ProductService {
         if (categoryId != null && categoryId <= 0) {
             throw BizException.badRequest("分类参数不正确");
         }
-        PageResult<ProductDtos.ProductSummary> cached =
+        ProductCacheService.Snapshot<PageResult<ProductDtos.ProductSummary>> snapshot =
                 cacheService.getList(page, size, categoryId, normalizedKeyword, normalizedSort);
-        if (cached != null) {
-            return cached;
+        if (snapshot.value() != null) {
+            return snapshot.value();
         }
         LambdaQueryWrapper<Product> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Product::getStatus, "ON_SALE");
@@ -81,24 +82,25 @@ public class ProductService {
         IPage<Product> result = productMapper.selectPage(pageRequest, wrapper);
         PageResult<ProductDtos.ProductSummary> pageResult = new PageResult<>(
                 toSummaries(result.getRecords()), result.getTotal(), page, size);
-        cacheService.putList(page, size, categoryId, normalizedKeyword, normalizedSort, pageResult);
+        cacheService.putList(snapshot.version(), page, size, categoryId, normalizedKeyword,
+                normalizedSort, pageResult);
         return pageResult;
     }
 
     public ProductDtos.ProductDetail getPublicDetail(Long id) {
-        ProductDtos.ProductDetail cached = cacheService.getDetail(id);
-        if (cached != null) {
-            return cached;
+        ProductCacheService.Snapshot<ProductDtos.ProductDetail> snapshot = cacheService.getDetail(id);
+        if (snapshot.value() != null && "ON_SALE".equals(snapshot.value().status())) {
+            return snapshot.value();
         }
         Product product = requireOnSale(id);
         ProductDtos.ProductDetail detail = buildDetail(product);
-        cacheService.putDetail(detail);
+        cacheService.putDetail(id, snapshot.version(), detail);
         return detail;
     }
 
     public PageResult<ProductDtos.ProductSummary> getMyProducts(Long userId, int page, int size, String status) {
         validatePage(page, size);
-        if (status != null && !status.isBlank() && !STATUSES.contains(status)) {
+        if (status != null && !status.isBlank() && !ALL_STATUSES.contains(status)) {
             throw BizException.badRequest("状态取值不正确");
         }
         LambdaQueryWrapper<Product> wrapper = new LambdaQueryWrapper<>();
@@ -135,11 +137,14 @@ public class ProductService {
 
     public ProductDtos.ProductDetail update(Long id, ProductDtos.ProductUpdateRequest request, Long userId) {
         Product product = requireOwner(id, userId);
+        requireMutable(product);
         ProductInput input = normalizeInput(request.title(), request.description(), request.price(),
                 request.originalPrice(), request.categoryId(), request.condition(), request.coverImage());
         LocalDateTime now = LocalDateTime.now();
         LambdaUpdateWrapper<Product> wrapper = new LambdaUpdateWrapper<>();
         wrapper.eq(Product::getId, id)
+                .eq(Product::getUserId, userId)
+                .in(Product::getStatus, STATUSES)
                 .set(Product::getTitle, input.title())
                 .set(Product::getDescription, input.description())
                 .set(Product::getPrice, input.price())
@@ -148,7 +153,9 @@ public class ProductService {
                 .set(Product::getItemCondition, input.condition())
                 .set(Product::getCoverImage, input.coverImage())
                 .set(Product::getUpdatedAt, now);
-        productMapper.update(null, wrapper);
+        if (productMapper.update(null, wrapper) == 0) {
+            throw BizException.conflict("商品状态已变化，请刷新后重试");
+        }
         product.setTitle(input.title());
         product.setDescription(input.description());
         product.setPrice(input.price());
@@ -167,10 +174,17 @@ public class ProductService {
             throw BizException.badRequest("状态取值不正确");
         }
         Product product = requireOwner(id, userId);
+        requireMutable(product);
         LocalDateTime now = LocalDateTime.now();
         LambdaUpdateWrapper<Product> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(Product::getId, id).set(Product::getStatus, status).set(Product::getUpdatedAt, now);
-        productMapper.update(null, wrapper);
+        wrapper.eq(Product::getId, id)
+                .eq(Product::getUserId, userId)
+                .in(Product::getStatus, STATUSES)
+                .set(Product::getStatus, status)
+                .set(Product::getUpdatedAt, now);
+        if (productMapper.update(null, wrapper) == 0) {
+            throw BizException.conflict("商品状态已变化，请刷新后重试");
+        }
         product.setStatus(status);
         product.setUpdatedAt(now);
         cacheService.evictDetail(id);
@@ -179,10 +193,23 @@ public class ProductService {
     }
 
     public void delete(Long id, Long userId) {
-        requireOwner(id, userId);
-        productMapper.deleteById(id);
+        Product product = requireOwner(id, userId);
+        requireMutable(product);
+        LambdaQueryWrapper<Product> wrapper = new LambdaQueryWrapper<Product>()
+                .eq(Product::getId, id)
+                .eq(Product::getUserId, userId)
+                .in(Product::getStatus, STATUSES);
+        if (productMapper.delete(wrapper) == 0) {
+            throw BizException.conflict("商品状态已变化，请刷新后重试");
+        }
         cacheService.evictDetail(id);
         cacheService.evictList();
+    }
+
+    private void requireMutable(Product product) {
+        if ("RESERVED".equals(product.getStatus()) || "SOLD".equals(product.getStatus())) {
+            throw BizException.conflict("商品已被预定或已售出，不能编辑、改状态或删除");
+        }
     }
 
     private Product requireOnSale(Long id) {

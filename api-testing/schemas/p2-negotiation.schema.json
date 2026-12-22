@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "P2 议价助手响应",
+  "type": "object",
+  "required": ["code", "message", "data"],
+  "properties": {
+    "code": {"const": 0},
+    "message": {"type": "string"},
+    "data": {
+      "type": "object",
+      "required": [
+        "productId",
+        "title",
+        "listingPrice",
+        "offer",
+        "action",
+        "floorPrice",
+        "targetPrice",
+        "counterPrice",
+        "currency",
+        "scope",
+        "sampleCount",
+        "confidence",
+        "degraded",
+        "message",
+        "fallbackReason"
+      ],
+      "properties": {
+        "productId": {"type": "integer"},
+        "title": {"type": "string"},
+        "listingPrice": {"type": "number"},
+        "offer": {"type": "number"},
+        "action": {"enum": ["ACCEPT", "COUNTER", "WALK_AWAY"]},
+        "floorPrice": {"type": "number"},
+        "targetPrice": {"type": "number"},
+        "counterPrice": {"type": ["number", "null"]},
+        "currency": {"const": "CNY"},
+        "scope": {"enum": ["SAME_CONDITION", "CATEGORY", "ALL", "FALLBACK"]},
+        "sampleCount": {"type": "integer", "minimum": 0},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "degraded": {"type": "boolean"},
+        "message": {"type": "string", "minLength": 1},
+        "fallbackReason": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

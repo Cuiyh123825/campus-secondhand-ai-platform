@@ -7,13 +7,16 @@ import {
   ChevronRight,
   Plus,
   RotateCcw,
+  Sparkles,
   Trash2,
 } from 'lucide-vue-next'
+import NegotiationPanel from '@/components/NegotiationPanel.vue'
 import ProductCard from '@/components/ProductCard.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import { useToastStore } from '@/stores/toast'
 import { marketApi } from '@/services/market'
 import type { ProductStatus, ProductSummary } from '@/types/api'
+import { statusLabel } from '@/utils/format'
 
 const router = useRouter()
 const toast = useToastStore()
@@ -26,6 +29,7 @@ const loading = ref(false)
 const error = ref('')
 const statusFilter = ref<ProductStatus | ''>('')
 const busyId = ref<number | null>(null)
+const negotiationProduct = ref<ProductSummary | null>(null)
 
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / PAGE_SIZE)))
 const emptyActionLabel = computed(() => (statusFilter.value ? '查看全部商品' : '发布第一件商品'))
@@ -75,8 +79,12 @@ async function goPage(target: number): Promise<void> {
   await load()
 }
 
+function isOrderLocked(product: ProductSummary): boolean {
+  return product.status === 'RESERVED' || product.status === 'SOLD'
+}
+
 async function toggleStatus(product: ProductSummary): Promise<void> {
-  if (busyId.value !== null) {
+  if (busyId.value !== null || isOrderLocked(product)) {
     return
   }
   const next: ProductStatus = product.status === 'ON_SALE' ? 'OFF_SHELF' : 'ON_SALE'
@@ -93,7 +101,7 @@ async function toggleStatus(product: ProductSummary): Promise<void> {
 }
 
 async function removeProduct(product: ProductSummary): Promise<void> {
-  if (busyId.value !== null) {
+  if (busyId.value !== null || isOrderLocked(product)) {
     return
   }
   if (!window.confirm(`确认删除「${product.title}」吗？删除后不可恢复。`)) {
@@ -160,6 +168,26 @@ onMounted(load)
           <button
             type="button"
             class="filter-tab"
+            :class="{ 'filter-tab--active': statusFilter === 'RESERVED' }"
+            role="tab"
+            :aria-selected="statusFilter === 'RESERVED'"
+            @click="changeFilter('RESERVED')"
+          >
+            已预留
+          </button>
+          <button
+            type="button"
+            class="filter-tab"
+            :class="{ 'filter-tab--active': statusFilter === 'SOLD' }"
+            role="tab"
+            :aria-selected="statusFilter === 'SOLD'"
+            @click="changeFilter('SOLD')"
+          >
+            已售出
+          </button>
+          <button
+            type="button"
+            class="filter-tab"
             :class="{ 'filter-tab--active': statusFilter === 'OFF_SHELF' }"
             role="tab"
             :aria-selected="statusFilter === 'OFF_SHELF'"
@@ -210,6 +238,14 @@ onMounted(load)
                 </RouterLink>
                 <button
                   type="button"
+                  class="owner-action owner-action--primary"
+                  title="用 AI 分析买家出价"
+                  @click="negotiationProduct = product"
+                >
+                  <Sparkles :size="12" /> 议价
+                </button>
+                <button
+                  type="button"
                   class="owner-action"
                   :disabled="busyId !== null"
                   title="下架后不在商品列表公开展示"
@@ -219,7 +255,7 @@ onMounted(load)
                 </button>
               </template>
               <button
-                v-else
+                v-else-if="product.status === 'OFF_SHELF'"
                 type="button"
                 class="owner-action owner-action--primary"
                 :disabled="busyId !== null"
@@ -228,7 +264,15 @@ onMounted(load)
               >
                 <RotateCcw :size="12" /> 上架
               </button>
+              <span
+                v-else
+                class="owner-action owner-action--locked"
+                :title="product.status === 'RESERVED' ? '买家已申请购买，等待订单处理' : '商品已售出，不可再修改'"
+              >
+                {{ statusLabel(product.status) }}
+              </span>
               <button
+                v-if="!isOrderLocked(product)"
                 type="button"
                 class="owner-action owner-action--danger"
                 :disabled="busyId !== null"
@@ -262,6 +306,12 @@ onMounted(load)
         </div>
       </template>
     </div>
+
+    <NegotiationPanel
+      v-if="negotiationProduct"
+      :product="negotiationProduct"
+      @close="negotiationProduct = null"
+    />
   </div>
 </template>
 
@@ -376,6 +426,11 @@ onMounted(load)
 
 .owner-action--danger:hover:not(:disabled) {
   color: var(--danger);
+}
+
+.owner-action--locked {
+  color: var(--ink-faint);
+  cursor: default;
 }
 
 .my-products-skeleton {

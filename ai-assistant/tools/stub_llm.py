@@ -18,21 +18,52 @@ def _copywriting_reply(messages: list[dict[str, Any]]) -> str:
             prompt = str(message.get("content", ""))
             break
     name_match = re.search(r"物品名称：(.+)", prompt)
-    range_match = re.search(r"平台参考价：\s*([0-9.]+)\s*-\s*([0-9.]+)\s*元", prompt)
     name = name_match.group(1).strip() if name_match else "闲置物品"
-    if range_match:
-        low, high = float(range_match.group(1)), float(range_match.group(2))
-    else:
-        low, high = 100.0, 150.0
     return json.dumps(
         {
             "title": f"九成新 {name}",
             "description": f"出一件{name}，成色良好，功能正常，支持校内面交。",
-            "suggestedPriceMin": low,
-            "suggestedPriceMax": high,
         },
         ensure_ascii=False,
     )
+
+
+def _price_advice_reply(messages: list[dict[str, Any]]) -> str:
+    prompt = ""
+    for message in reversed(messages):
+        if message.get("role") == "user":
+            prompt = str(message.get("content", ""))
+            break
+    range_match = re.search(
+        r"参考价区间：\s*([0-9.]+)\s*-\s*([0-9.]+)\s*元",
+        prompt,
+    )
+    if not range_match:
+        return "暂无可用的在售价格样本，建议补充信息后再试。"
+    low, high = range_match.group(1), range_match.group(2)
+    return (
+        f"当前参考价约 {low}-{high} 元，"
+        "这是根据平台在售样本计算的范围，实际成交仍需结合成色和配件确认。"
+    )
+
+
+def _negotiation_reply(messages: list[dict[str, Any]]) -> str:
+    prompt = ""
+    for message in reversed(messages):
+        if message.get("role") == "user":
+            prompt = str(message.get("content", ""))
+            break
+    action_match = re.search(r"议价决策：\s*(\w+)", prompt)
+    offer_match = re.search(r"买家出价：\s*([0-9.]+)", prompt)
+    target_match = re.search(r"目标成交价：\s*([0-9.]+)", prompt)
+    action = action_match.group(1) if action_match else "WALK_AWAY"
+    offer = offer_match.group(1) if offer_match else "0.00"
+    target = target_match.group(1) if target_match else offer
+    if action == "ACCEPT":
+        return f"可以，按你出的 {offer} 元成交，我们走平台订单并线下面交。"
+    if action == "COUNTER":
+        return f"你的 {offer} 元我看到了，{target} 元可以的话我们走平台订单线下面交。"
+    return f"你的 {offer} 元目前低于可接受范围，暂时无法成交。"
 
 
 def _guide_reply() -> str:
@@ -106,7 +137,16 @@ def create_app(default_mode: str | None = None) -> FastAPI:
             if message.get("role") == "system"
         )
         is_copywriting = "只输出一个 JSON" in system_text or "商品文案助手" in system_text
-        content = _copywriting_reply(messages) if is_copywriting else _guide_reply()
+        is_price_advice = "价格解释助手" in system_text
+        is_negotiation = "卖家议价助手" in system_text
+        if is_copywriting:
+            content = _copywriting_reply(messages)
+        elif is_price_advice:
+            content = _price_advice_reply(messages)
+        elif is_negotiation:
+            content = _negotiation_reply(messages)
+        else:
+            content = _guide_reply()
         stream = bool(payload.get("stream"))
 
         if mode == "error":

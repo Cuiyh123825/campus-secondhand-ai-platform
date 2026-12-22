@@ -53,6 +53,7 @@ class LLMClient:
             "messages": messages,
             "stream": stream,
             "temperature": temperature,
+            "max_tokens": self._settings.llm_max_tokens,
         }
 
     async def chat(

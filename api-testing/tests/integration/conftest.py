@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
-from typing import Callable
+from typing import Any, Callable
 
 import pytest
 
@@ -58,6 +58,69 @@ def _placeholders(values: list[int]) -> str:
 
 def _delete_tracked(db: DBClient, tracker: CleanupTracker) -> None:
     """只清理本测试会话创建的数据；不删除种子与管理员账号。"""
+
+    order_filter: list[str] = []
+    order_filter_params: list[Any] = []
+    if tracker.product_ids:
+        order_filter.append(f"o.product_id IN ({_placeholders(tracker.product_ids)})")
+        order_filter_params.extend(tracker.product_ids)
+    if tracker.user_ids:
+        order_filter.append(f"o.buyer_id IN ({_placeholders(tracker.user_ids)})")
+        order_filter_params.extend(tracker.user_ids)
+        order_filter.append(f"o.seller_id IN ({_placeholders(tracker.user_ids)})")
+        order_filter_params.extend(tracker.user_ids)
+    if order_filter:
+        rows = db.fetch_all(
+            "SELECT o.id FROM trade_order o WHERE " + " OR ".join(order_filter),
+            tuple(order_filter_params),
+        )
+        order_ids = [int(row["id"]) for row in rows]
+        if order_ids:
+            placeholders = _placeholders(order_ids)
+            params = tuple(order_ids)
+            db.execute(f"DELETE FROM trade_review WHERE order_id IN ({placeholders})", params)
+            db.execute(f"DELETE FROM trade_order_message WHERE order_id IN ({placeholders})", params)
+            db.execute(f"DELETE FROM order_status_history WHERE order_id IN ({placeholders})", params)
+            db.execute(
+                f"DELETE FROM notification WHERE related_type='ORDER' AND related_id IN ({placeholders})",
+                params,
+            )
+            db.execute(f"DELETE FROM trade_order WHERE id IN ({placeholders})", params)
+
+    if tracker.user_ids:
+        placeholders = _placeholders(tracker.user_ids)
+        params = tuple(tracker.user_ids)
+        db.execute(f"DELETE FROM notification WHERE user_id IN ({placeholders})", params)
+        db.execute(f"DELETE FROM idempotency_record WHERE user_id IN ({placeholders})", params)
+
+    report_filters: list[str] = []
+    report_params: list[Any] = []
+    if tracker.user_ids:
+        marks = _placeholders(tracker.user_ids)
+        report_filters.append(f"reporter_id IN ({marks})")
+        report_params.extend(tracker.user_ids)
+        report_filters.append(f"(target_type='USER' AND target_id IN ({marks}))")
+        report_params.extend(tracker.user_ids)
+    if tracker.product_ids:
+        marks = _placeholders(tracker.product_ids)
+        report_filters.append(f"(target_type='PRODUCT' AND target_id IN ({marks}))")
+        report_params.extend(tracker.product_ids)
+    if report_filters:
+        db.execute("DELETE FROM trade_report WHERE " + " OR ".join(report_filters),
+                   tuple(report_params))
+        audit_filters: list[str] = []
+        audit_params: list[Any] = []
+        if tracker.product_ids:
+            marks = _placeholders(tracker.product_ids)
+            audit_filters.append(f"(target_type='PRODUCT' AND target_id IN ({marks}))")
+            audit_params.extend(tracker.product_ids)
+        if tracker.user_ids:
+            marks = _placeholders(tracker.user_ids)
+            audit_filters.append(f"(target_type='USER' AND target_id IN ({marks}))")
+            audit_params.extend(tracker.user_ids)
+        if audit_filters:
+            db.execute("DELETE FROM admin_audit_log WHERE " + " OR ".join(audit_filters),
+                       tuple(audit_params))
 
     if tracker.product_ids:
         placeholders = _placeholders(tracker.product_ids)
@@ -123,11 +186,12 @@ def market_client(config):
 
 
 @pytest.fixture(scope="session")
-def ai_client(config):
+def ai_client(config, admin_client):
     client = APIClient(
         config.ai_base_url,
         timeout=(config.http.connect_timeout, config.http.read_timeout),
         verify_ssl=config.http.verify_ssl,
+        token=admin_client.token,
         label="ai-assistant",
     )
     yield client

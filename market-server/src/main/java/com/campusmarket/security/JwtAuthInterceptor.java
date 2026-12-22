@@ -5,6 +5,8 @@ import com.campusmarket.common.AuthUser;
 import com.campusmarket.common.BizException;
 import com.campusmarket.common.PublicEndpoint;
 import com.campusmarket.common.RequireAdmin;
+import com.campusmarket.entity.User;
+import com.campusmarket.mapper.UserMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.lang.annotation.Annotation;
@@ -17,9 +19,11 @@ import org.springframework.web.servlet.HandlerInterceptor;
 public class JwtAuthInterceptor implements HandlerInterceptor {
 
     private final JwtService jwtService;
+    private final UserMapper userMapper;
 
-    public JwtAuthInterceptor(JwtService jwtService) {
+    public JwtAuthInterceptor(JwtService jwtService, UserMapper userMapper) {
         this.jwtService = jwtService;
+        this.userMapper = userMapper;
     }
 
     @Override
@@ -35,7 +39,12 @@ public class JwtAuthInterceptor implements HandlerInterceptor {
             throw BizException.unauthorized("未登录或 token 无效");
         }
         try {
-            AuthUser user = jwtService.parse(header.substring(7));
+            AuthUser tokenUser = jwtService.parse(header.substring(7));
+            User current = userMapper.selectById(tokenUser.userId());
+            if (current == null || Boolean.TRUE.equals(current.getDisabled())) {
+                throw BizException.unauthorized("用户不存在或已被禁用");
+            }
+            AuthUser user = new AuthUser(current.getId(), current.getUsername(), current.getRole());
             AuthContext.set(user);
             if (findAnnotation(handlerMethod, RequireAdmin.class) != null && !user.isAdmin()) {
                 throw BizException.forbidden("无权限");

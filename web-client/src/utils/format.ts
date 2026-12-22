@@ -17,6 +17,8 @@ export const CONDITION_LABELS: Record<Condition, string> = {
 export const STATUS_LABELS: Record<ProductStatus, string> = {
   ON_SALE: '在售',
   OFF_SHELF: '已下架',
+  RESERVED: '已预定',
+  SOLD: '已售出',
 }
 
 export function conditionLabel(condition: string): string {

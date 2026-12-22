@@ -14,6 +14,7 @@ public class User {
     private String passwordHash;
     private String nickname;
     private String role;
+    private Boolean disabled;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
@@ -55,6 +56,14 @@ public class User {
 
     public void setRole(String role) {
         this.role = role;
+    }
+
+    public Boolean getDisabled() {
+        return disabled;
+    }
+
+    public void setDisabled(Boolean disabled) {
+        this.disabled = disabled;
     }
 
     public LocalDateTime getCreatedAt() {

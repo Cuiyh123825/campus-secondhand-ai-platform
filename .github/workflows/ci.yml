@@ -74,3 +74,157 @@ jobs:
       - name: Build
         working-directory: web-client
         run: npm run build
+
+  integration:
+    name: market + AI integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_ROOT_HOST: '%'
+          MYSQL_DATABASE: campus_market_it
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install MySQL client
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq default-mysql-client
+      - name: Create integration users
+        run: |
+          mysql -h 127.0.0.1 -uroot -proot -e "
+            CREATE USER IF NOT EXISTS 'market_app'@'%' IDENTIFIED BY '7844be715847908b45077cf029ac45ad';
+            GRANT ALL PRIVILEGES ON campus_market_it.* TO 'market_app'@'%';
+            CREATE USER IF NOT EXISTS 'ai_reader'@'%' IDENTIFIED BY '3f35a2a11e083a6e201ce057f9ee492c';
+            GRANT SELECT ON campus_market_it.* TO 'ai_reader'@'%';
+            CREATE USER IF NOT EXISTS 'tester'@'%' IDENTIFIED BY '5cd8402a0167819687971615e323eac8';
+            GRANT ALL PRIVILEGES ON campus_market_it.* TO 'tester'@'%';
+            FLUSH PRIVILEGES;"
+      - name: Build market-server
+        working-directory: market-server
+        run: mvn -B -DskipTests package
+      - name: Start market-server
+        working-directory: market-server
+        env:
+          SERVER_PORT: '8081'
+          DB_URL: 'jdbc:mysql://127.0.0.1:3306/campus_market_it?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true'
+          DB_USERNAME: market_app
+          DB_PASSWORD: 7844be715847908b45077cf029ac45ad
+          REDIS_HOST: 127.0.0.1
+          REDIS_PORT: '6379'
+          REDIS_DB: '1'
+          JWT_SECRET: 9f98bfacb06054fc2c46e7b876044c12c623638418b50176b709374938a9a0ba
+          ADMIN_USERNAME: admin
+          ADMIN_PASSWORD: f18f128de0dce654
+          MARKET_RATE_LIMIT_ENABLED: 'false'
+          MARKET_ORDER_EXPIRE_INTERVAL_MS: '1000'
+          MARKET_ORDER_EXPIRE_INITIAL_DELAY_MS: '1000'
+        run: |
+          nohup java -jar target/market-server-0.1.0-SNAPSHOT.jar > /tmp/market.log 2>&1 &
+          echo $! > /tmp/market.pid
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8081/api/health >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/market.log
+          exit 1
+      - name: Seed base data
+        run: mysql -h 127.0.0.1 -uroot -proot campus_market_it < deploy/sql/seed-base.sql
+      - name: Install AI dependencies
+        working-directory: ai-assistant
+        run: pip install -r requirements.txt
+      - name: Start AI stub
+        working-directory: ai-assistant
+        env:
+          STUB_MODE: normal
+          STUB_PORT: '9000'
+        run: |
+          nohup python -m uvicorn tools.stub_llm:app --host 127.0.0.1 --port 9000 > /tmp/stub.log 2>&1 &
+          echo $! > /tmp/stub.pid
+      - name: Start ai-assistant
+        working-directory: ai-assistant
+        env:
+          LLM_BASE_URL: http://127.0.0.1:9000
+          LLM_API_KEY: ''
+          LLM_MODEL: deepseek-chat
+          LLM_CONNECT_TIMEOUT_SECONDS: '1'
+          LLM_READ_TIMEOUT_SECONDS: '1'
+          LLM_TOTAL_TIMEOUT_SECONDS: '2'
+          LLM_FIRST_TOKEN_TIMEOUT_SECONDS: '1'
+          LLM_COPYWRITING_TOTAL_TIMEOUT_SECONDS: '1.5'
+          DB_HOST: 127.0.0.1
+          DB_PORT: '3306'
+          DB_USER: ai_reader
+          DB_PASSWORD: 3f35a2a11e083a6e201ce057f9ee492c
+          DB_NAME: campus_market_it
+          REDIS_URL: redis://127.0.0.1:6379/1
+          APP_PORT: '8001'
+          JWT_SECRET: 9f98bfacb06054fc2c46e7b876044c12c623638418b50176b709374938a9a0ba
+          RATE_LIMIT_PER_MINUTE: '1000'
+          DAILY_REQUEST_QUOTA: '100000'
+          SENSITIVE_REFRESH_SECONDS: '60'
+        run: |
+          nohup python -m uvicorn app.main:app --host 127.0.0.1 --port 8001 > /tmp/ai.log 2>&1 &
+          echo $! > /tmp/ai.pid
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8001/health >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/ai.log
+          exit 1
+      - name: Install api-testing dependencies
+        working-directory: api-testing
+        run: pip install -r requirements.txt
+      - name: Run API integration tests
+        working-directory: api-testing
+        env:
+          TEST_MARKET_BASE_URL: http://127.0.0.1:8081
+          TEST_AI_BASE_URL: http://127.0.0.1:8001
+          TEST_STUB_BASE_URL: http://127.0.0.1:9000
+          TEST_DB_HOST: 127.0.0.1
+          TEST_DB_PORT: '3306'
+          TEST_DB_USER: tester
+          TEST_DB_PASSWORD: 5cd8402a0167819687971615e323eac8
+          TEST_DB_NAME: campus_market_it
+          ADMIN_USERNAME: admin
+          ADMIN_PASSWORD: f18f128de0dce654
+        run: python -m pytest tests/integration -q --alluredir=allure-results
+      - name: Upload service logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-service-logs
+          path: |
+            /tmp/market.log
+            /tmp/ai.log
+            /tmp/stub.log
+      - name: Stop local services
+        if: always()
+        run: |
+          for f in /tmp/market.pid /tmp/ai.pid /tmp/stub.pid; do
+            if [ -f "$f" ]; then kill "$(cat "$f")" 2>/dev/null || true; fi
+          done

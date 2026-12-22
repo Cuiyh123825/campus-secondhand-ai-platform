@@ -3,7 +3,9 @@ package com.campusmarket.common;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -21,6 +23,11 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BizException.class)
     public ResponseEntity<Result<Void>> handleBiz(BizException ex) {
+        if (ex.getCode() == ErrorCodes.TOO_MANY_REQUESTS) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                    .header(HttpHeaders.RETRY_AFTER, "60")
+                    .body(Result.fail(ex.getCode(), ex.getMessage()));
+        }
         return response(ex.getCode(), ex.getMessage());
     }
 
@@ -46,6 +53,12 @@ public class GlobalExceptionHandler {
         return response(ErrorCodes.CONFLICT, "数据冲突");
     }
 
+    @ExceptionHandler(DataAccessException.class)
+    public ResponseEntity<Result<Void>> handleDataAccess(DataAccessException ex) {
+        log.error("Data access unavailable", ex);
+        return response(ErrorCodes.SERVICE_UNAVAILABLE, "依赖服务暂时不可用");
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Result<Void>> handleUnexpected(Exception ex) {
         log.error("Unexpected error", ex);
@@ -63,6 +76,8 @@ public class GlobalExceptionHandler {
             case ErrorCodes.FORBIDDEN -> HttpStatus.FORBIDDEN;
             case ErrorCodes.NOT_FOUND -> HttpStatus.NOT_FOUND;
             case ErrorCodes.CONFLICT -> HttpStatus.CONFLICT;
+            case ErrorCodes.TOO_MANY_REQUESTS -> HttpStatus.TOO_MANY_REQUESTS;
+            case ErrorCodes.SERVICE_UNAVAILABLE -> HttpStatus.SERVICE_UNAVAILABLE;
             default -> HttpStatus.INTERNAL_SERVER_ERROR;
         };
     }

@@ -54,6 +54,24 @@ powershell -ExecutionPolicy Bypass -File .\deploy\local\init-local-db.ps1
 
 账号密码只写在 `deploy\env\local\db-accounts.env`，该目录已被 `.gitignore` 忽略。
 
+## 数据库备份与恢复
+
+本机不采用容器化部署，备份直接使用 MySQL 客户端。备份文件写入 `deploy\local\backups\`（已忽略提交），文件名带数据库名、时间和可选标签，并包含 `DROP DATABASE`/`CREATE DATABASE`，用于完整恢复而不是增量恢复。
+
+```powershell
+# 备份演示库或测试库
+powershell -ExecutionPolicy Bypass -File .\deploy\local\backup-db.ps1 -Database campus_market -Label before-change
+powershell -ExecutionPolicy Bypass -File .\deploy\local\backup-db.ps1 -Database campus_market_it -Label before-i3
+
+# 恢复（会删除并重建备份中的数据库，先停止连接该库的 market/AI 进程）
+powershell -ExecutionPolicy Bypass -File .\deploy\local\restore-db.ps1 -BackupFile .\deploy\local\backups\campus_market-2026...sql -Force
+```
+
+- 两个脚本都读取未提交的 root 客户端配置 `D:\python\Project\data\root.cnf`，不把密码放进命令行或仓库。
+- 备份不包含 MySQL 账号和授权，也不包含 Redis 数据；账号由 `init-local-db.ps1` 维护。
+- 恢复会重建备份中的数据库，因此必须先停止项目一（以及读取同一库的项目二），并在恢复后重新启动和做健康检查。
+- 当前只实现“手动备份 + 手动恢复”，没有自动调度、异地复制、保留策略或加密。
+
 ## 本地应用测试实例
 
 | 项目 | 端口 | 数据库 | Redis DB | 环境文件 |
@@ -65,7 +83,7 @@ powershell -ExecutionPolicy Bypass -File .\deploy\local\init-local-db.ps1
 | 项目三 | — | `campus_market_it` | — | `deploy\env\local\api-testing.env` |
 | 可视化前端 | 5173 | 通过 Vite 代理访问 demo 8080/8000 | — | `web-client\.env.development` |
 
-真实 DeepSeek Key 不写入仓库；本地演示冒烟时将 Key 填入未提交的 `ai-assistant-demo.env`，本地测试固定使用 stub（`ai-assistant-test.env` 指向 `127.0.0.1:9000`）。
+真实 DeepSeek Key 不写入仓库；本地演示冒烟时将 Key 填入未提交的 `ai-assistant-demo.env`，本地测试固定使用 stub（`ai-assistant-test.env` 指向 `127.0.0.1:9000`）。项目二与项目一必须使用同一个 `JWT_SECRET`（至少 32 字节，不能保留 `change-me`）；项目二只为已登录用户提供文案、导购和价格建议。
 
 ## 启动项目一
 
@@ -75,7 +93,7 @@ powershell -ExecutionPolicy Bypass -File .\deploy\local\init-local-db.ps1
 powershell -ExecutionPolicy Bypass -File .\deploy\local\run-market-server.ps1 -Environment test
 ```
 
-脚本读取未提交的 `deploy\env\local\market-server-*.env`，以前台方式启动并加载对应环境变量；默认 `test`（8081 / `campus_market_it` / Redis DB1），传 `-Environment demo` 使用 8080 / `campus_market` / Redis DB0。按 `Ctrl+C` 停止。
+脚本读取未提交的 `deploy\env\local\market-server-*.env`，以前台方式启动并加载对应环境变量；默认 `test`（8081 / `campus_market_it` / Redis DB1），传 `-Environment demo` 使用 8080 / `campus_market` / Redis DB0。按 `Ctrl+C` 停止。启动时 Flyway 自动应用 `market-server/src/main/resources/db/migration`；已有旧表且无版本历史的库以 V1 为基线后应用 V2、V3、V4，新空库从 V1 顺序建表。测试环境额外关闭限流并把订单过期检查设为 1 秒，演示环境默认 60 秒。
 
 ## 启动项目二
 
@@ -92,7 +110,7 @@ powershell -ExecutionPolicy Bypass -File .\deploy\local\run-ai-assistant.ps1 -En
 powershell -ExecutionPolicy Bypass -File .\deploy\local\run-ai-assistant.ps1 -Environment test
 ```
 
-- 两个应用脚本都读取未提交的 `deploy\env\local\ai-assistant-*.env`，以前台方式运行；按 `Ctrl+C` 停止。
+- 两个应用脚本都读取未提交的 `deploy\env\local\ai-assistant-*.env`，以前台方式运行；按 `Ctrl+C` 停止。环境文件中的 `JWT_SECRET` 必须与所连接项目一实例一致，否则受保护 AI 接口统一返回 401。
 - stub 支持 `normal`、`slow`、`error`、`bad_json`、`disconnect`；`slow` 可通过 `-Delay` 指定额外延迟（秒）。
 - 本地模型 Key 仅用于本地冒烟；不提交仓库、不回显。
 - 本地验证记录见 `docs\m2-verification.md`；真实模型与 GitHub 发布见 `docs\m4-local-verification.md`。
@@ -109,7 +127,7 @@ npm run dev
 
 - 浏览器打开 <http://127.0.0.1:5173>；AI 页面为 `/#/ai/guide` 和 `/#/ai/copywriting`。
 - Vite 代理把 `/api` 转发到项目一 8080，把 `/ai-api` 和 `/ai-health` 转发到项目二 8000，不需要改后端 CORS。
-- 前端页面覆盖市集、商品详情/发布/编辑/下架、收藏、留言、登录注册、AI 导购、AI 文案和项目总览。
+- 前端页面覆盖市集、商品详情/发布/编辑/下架、收藏、留言、登录注册、订单、通知、AI 导购、AI 文案、商品定价和项目总览。
 - 测试与构建：
 
 ```powershell
@@ -123,7 +141,7 @@ npm run build:pages
 
 ## 运行项目三
 
-项目三的集成测试需要同时启动本地 MySQL/Redis、项目一 test 实例（8081）、项目二 test 实例（8001）和 stub（9000），并通过未提交的 `deploy\env\local\api-testing.env` 注入测试库账号、管理员凭据与测试地址。仓库根目录执行：
+项目三的集成测试需要同时启动本地 MySQL/Redis、项目一 test 实例（8081）、项目二 test 实例（8001）和 stub（9000），并通过未提交的 `deploy\env\local\api-testing.env` 注入测试库账号、管理员凭据与测试地址。项目一 test 环境关闭限流、订单过期检查 1 秒；项目二 test 环境的 `JWT_SECRET` 必须与项目一一致，限流配额调高以避免测试间相互消耗。仓库根目录执行：
 
 ```powershell
 # 启动/检查基础服务

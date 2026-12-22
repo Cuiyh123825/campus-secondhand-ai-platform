@@ -9,6 +9,7 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
 
+from app.auth import AuthenticatedUser, JwtAuthenticator
 from app.config import Settings
 from app.context import ConversationContext
 from app.copywriting import CopywritingService
@@ -16,7 +17,15 @@ from app.db import Database
 from app.errors import ApiError, DatabaseUnavailable, envelope
 from app.guide import GuideService
 from app.llm import LLMClient
-from app.schemas import CopywritingRequest, GuideRequest
+from app.negotiation import NegotiationService
+from app.price_advice import PriceAdviceService
+from app.rate_limit import RequestLimiter
+from app.schemas import (
+    CopywritingRequest,
+    GuideRequest,
+    NegotiationRequest,
+    PriceAdviceRequest,
+)
 from app.sensitive import SensitiveWordService
 
 logger = logging.getLogger(__name__)
@@ -29,6 +38,8 @@ class Services:
     sensitive: Any
     context: Any
     llm: Any
+    auth: Any
+    limiter: Any
 
     async def start(self) -> None:
         await self.sensitive.start()
@@ -36,6 +47,7 @@ class Services:
     async def stop(self) -> None:
         await self.sensitive.stop()
         await self.context.close()
+        await self.limiter.close()
 
 
 def build_services(settings: Settings | None = None) -> Services:
@@ -47,11 +59,22 @@ def build_services(settings: Settings | None = None) -> Services:
         sensitive=SensitiveWordService(db, settings.sensitive_refresh_seconds),
         context=ConversationContext(settings.redis_url),
         llm=LLMClient(settings),
+        auth=JwtAuthenticator(settings),
+        limiter=RequestLimiter(settings),
     )
 
 
 def get_services(request: Request) -> Services:
     return request.app.state.services
+
+
+async def require_ai_user(
+    request: Request,
+    services: Services = Depends(get_services),
+) -> AuthenticatedUser:
+    user = services.auth.authenticate(request.headers.get("authorization"))
+    await services.limiter.consume(user.user_id)
+    return user
 
 
 def success(data: object) -> dict:
@@ -71,8 +94,8 @@ def create_app(services: Services | None = None) -> FastAPI:
 
     app = FastAPI(
         title="校园二手交易 AI 导购与文案助手",
-        version="0.2.0",
-        description="基于二手交易业务的轻量 AI 文案生成与规则检索导购服务",
+        version="0.4.0",
+        description="基于二手交易业务的 AI 文案、价格建议、议价话术与规则检索导购服务",
         lifespan=lifespan,
     )
 
@@ -81,6 +104,7 @@ def create_app(services: Services | None = None) -> FastAPI:
         return JSONResponse(
             status_code=exc.http_status,
             content=envelope(exc.code, exc.message, exc.data),
+            headers=exc.headers,
         )
 
     @app.exception_handler(RequestValidationError)
@@ -126,6 +150,7 @@ def create_app(services: Services | None = None) -> FastAPI:
     @app.post("/api/ai/copywriting")
     async def copywriting(
         payload: CopywritingRequest,
+        _user: AuthenticatedUser = Depends(require_ai_user),
         services: Services = Depends(get_services),
     ) -> dict:
         result = await CopywritingService(
@@ -136,9 +161,38 @@ def create_app(services: Services | None = None) -> FastAPI:
         ).generate(payload)
         return success(result.model_dump(mode="json", by_alias=True))
 
+    @app.post("/api/ai/price-advice")
+    async def price_advice(
+        payload: PriceAdviceRequest,
+        _user: AuthenticatedUser = Depends(require_ai_user),
+        services: Services = Depends(get_services),
+    ) -> dict:
+        result = await PriceAdviceService(
+            db=services.db,
+            llm=services.llm,
+            sensitive=services.sensitive,
+            settings=services.settings,
+        ).advise(payload)
+        return success(result.model_dump(mode="json", by_alias=True))
+
+    @app.post("/api/ai/negotiate")
+    async def negotiate(
+        payload: NegotiationRequest,
+        user: AuthenticatedUser = Depends(require_ai_user),
+        services: Services = Depends(get_services),
+    ) -> dict:
+        result = await NegotiationService(
+            db=services.db,
+            llm=services.llm,
+            sensitive=services.sensitive,
+            settings=services.settings,
+        ).advise(payload, user_id=user.user_id)
+        return success(result.model_dump(mode="json", by_alias=True))
+
     @app.post("/api/ai/guide")
     async def guide(
         payload: GuideRequest,
+        user: AuthenticatedUser = Depends(require_ai_user),
         services: Services = Depends(get_services),
     ):
         service = GuideService(
@@ -148,7 +202,7 @@ def create_app(services: Services | None = None) -> FastAPI:
             context=services.context,
             settings=services.settings,
         )
-        plan = await service.prepare(payload)
+        plan = await service.prepare(payload, user_id=user.user_id)
         if payload.stream:
             return StreamingResponse(
                 service.stream_events(plan),

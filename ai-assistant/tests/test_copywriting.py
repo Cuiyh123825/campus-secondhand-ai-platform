@@ -4,6 +4,7 @@ from decimal import Decimal
 
 import pytest
 
+from app.conditions import CONDITION_LABELS
 from app.copywriting import CopywritingService, resolve_price_reference
 from app.errors import ApiError
 from app.schemas import CopywritingRequest
@@ -39,6 +40,24 @@ def test_price_reference_uses_quartiles_with_enough_samples() -> None:
     assert reference.source == "同分类同成色"
     assert reference.sample_count == 4
     assert reference.min_price < reference.max_price
+
+
+def test_condition_labels_use_market_database_wording() -> None:
+    assert CONDITION_LABELS == {
+        "NEW": "全新",
+        "LIKE_NEW": "九成新",
+        "GOOD": "七成新",
+        "FAIR": "五成新及以下",
+    }
+    service = CopywritingService(
+        db=FakeDB(),
+        llm=FakeLLM(chat_results=["不是 JSON", "还是不是 JSON"]),
+        sensitive=FakeSensitive(),
+        settings=make_settings(),
+    )
+    result = run(service.generate(request(condition="GOOD")))
+    assert result.title.startswith("七成新 自行车")
+    assert "八成新" not in result.title
 
 
 def test_price_reference_falls_back_to_condition_factor() -> None:
@@ -159,3 +178,43 @@ def test_copywriting_replaces_sensitive_model_output() -> None:
     assert "代考" not in result.title
     assert "代考" not in result.description
     assert "***" in result.title
+
+
+def test_copywriting_rejects_model_output_with_off_platform_contact() -> None:
+    model_output = json.dumps(
+        {
+            "title": "九成新自行车",
+            "description": "详情见 https://example.com 或加我微信 abcdef123。",
+        },
+        ensure_ascii=False,
+    )
+    service = CopywritingService(
+        db=FakeDB(),
+        llm=FakeLLM(chat_results=[model_output]),
+        sensitive=FakeSensitive(),
+        settings=make_settings(),
+    )
+    result = run(service.generate(request()))
+    assert result.degraded is True
+    assert "http" not in result.description
+    assert "微信" not in result.description
+    assert result.title.startswith("九成新 自行车")
+
+
+def test_copywriting_rejects_model_output_with_currency_amount() -> None:
+    model_output = json.dumps(
+        {
+            "title": "九成新自行车",
+            "description": "参考价 500 元，支持校内面交。",
+        },
+        ensure_ascii=False,
+    )
+    service = CopywritingService(
+        db=FakeDB(),
+        llm=FakeLLM(chat_results=[model_output]),
+        sensitive=FakeSensitive(),
+        settings=make_settings(),
+    )
+    result = run(service.generate(request()))
+    assert result.degraded is True
+    assert "参考价 500 元" not in result.description

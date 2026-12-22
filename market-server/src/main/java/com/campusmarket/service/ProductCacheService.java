@@ -21,6 +21,7 @@ public class ProductCacheService {
 
     private static final Logger log = LoggerFactory.getLogger(ProductCacheService.class);
     static final String DETAIL_KEY_PREFIX = "market:product:detail:";
+    static final String DETAIL_VERSION_KEY_PREFIX = "market:product:detail:version:";
     static final String LIST_VERSION_KEY = "market:product:list:version";
     static final String LIST_KEY_PREFIX = "market:product:list:v";
 
@@ -35,34 +36,41 @@ public class ProductCacheService {
         this.enabled = enabled;
     }
 
-    public ProductDtos.ProductDetail getDetail(Long id) {
+    public record Snapshot<T>(T value, long version) {
+    }
+
+    public Snapshot<ProductDtos.ProductDetail> getDetail(Long id) {
         if (!enabled || id == null) {
-            return null;
+            return new Snapshot<>(null, -1L);
         }
-        String key = detailKey(id);
         try {
+            long version = version(detailVersionKey(id));
+            String key = detailKey(version, id);
             String json = redisTemplate.opsForValue().get(key);
             if (json == null) {
-                return null;
+                return new Snapshot<>(null, version);
             }
-            return objectMapper.readValue(json, ProductDtos.ProductDetail.class);
+            return new Snapshot<>(objectMapper.readValue(json, ProductDtos.ProductDetail.class), version);
         } catch (Exception ex) {
-            log.warn("Redis read failed for {}", key, ex);
-            return null;
+            log.warn("Redis detail read failed for product {}", id, ex);
+            return new Snapshot<>(null, -1L);
         }
     }
 
-    public void putDetail(ProductDtos.ProductDetail detail) {
-        if (!enabled || detail == null || detail.id() == null) {
+    public void putDetail(Long id, long expectedVersion, ProductDtos.ProductDetail detail) {
+        if (!enabled || id == null || detail == null || expectedVersion < 0) {
             return;
         }
-        String key = detailKey(detail.id());
         try {
+            if (version(detailVersionKey(id)) != expectedVersion) {
+                return;
+            }
+            String key = detailKey(expectedVersion, id);
             String json = objectMapper.writeValueAsString(detail);
             Duration ttl = Duration.ofSeconds(600 + ThreadLocalRandom.current().nextInt(121));
             redisTemplate.opsForValue().set(key, json, ttl);
         } catch (Exception ex) {
-            log.warn("Redis write failed for {}", key, ex);
+            log.warn("Redis detail write failed for product {}", id, ex);
         }
     }
 
@@ -71,40 +79,43 @@ public class ProductCacheService {
             return;
         }
         try {
-            redisTemplate.delete(detailKey(id));
+            redisTemplate.opsForValue().increment(detailVersionKey(id));
         } catch (Exception ex) {
-            log.warn("Redis delete failed for product {}", id, ex);
+            log.warn("Redis detail version bump failed for product {}", id, ex);
         }
     }
 
-    public PageResult<ProductDtos.ProductSummary> getList(int page, int size, Long categoryId,
-                                                          String keyword, String sort) {
+    public Snapshot<PageResult<ProductDtos.ProductSummary>> getList(int page, int size, Long categoryId,
+                                                                     String keyword, String sort) {
         if (!enabled) {
-            return null;
+            return new Snapshot<>(null, -1L);
         }
         try {
-            long version = listVersion();
+            long version = version(LIST_VERSION_KEY);
             String key = listKey(version, page, size, categoryId, keyword, sort);
             String json = redisTemplate.opsForValue().get(key);
             if (json == null) {
-                return null;
+                return new Snapshot<>(null, version);
             }
-            return objectMapper.readValue(json, new TypeReference<PageResult<ProductDtos.ProductSummary>>() {
-            });
+            return new Snapshot<>(objectMapper.readValue(json,
+                    new TypeReference<PageResult<ProductDtos.ProductSummary>>() {
+                    }), version);
         } catch (Exception ex) {
             log.warn("Redis list read failed", ex);
-            return null;
+            return new Snapshot<>(null, -1L);
         }
     }
 
-    public void putList(int page, int size, Long categoryId, String keyword, String sort,
-                        PageResult<ProductDtos.ProductSummary> result) {
-        if (!enabled || result == null) {
+    public void putList(long expectedVersion, int page, int size, Long categoryId, String keyword,
+                        String sort, PageResult<ProductDtos.ProductSummary> result) {
+        if (!enabled || result == null || expectedVersion < 0) {
             return;
         }
         try {
-            long version = listVersion();
-            String key = listKey(version, page, size, categoryId, keyword, sort);
+            if (version(LIST_VERSION_KEY) != expectedVersion) {
+                return;
+            }
+            String key = listKey(expectedVersion, page, size, categoryId, keyword, sort);
             String json = objectMapper.writeValueAsString(result);
             Duration ttl = Duration.ofSeconds(300 + ThreadLocalRandom.current().nextInt(61));
             redisTemplate.opsForValue().set(key, json, ttl);
@@ -124,22 +135,26 @@ public class ProductCacheService {
         }
     }
 
-    private long listVersion() {
+    private long version(String key) {
         ValueOperations<String, String> ops = redisTemplate.opsForValue();
-        String version = ops.get(LIST_VERSION_KEY);
-        if (version == null || version.isBlank()) {
+        String value = ops.get(key);
+        if (value == null || value.isBlank()) {
             return 0L;
         }
         try {
-            return Long.parseLong(version);
+            return Long.parseLong(value);
         } catch (NumberFormatException ex) {
-            log.warn("Invalid list cache version '{}', treating as 0", version);
+            log.warn("Invalid cache version '{}' at {}, treating as 0", value, key);
             return 0L;
         }
     }
 
-    private String detailKey(Long id) {
-        return DETAIL_KEY_PREFIX + id;
+    private String detailVersionKey(Long id) {
+        return DETAIL_VERSION_KEY_PREFIX + id;
+    }
+
+    private String detailKey(long version, Long id) {
+        return DETAIL_KEY_PREFIX + id + ":v" + version;
     }
 
     private String listKey(long version, int page, int size, Long categoryId, String keyword, String sort) {

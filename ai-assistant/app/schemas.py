@@ -47,6 +47,77 @@ class CopywritingResponse(CamelModel):
     degraded: bool
 
 
+class PriceAdviceRequest(CamelModel):
+    category_id: int = Field(gt=0)
+    condition: Condition
+    title: str = Field(min_length=1, max_length=100)
+    description: str | None = Field(default=None, max_length=2000)
+    purchase_price: Decimal | None = Field(
+        default=None,
+        gt=Decimal("0"),
+        le=Decimal("99999999.99"),
+    )
+
+    @field_validator("title", mode="before")
+    @classmethod
+    def strip_title(cls, value: object) -> object:
+        return value.strip() if isinstance(value, str) else value
+
+    @field_validator("description", mode="before")
+    @classmethod
+    def strip_description(cls, value: object) -> object:
+        if not isinstance(value, str):
+            return value
+        value = value.strip()
+        return value or None
+
+
+class PriceAdviceResponse(CamelModel):
+    low: float | None
+    mid: float | None
+    high: float | None
+    currency: str = "CNY"
+    scope: Literal["SAME_CONDITION", "CATEGORY", "ALL", "FALLBACK"]
+    sample_count: int = Field(ge=0)
+    confidence: float = Field(ge=0, le=1)
+    basis: str
+    degraded: bool
+    explanation: str
+    fallback_reason: str | None
+
+
+class NegotiationRequest(CamelModel):
+    product_id: int = Field(gt=0)
+    offer: Decimal = Field(gt=Decimal("0"), le=Decimal("99999999.99"))
+    buyer_message: str | None = Field(default=None, max_length=200)
+
+    @field_validator("buyer_message", mode="before")
+    @classmethod
+    def strip_buyer_message(cls, value: object) -> object:
+        if not isinstance(value, str):
+            return value
+        value = value.strip()
+        return value or None
+
+
+class NegotiationResponse(CamelModel):
+    product_id: int
+    title: str
+    listing_price: float
+    offer: float
+    action: Literal["ACCEPT", "COUNTER", "WALK_AWAY"]
+    floor_price: float
+    target_price: float
+    counter_price: float | None
+    currency: str = "CNY"
+    scope: Literal["SAME_CONDITION", "CATEGORY", "ALL", "FALLBACK"]
+    sample_count: int = Field(ge=0)
+    confidence: float = Field(ge=0, le=1)
+    degraded: bool
+    message: str
+    fallback_reason: str | None
+
+
 class ProductCard(CamelModel):
     id: int
     title: str

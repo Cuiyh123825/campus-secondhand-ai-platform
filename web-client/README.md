@@ -1,6 +1,6 @@
 # 可视化体验站（web-client）
 
-三个子项目之上的统一前端展示层。它不重新实现业务，而是通过项目一、项目二的真实接口，把“浏览闲置 → 收藏/留言 → 发布 → AI 导购/文案”串成一条可演示的完整路径，并提供一个说明三个项目如何协同的项目总览。
+三个子项目之上的统一前端展示层。它不重新实现业务，而是通过项目一、项目二的真实接口，把“浏览闲置 → 收藏/留言 → 发布 → 下单/面交 → AI 导购/文案”串成一条可演示的完整路径，并提供一个说明三个项目如何协同的项目总览。
 
 ![可视化体验站首页](../docs/assets/m5-home.png)
 
@@ -9,8 +9,9 @@
 - **校园市集**：分页列表、分类筛选、关键词模糊搜索、最新/价格排序、在售/售罄状态、收藏数、详情查看。
 - **账号与发布**：注册、登录、JWT 持久化、路由守卫、401 自动回登录页；登录后发布、编辑、上架/下架、删除自己的商品。
 - **互动**：收藏/取消收藏、收藏列表、商品留言树、对根留言或子回复回复、回复对象昵称展示。
+- **交易与通知**：买家发起订单、卖家接受/拒绝、双方取消、面交/完成确认、管理员兜底接口的前端入口（按后端返回的 allowedActions 渲染）；订单会话、站内通知列表和未读数。管理员登录后可从导航进入管理员运营页，处理举报、禁用/恢复用户并查看审计日志。
 - **AI 导购**：自然语言输入（预算、用途、成色、关键词），SSE 流式输出，展示匹配商品卡片、降级/中断提示、会话状态。
-- **AI 文案助手**：按名称、成色、入手价、分类、关键词生成标题/描述/参考价，可带入发布表单。
+- **AI 文案与定价**：按名称、成色、入手价、分类、关键词生成标题/描述/参考价，可带入发布表单；商品表单提供 AI 辅助定价，展示参考区间、样本范围、降级原因，且不自动保存。
 - **项目总览**：三个子项目、技术栈、测试与 CI 数字、请求链路、运行步骤和仓库链接。
 - **静态展示模式**：GitHub Pages 上仅提供首页与项目总览，使用明确标注的演示数据，不调用任何后端接口。
 
@@ -33,8 +34,12 @@ Vue 3、Vite 6、TypeScript 5.6、Pinia、Vue Router、Vitest、jsdom、lucide-v
 | `/#/products/:id/edit` | 编辑商品 | 登录后且为商品所有者 |
 | `/#/mine` | 我的商品 | `GET /api/products/mine` |
 | `/#/favorites` | 我的收藏 | `GET /api/favorites` |
+| `/#/orders` | 我买到的 | `GET /api/orders?role=buyer` |
+| `/#/sales` | 我卖出的 | `GET /api/orders?role=seller` |
+| `/#/orders/:id` | 订单详情/会话 | `GET /api/orders/:id`、`GET/POST /api/orders/:id/messages` |
+| `/#/notifications` | 站内通知 | `GET /api/notifications` |
 | `/#/ai/guide` | AI 导购 | `POST /api/ai/guide`（SSE） |
-| `/#/ai/copywriting` | AI 文案 | `POST /api/ai/copywriting` |
+| `/#/ai/copywriting` | AI 文案 | `POST /api/ai/copywriting`；商品表单另调 `POST /api/ai/price-advice` |
 | `/#/projects` | 项目总览 | 本地数据 |
 | `/#/login`、`/#/register` | 登录/注册 | `POST /api/auth/*` |
 
@@ -61,9 +66,12 @@ npm run type-check
 npm run test:unit
 npm run build
 npm run build:pages
+# 浏览器 E2E：先启动真实市场/AI 测试服务（8081/8001）
+npm run test:e2e
 ```
 
-- `test:unit`：29 个 Vitest 用例，覆盖 HTTP 客户端/401 处理、SSE 帧解析、登录状态、表单校验。
+- `test:unit`：61 个 Vitest 用例，覆盖 HTTP 客户端/401 处理、SSE 帧解析、登录状态、表单校验、订单/通知/订单会话、AI 定价、AI 议价、完成订单评价与信用、评价权限边界、管理员举报处置与用户禁用，以及订单详情路由 props 传递回归。
+- `test:e2e`：1 个 Playwright 用例，使用本机 Chrome（`channel: 'chrome'`，不下载浏览器）和 Vite 代理，走通“注册→发布→下单→接单→订单会话→交付→确认收货→评价→通知”。E2E 需要真实市场测试服务在 8081、AI 测试服务在 8001；测试用商品和用户由用例自行创建。先按根目录 [deploy/local/README.md](../deploy/local/README.md) 启动 test 环境的 MySQL/Redis/market/ai-stub/AI 服务，再运行本命令；测试结束时 Playwright 会自动关闭自己启动的 Vite。
 - `build`：普通本地构建到 `dist/`。
 - `build:pages`：showcase 静态构建，`VITE_SHOWCASE=1`，基础路径 `/campus-secondhand-ai-platform/`，路由使用 hash 模式。
 - 页面截图由本地 dev server + Chrome headless 生成，保存于 `docs/assets/`。
@@ -93,9 +101,11 @@ web-client/
 │  ├─ utils/        # 格式化、校验
 │  └─ views/        # 页面
 ├─ tests/           # Vitest 单测
+├─ e2e/             # Playwright 浏览器端到端测试
+├─ playwright.config.ts
 └─ vite.config.ts   # 端口、代理、base、mode
 ```
 
-前端只做展示与操作入口：没有后台管理界面、图片上传、支付、订单或站内聊天；静态 Pages 站点不托管 Spring Boot/FastAPI 后端，完整业务需要本地启动服务。
+前端只做展示与操作入口：没有图片上传或在线支付；I1 已提供订单、站内通知和订单维度的会话，I2 新增卖家议价面板与完成订单评价/信用入口，I3 新增管理员运营页（举报队列、用户禁用、审计日志）。议价话术由用户确认后手动发送，不自动下单或发送；评价不改变订单状态。静态 Pages 站点不托管 Spring Boot/FastAPI 后端，订单等完整业务需要本地启动服务。
 
-更多说明见 [M5 可视化验证记录](../docs/m5-visualization.md) 和 [总体架构](../docs/architecture.md)。
+更多说明见 [M5 可视化验证记录](../docs/m5-visualization.md)、[I1 验证记录](../docs/i1-verification.md)、[I2 验证记录](../docs/i2-verification.md) 和 [总体架构](../docs/architecture.md)。

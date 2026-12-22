@@ -2,6 +2,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft, Image as ImageIcon, Save } from 'lucide-vue-next'
+import PriceAdvisorCard from '@/components/PriceAdvisorCard.vue'
 import SmartImage from '@/components/SmartImage.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -53,6 +54,16 @@ const selectedCategoryName = computed(
 )
 const previewPrice = computed(() => formatPrice(form.price || null))
 const previewTitle = computed(() => form.title.trim() || '商品标题')
+const advisorPurchasePrice = computed(() => {
+  const value = Number(form.originalPrice)
+  return Number.isFinite(value) && value > 0 ? value : null
+})
+
+function applyAdvisorPrice(price: number): void {
+  form.price = String(price)
+  clearError('price')
+  toast.push(`已采用建议价 ${formatPrice(price)}，保存后才会生效`, 'success')
+}
 
 function messageOf(value: unknown, fallback: string): string {
   return value instanceof Error ? value.message : fallback
@@ -345,6 +356,17 @@ onMounted(async () => {
             </div>
           </section>
 
+          <div class="product-form__advisor">
+            <PriceAdvisorCard
+              :category-id="form.categoryId || null"
+              :condition="form.condition"
+              :title="form.title"
+              :description="form.description"
+              :purchase-price="advisorPurchasePrice"
+              @apply="applyAdvisorPrice"
+            />
+          </div>
+
           <section class="form-section">
             <h2>封面</h2>
             <div class="field">
@@ -482,6 +504,11 @@ onMounted(async () => {
 
 .product-form .form-stack {
   gap: 16px;
+}
+
+.product-form__advisor {
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
 }
 
 .cover-input {

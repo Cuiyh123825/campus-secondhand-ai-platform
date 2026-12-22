@@ -103,6 +103,17 @@ class Database:
         params.append(limit)
         return await self._fetch(sql, params)
 
+    async def fetch_product(self, product_id: int) -> dict[str, Any] | None:
+        rows = await self._fetch(
+            "SELECT p.id, p.user_id, p.title, p.description, p.price, "
+            "p.item_condition, p.category_id, p.status, p.deleted, "
+            "c.name AS category_name "
+            "FROM product p JOIN category c ON c.id = p.category_id "
+            "WHERE p.id = %s",
+            (product_id,),
+        )
+        return rows[0] if rows else None
+
     async def fetch_price_samples(
         self,
         *,

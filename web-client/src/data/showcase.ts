@@ -8,12 +8,12 @@ export interface ProjectCardData {
 }
 
 export const projectStats = {
-  market: 42,
-  ai: 41,
-  api: 45,
-  web: 29,
-  total: 157,
-  ciJobs: 4,
+  market: 46,
+  ai: 82,
+  api: 61,
+  web: 61,
+  total: 250,
+  ciJobs: 5,
   projects: 3,
 } as const
 
@@ -22,28 +22,28 @@ export const projectCards: ProjectCardData[] = [
     key: 'market',
     name: '校园二手闲置交易平台',
     description:
-      'Spring Boot 商品与交易后端，覆盖注册登录、商品发布与上下架、分类检索、收藏、留言、敏感词过滤和 Redis 缓存。',
-    tech: ['Spring Boot 3', 'MyBatis-Plus', 'MySQL', 'Redis', 'JWT', 'DFA', 'Knife4j'],
+      'Spring Boot 商品与交易后端，覆盖注册登录、商品发布与上下架、分类检索、收藏、留言、订单、通知、管理员兜底、敏感词过滤和 Redis 缓存；I2 增加完成订单评价与信用摘要，I3 增加举报、用户禁用和管理员审计。',
+    tech: ['Spring Boot 3', 'MyBatis-Plus', 'MySQL', 'Redis', 'JWT', 'DFA', 'Flyway', 'Knife4j'],
     repoPath: 'market-server',
-    stats: [{ label: '项测试', value: '42' }],
+    stats: [{ label: '项测试', value: '46' }],
   },
   {
     key: 'ai',
     name: '二手交易 AI 智能导购与商品文案助手',
     description:
-      'FastAPI 服务，基于规则检索和 DeepSeek 提供找货与商品文案生成，支持 SSE 流式返回和超时降级。',
-    tech: ['FastAPI', 'DeepSeek', 'MySQL', 'Redis', 'SSE', 'Pydantic'],
+      'FastAPI 服务，提供 JWT 鉴权、规则找货、文案生成、价格建议与卖家议价助手，支持 SSE 流式返回、超时降级和用户隔离上下文。',
+    tech: ['FastAPI', 'DeepSeek', 'MySQL', 'Redis', 'SSE', 'JWT', 'Pydantic'],
     repoPath: 'ai-assistant',
-    stats: [{ label: '项测试', value: '41' }],
+    stats: [{ label: '项测试', value: '82' }],
   },
   {
     key: 'api',
     name: 'Web 与 AI 接口自动化测试框架',
     description:
-      'Pytest 接口自动化框架，使用 YAML 数据驱动、JSON Schema、PyMySQL 落库断言、Allure 报告和 JMeter 压测计划。',
-    tech: ['Pytest', 'Allure', 'JSON Schema', 'PyMySQL', 'JMeter', 'GitHub Actions'],
+      'Pytest 接口自动化框架，覆盖商品、订单、通知、评价、信用、举报、审计、AI 鉴权/定价/议价/SSE，使用 YAML 数据驱动、JSON Schema、PyMySQL 落库断言、Allure 和 JMeter 计划。',
+    tech: ['Pytest', 'Allure', 'JSON Schema', 'PyMySQL', 'JMeter', 'MySQL', 'Redis', 'GitHub Actions'],
     repoPath: 'api-testing',
-    stats: [{ label: '项测试', value: '45' }],
+    stats: [{ label: '项测试', value: '61' }],
   },
 ]
 
@@ -54,11 +54,11 @@ export const localRunSteps = [
   },
   {
     title: '启动市场后端',
-    detail: '执行 deploy/local/run-market-server.ps1 -Environment demo，登录、商品、收藏、留言接口运行在 8080。',
+    detail: '执行 deploy/local/run-market-server.ps1 -Environment demo，登录、商品、收藏、留言、订单和通知接口运行在 8080，Flyway 自动建表。',
   },
   {
     title: '启动 AI 服务',
-    detail: '在未提交的本地环境文件填入 DeepSeek Key，再执行 deploy/local/run-ai-assistant.ps1 -Environment demo，服务运行在 8000。',
+    detail: '在未提交的本地环境文件填入 DeepSeek Key 和与市场一致的 JWT_SECRET，再执行 deploy/local/run-ai-assistant.ps1 -Environment demo，服务运行在 8000。',
   },
   {
     title: '启动可视化前端',

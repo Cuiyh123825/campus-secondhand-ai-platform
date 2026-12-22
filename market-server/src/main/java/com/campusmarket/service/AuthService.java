@@ -61,6 +61,9 @@ public class AuthService {
         if (user == null || !passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw BizException.unauthorized("用户名或密码错误");
         }
+        if (Boolean.TRUE.equals(user.getDisabled())) {
+            throw BizException.unauthorized("账号已被禁用");
+        }
         String token = jwtService.generate(user);
         return new AuthDtos.LoginResponse(token, "Bearer", jwtService.getExpireSeconds(), toVO(user));
     }

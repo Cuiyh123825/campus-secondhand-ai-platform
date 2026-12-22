@@ -28,6 +28,7 @@ import org.springframework.data.redis.core.ValueOperations;
 class ProductCacheServiceTest {
 
     private static final String VERSION_KEY = "market:product:list:version";
+    private static final String DETAIL_VERSION_KEY = "market:product:detail:version:7";
 
     private StringRedisTemplate redisTemplate;
     private ValueOperations<String, String> valueOps;
@@ -44,27 +45,44 @@ class ProductCacheServiceTest {
     }
 
     @Test
-    void detailRoundTripAndEviction() throws Exception {
+    void detailRoundTripAndVersionedEviction() throws Exception {
         ProductDtos.ProductDetail detail = new ProductDtos.ProductDetail(
                 7L, "自行车", "九成新", new BigDecimal("300.00"), new BigDecimal("800.00"),
                 "LIKE_NEW", null, 1L, "出行", "ON_SALE",
                 LocalDateTime.now(), LocalDateTime.now(), 2L, "卖家", 3L);
-        when(valueOps.get("market:product:detail:7"))
+        when(valueOps.get(DETAIL_VERSION_KEY)).thenReturn("3");
+        when(valueOps.get("market:product:detail:7:v3"))
                 .thenReturn(objectMapper.writeValueAsString(detail));
 
-        assertEquals(detail, cacheService.getDetail(7L));
+        ProductCacheService.Snapshot<ProductDtos.ProductDetail> snapshot = cacheService.getDetail(7L);
+        assertEquals(detail, snapshot.value());
+        assertEquals(3L, snapshot.version());
 
-        cacheService.putDetail(detail);
-        verify(valueOps).set(eq("market:product:detail:7"), anyString(), any(Duration.class));
+        cacheService.putDetail(7L, 3L, detail);
+        verify(valueOps).set(eq("market:product:detail:7:v3"), anyString(), any(Duration.class));
         cacheService.evictDetail(7L);
-        verify(redisTemplate).delete("market:product:detail:7");
+        verify(valueOps).increment(DETAIL_VERSION_KEY);
     }
 
     @Test
     void malformedDetailIsTreatedAsMiss() {
-        when(valueOps.get("market:product:detail:9")).thenReturn("{broken");
+        when(valueOps.get(DETAIL_VERSION_KEY)).thenReturn("0");
+        when(valueOps.get("market:product:detail:7:v0")).thenReturn("{broken");
 
-        assertNull(cacheService.getDetail(9L));
+        assertNull(cacheService.getDetail(7L).value());
+    }
+
+    @Test
+    void putSkipsWhenVersionChanged() throws Exception {
+        ProductDtos.ProductDetail detail = new ProductDtos.ProductDetail(
+                7L, "自行车", "九成新", new BigDecimal("300.00"), new BigDecimal("800.00"),
+                "LIKE_NEW", null, 1L, "出行", "ON_SALE",
+                LocalDateTime.now(), LocalDateTime.now(), 2L, "卖家", 3L);
+        when(valueOps.get(DETAIL_VERSION_KEY)).thenReturn("4");
+
+        cacheService.putDetail(7L, 3L, detail);
+
+        verify(valueOps, org.mockito.Mockito.never()).set(anyString(), anyString(), any(Duration.class));
     }
 
     @Test
@@ -79,12 +97,13 @@ class ProductCacheServiceTest {
         when(valueOps.get(argThat(key -> key instanceof String s && s.startsWith("market:product:list:v3:"))))
                 .thenReturn(json);
 
-        PageResult<ProductDtos.ProductSummary> result =
+        ProductCacheService.Snapshot<PageResult<ProductDtos.ProductSummary>> result =
                 cacheService.getList(1, 10, null, null, "latest");
 
-        assertEquals(pageResult, result);
+        assertEquals(pageResult, result.value());
+        assertEquals(3L, result.version());
 
-        cacheService.putList(1, 10, null, null, "latest", pageResult);
+        cacheService.putList(3L, 1, 10, null, null, "latest", pageResult);
         ArgumentCaptor<String> keyCaptor = ArgumentCaptor.forClass(String.class);
         verify(valueOps).set(keyCaptor.capture(), eq(json), any(Duration.class));
         assertTrue(keyCaptor.getValue().startsWith("market:product:list:v3:"));
@@ -100,9 +119,9 @@ class ProductCacheServiceTest {
     void disabledCacheNeverTouchesRedis() {
         ProductCacheService disabled = new ProductCacheService(redisTemplate, objectMapper, false);
 
-        assertNull(disabled.getDetail(1L));
-        assertNull(disabled.getList(1, 10, null, null, "latest"));
-        disabled.putDetail(new ProductDtos.ProductDetail(1L, "t", "d", BigDecimal.ONE, null,
+        assertNull(disabled.getDetail(1L).value());
+        assertNull(disabled.getList(1, 10, null, null, "latest").value());
+        disabled.putDetail(1L, 0L, new ProductDtos.ProductDetail(1L, "t", "d", BigDecimal.ONE, null,
                 "GOOD", null, 1L, "c", "ON_SALE", LocalDateTime.now(), LocalDateTime.now(),
                 1L, "n", 0L));
         disabled.evictDetail(1L);
