@@ -21,7 +21,7 @@ Vue 3、Vite 6、TypeScript 5.6、Pinia、Vue Router、Vitest、jsdom、lucide-v
 
 ## 视觉设计
 
-页面采用克制的编辑型界面：白底、近黑正文、单一深绿主色和浅灰辅助面；系统无衬线字体，通过字号、字重、细线和留白组织信息，不堆叠装饰效果。界面避免渐变、发光光斑、悬浮卡片、装饰性英文眉标和大段营销文案；按钮为小圆角实色样式，无图商品使用浅灰占位与 `ImageOff` 图标。详情、发布、收藏、AI 导购、AI 文案、404 等页面与首页、市集保持同一套视觉 token 和组件结构。完整截图见 [M5 验证记录](../docs/m5-visualization.md)。
+页面采用克制的编辑型界面：白底、近黑正文、单一深绿主色和浅灰辅助面；系统无衬线字体，通过字号、字重、细线和留白组织信息，不堆叠装饰效果。界面避免渐变、发光光斑、悬浮卡片、装饰性英文眉标和大段营销文案；按钮为小圆角实色样式，无图商品使用浅灰占位与 `ImageOff` 图标。详情、发布、收藏、AI 导购、AI 文案、404 等页面与首页、市集保持同一套视觉 token 和组件结构。当前首页截图见 [界面截图更新记录](../docs/ui-screenshots.md)，历史 M5 截图见 [M5 验证记录](../docs/m5-visualization.md)。
 
 ## 页面路由
 
@@ -74,7 +74,7 @@ npm run test:e2e
 - `test:e2e`：1 个 Playwright 用例，使用本机 Chrome（`channel: 'chrome'`，不下载浏览器）和 Vite 代理，走通“注册→发布→下单→接单→订单会话→交付→确认收货→评价→通知”。E2E 需要真实市场测试服务在 8081、AI 测试服务在 8001；测试用商品和用户由用例自行创建。先按根目录 [deploy/local/README.md](../deploy/local/README.md) 启动 test 环境的 MySQL/Redis/market/ai-stub/AI 服务，再运行本命令；测试结束时 Playwright 会自动关闭自己启动的 Vite。
 - `build`：普通本地构建到 `dist/`。
 - `build:pages`：showcase 静态构建，`VITE_SHOWCASE=1`，基础路径 `/campus-secondhand-ai-platform/`，路由使用 hash 模式。
-- 页面截图由本地 dev server + Chrome headless 生成，保存于 `docs/assets/`。
+- 首页展示台的当前截图保存于 `src/assets/screenshots/`，清单与数据说明见 [界面截图更新记录](../docs/ui-screenshots.md)；`docs/assets/` 保留历史 M5 证据图。
 
 ## GitHub Pages
 

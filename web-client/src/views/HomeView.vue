@@ -14,6 +14,9 @@ import marketShot from '@/assets/screenshots/market.png'
 import detailShot from '@/assets/screenshots/product-detail.png'
 import guideShot from '@/assets/screenshots/ai-guide.png'
 import copyShot from '@/assets/screenshots/ai-copywriting.png'
+import orderShot from '@/assets/screenshots/order-detail.png'
+import notificationsShot from '@/assets/screenshots/notifications.png'
+import adminShot from '@/assets/screenshots/admin.png'
 
 const router = useRouter()
 const loading = ref(false)
@@ -139,7 +142,7 @@ onMounted(loadProducts)
         <div class="section-heading">
           <div>
             <h2>界面</h2>
-            <p>本地运行后的真实页面截图。</p>
+            <p>本地运行后的真实页面截图，覆盖商品、AI 导购、订单与运营治理。本地未配置模型密钥时，AI 页面会明确提示降级兜底。</p>
           </div>
         </div>
 
@@ -168,6 +171,27 @@ onMounted(loadProducts)
               <img :src="copyShot" alt="商品文案生成页面" loading="lazy" />
             </div>
             <figcaption>商品文案</figcaption>
+          </figure>
+        </div>
+
+        <div class="shot-row">
+          <figure class="shot">
+            <div class="shot__frame">
+              <img :src="orderShot" alt="订单详情、订单沟通与评价页面" loading="lazy" />
+            </div>
+            <figcaption>订单详情：状态、沟通和评价</figcaption>
+          </figure>
+          <figure class="shot">
+            <div class="shot__frame">
+              <img :src="notificationsShot" alt="订单通知中心页面" loading="lazy" />
+            </div>
+            <figcaption>通知中心</figcaption>
+          </figure>
+          <figure class="shot">
+            <div class="shot__frame">
+              <img :src="adminShot" alt="管理员举报处置工作台页面" loading="lazy" />
+            </div>
+            <figcaption>管理员工作台</figcaption>
           </figure>
         </div>
       </div>

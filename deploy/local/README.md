@@ -137,7 +137,7 @@ npm run build
 npm run build:pages
 ```
 
-- 本地验证与截图见 `docs\m5-visualization.md`；GitHub Pages 已启用（Source=GitHub Actions），推送 `main` 后自动部署。
+- 本地验证与历史截图见 `docs\m5-visualization.md`；当前首页截图见 `docs\ui-screenshots.md`。GitHub Pages 已启用（Source=GitHub Actions），推送 `main` 后自动部署。
 
 ## 运行项目三
 

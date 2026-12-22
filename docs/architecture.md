@@ -75,7 +75,7 @@ api-testing (项目三) 同时调用项目一、项目二接口，并读取测�
 2. 展示层使用项目一 JWT 登录与商品/收藏/留言/订单/通知/评价接口，使用项目二文案生成、价格建议、卖家议价和 SSE 导购接口；401 时清理本地 token 并回到登录页。
 3. 静态 showcase 模式使用 `VITE_SHOWCASE=1` 构建，hash 路由只保留首页与项目总览，使用演示数据，不发起 API 请求。
 4. 视觉层采用白底、近黑正文、单一深绿主色的编辑型设计，使用系统字体、细分割线、表格化入口和统一占位/状态样式；不使用渐变、发光、悬浮卡片或装饰性英文眉标。
-5. 页面截图与验证结果见 `docs/m5-visualization.md`，前端使用说明见 `web-client/README.md`。
+5. 当前页面截图见 `docs/ui-screenshots.md`，历史 M5 截图与验证见 `docs/m5-visualization.md`，前端使用说明见 `web-client/README.md`。
 
 ## 8. 当前实现状态
 
