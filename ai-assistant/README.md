@@ -2,7 +2,7 @@
 
 FastAPI + DeepSeek（OpenAI 兼容接口）+ MySQL（只读）+ Redis + SSE。项目不引入向量数据库、Embedding 或本地大模型，采用“规则提取 + 数据库条件检索 + Prompt 拼接”的轻量方案。
 
-## 当前状态：I1 已完成，I2 议价与导购偏好已实现
+## 当前状态：I1–I3 已完成，I4 增加请求追踪与实测评测
 
 - **访问控制**：文案、导购和价格建议接口均要求 `Authorization: Bearer <market-server JWT>`。服务使用与市场后端一致的 `JWT_SECRET` 做 HS256 校验，只从签名中的 `userId` 取用户身份；`/health` 保持公开。未配置密钥时受保护接口统一返回 401，不退回匿名访问。
 - **限流与配额**：按用户维度在 Redis 中做分钟级限流和每日请求配额；超限返回 HTTP 429、业务码 `42900` 和 `Retry-After`。Redis 不可用时记录告警并放行，不阻断主流程。模型请求统一带 `max_tokens` 上限。
@@ -13,6 +13,8 @@ FastAPI + DeepSeek（OpenAI 兼容接口）+ MySQL（只读）+ Redis + SSE。�
 - **SSE 流式输出**：`/api/ai/guide` 默认流式返回，事件为 `meta` → 心跳注释 → `delta`（多段）→ `done`；首字前失败发送 `fallback`，中途失败发送 `error`。`done` 携带 `finishReason` 与 `degraded`；模型输出按句缓冲后先做安全校验再输出，避免把 URL、联系方式或编造价格流给客户端。
 - **敏感词与输出安全**：输入直接拒绝；流式输出保留跨 chunk 滑动缓冲过滤。模型输出统一拦截网址、邮箱、手机号/微信/QQ、二维码和站外支付引导；价格建议与导购还校验模型提到的金额只能来自服务端允许的价格集合，文案模型不得写任何新的价格数字。
 - **降级**：MySQL 是必需依赖；模型超时、HTTP 错误、非法 JSON、空回答、未通过安全校验等情况由服务端兜底；Redis 是可选增强。
+- **请求追踪（I4）**：FastAPI 中间件接受合法的 `X-Request-Id`（8–64 位，字母、数字、`.`、`_`、`-`），否则生成 32 位十六进制 ID；同一值写入响应头和日志上下文。前端所有 API/SSE 请求都携带该请求号，失败时在错误提示中展示。
+- **真实评测（I4）**：使用真实 DeepSeek（`deepseek-chat`）在 30 条导购 + 10 条复跑 + 20 条文案的固定评测集上测量；结果和边界见 [I4 实测基线](../docs/metrics/baseline.md)，完整验证见 [I4 验证记录](../docs/i4-verification.md)。
 - **测试**：`82 passed`，覆盖 DFA、流式过滤、敏感词刷新、上下文裁剪、JWT 鉴权、跨用户上下文隔离、限流/配额、价格区间与回退、议价边界与降级、多轮导购偏好合并与关键词放宽提示、候选商品事实上下文与允许价格白名单、提示词注入/恶意模型输出、SSE 心跳与降级、FastAPI 接口。测试不连接 MySQL、Redis 或真实模型。
 
 ## 接口
@@ -31,6 +33,7 @@ FastAPI + DeepSeek（OpenAI 兼容接口）+ MySQL（只读）+ Redis + SSE。�
 
 ```http
 Authorization: Bearer <market-server 登录后获得的 JWT>
+X-Request-Id: web-<uuid>
 ```
 
 `web-client` 的 I1 改动已为文案、价格建议和导购请求补充 Bearer token，并接入订单与通知页面；I2 议价面板同样使用 Bearer token。M2 历史接口契约见 [接口契约](../docs/api-contract.md)；I1/I2 新增的鉴权、限流、价格建议和议价字段以本 README 为准，验证记录见 [I1 验证记录](../docs/i1-verification.md) 与 [I2 验证记录](../docs/i2-verification.md)。

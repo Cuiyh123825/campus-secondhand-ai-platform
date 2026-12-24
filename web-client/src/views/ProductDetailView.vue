@@ -10,6 +10,7 @@ import {
   MessageCircle,
   Send,
   ShoppingBag,
+  Sparkles,
   X,
 } from 'lucide-vue-next'
 import MessageThread from '@/components/MessageThread.vue'
@@ -438,6 +439,20 @@ onMounted(loadProduct)
               <a class="btn btn--ghost btn--lg" href="#messages">
                 <MessageCircle :size="16" /> 留言咨询
               </a>
+              <RouterLink
+                class="btn btn--ghost btn--lg"
+                :to="{
+                  name: 'ai-copywriting',
+                  query: {
+                    name: product.title,
+                    condition: product.condition,
+                    purchasePrice: product.originalPrice ?? product.price,
+                    categoryId: product.categoryId,
+                  },
+                }"
+              >
+                <Sparkles :size="16" /> 用 AI 写文案
+              </RouterLink>
               <template v-if="canEdit">
                 <RouterLink class="btn btn--ghost btn--lg" :to="{ name: 'product-edit', params: { id: product.id } }">
                   <Edit3 :size="15" /> 编辑

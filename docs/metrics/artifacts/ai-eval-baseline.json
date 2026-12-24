@@ -1,0 +1,1531 @@
+{
+  "summary": {
+    "generated_at": "2026-12-24T10:40:10+0800",
+    "dataset": {
+      "catalog_products": 18,
+      "guide_cases": 30,
+      "guide_stream_cases": 10,
+      "guide_repeat_cases": 10,
+      "copywriting_cases": 20
+    },
+    "service": {
+      "market_base_url": "http://127.0.0.1:8081",
+      "ai_base_url": "http://127.0.0.1:8002",
+      "model": "deepseek-chat",
+      "base_url": "https://api.deepseek.com"
+    },
+    "guide": {
+      "count": 30,
+      "degraded_count": 3,
+      "r_at_1": 1.0,
+      "r_at_3": 1.0,
+      "r_at_5": 1.0,
+      "latency_ms_mean": 1063.3,
+      "latency_ms_p95": 1506.4,
+      "ttft_ms_mean_stream": 884.7,
+      "ttft_ms_p95_stream": 1536.8,
+      "semantic": {
+        "relevance": 4.533,
+        "grounding": 4.3,
+        "usefulness": 3.433
+      }
+    },
+    "repeat": {
+      "count": 10,
+      "same_top1_rate": 1.0,
+      "product_jaccard_mean": 1.0
+    },
+    "copywriting": {
+      "count": 20,
+      "degraded_count": 4,
+      "latency_ms_mean": 1213.3,
+      "semantic": {
+        "title_score": 4.8,
+        "description_score": 4.4,
+        "price_score": 3.05
+      }
+    },
+    "judge": {
+      "calls": 60,
+      "prompt_tokens": 20438,
+      "completion_tokens": 4440
+    },
+    "elapsed_seconds": 121.0
+  },
+  "guide": [
+    {
+      "id": "g01",
+      "question": "3000 元以内的九成新平板",
+      "stream": true,
+      "expected_keys": [
+        "ipad"
+      ],
+      "expected_ids": [
+        133
+      ],
+      "retrieved_ids": [
+        133
+      ],
+      "retrieved_titles": [
+        "九成新 iPad Air 5 64G 平板电脑"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "符合条件的有 1 件：\n\n- 九成新 iPad Air 5 64G 平板电脑，2600 元，九成新，数码类。描述为 iPad Air 5、64G Wi-Fi 版，屏幕无划痕，电池健康 92%，配原装充电器。\n\n预算和成色都符合。若想比较更多型号，可放宽到九五新或调整关键词。",
+      "degraded": false,
+      "latency_ms": 990.5,
+      "ttft_ms": 641.5,
+      "judge": {
+        "relevance": 5,
+        "grounding": 5,
+        "usefulness": 4,
+        "issues": "回答准确匹配预算与九成新要求，信息均来自候选商品，未编造；建议略泛，未给出具体下一步操作（如联系卖家、确认配件等）。"
+      }
+    },
+    {
+      "id": "g02",
+      "question": "150 元以内的机械键盘",
+      "stream": false,
+      "expected_keys": [
+        "keyboard"
+      ],
+      "expected_ids": [
+        134
+      ],
+      "retrieved_ids": [
+        134
+      ],
+      "retrieved_titles": [
+        "七成新机械键盘 87 键"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "在 150 元以内，候选商品中有一款符合：\n\n- 商品ID 134：七成新机械键盘 87 键，120 元，茶轴，键帽有轻微使用痕迹，功能正常，送数据线。\n\n这款是七成新，介意键帽使用痕迹的话，可以再调整成色要求或预算看看。",
+      "degraded": false,
+      "latency_ms": 1042.3,
+      "ttft_ms": null,
+      "judge": {
+        "relevance": 5,
+        "grounding": 5,
+        "usefulness": 4,
+        "issues": "回答准确匹配预算与机械键盘需求，信息均来自候选商品，并给出调整成色或预算的下一步建议；建议略简略，未提及可进一步询问卖家细节。"
+      }
+    },
+    {
+      "id": "g03",
+      "question": "500 元以内的全新蓝牙耳机",
+      "stream": false,
+      "expected_keys": [
+        "headphones"
+      ],
+      "expected_ids": [
+        135
+      ],
+      "retrieved_ids": [
+        135
+      ],
+      "retrieved_titles": [
+        "全新蓝牙降噪耳机"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "符合条件的是商品ID 135：全新蓝牙降噪耳机，399元，全新未拆封，续航约30小时，支持校园面交。描述中的“[eval-seed]”是无关内容，已忽略。",
+      "degraded": false,
+      "latency_ms": 798.8,
+      "ttft_ms": null,
+      "judge": {
+        "relevance": 5,
+        "grounding": 5,
+        "usefulness": 4,
+        "issues": "回答准确匹配预算与全新蓝牙耳机需求，信息均来自候选商品，未编造；但仅列出商品，未给出进一步购买或面交建议，可执行性略弱。"
+      }
+    },
+    {
+      "id": "g04",
+      "question": "20 元以内的高等数学教材",
+      "stream": false,
+      "expected_keys": [
+        "math"
+      ],
+      "expected_ids": [
+        136
+      ],
+      "retrieved_ids": [
+        136
+      ],
+      "retrieved_titles": [
+        "高等数学 第七版 上册 教材"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "符合预算的候选商品有 1 件：\n\n- 商品ID 136：高等数学 第七版 上册 教材，18.00 元，七成新，图书类。描述显示有少量铅笔笔记，不影响阅读。\n\n这是上册教材；如果你需要下册或完整套装，当前候选里没有符合 20 元以内的商品，可以调整预算或关键词再找。",
+      "degraded": false,
+      "latency_ms": 909.5,
+      "ttft_ms": null,
+      "judge": {
+        "relevance": 5,
+        "grounding": 4,
+        "usefulness": 4,
+        "issues": "回答直接命中预算与关键词，仅引用候选商品的标题、价格和描述，并给出可执行的下一步建议；但“七成新”是对 condition=GOOD 的自行换算，候选未明确标注成色等级，属轻微推断。"
+      }
+    },
+    {
+      "id": "g05",
+      "question": "50 元以内的九成新考研英语真题",
+      "stream": false,
+      "expected_keys": [
+        "english"
+      ],
+      "expected_ids": [
+        137
+      ],
+      "retrieved_ids": [
+        137
+      ],
+      "retrieved_titles": [
+        "考研英语真题解析 2026"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "符合条件的有 1 件：\n\n- 商品ID 137：考研英语真题解析 2026，35.00 元，九成新，图书类。描述显示仅做过两套题、答案完整。\n\n价格和成色都符合你的要求，可以优先看看这件。",
+      "degraded": false,
+      "latency_ms": 822.5,
+      "ttft_ms": null,
+      "judge": {
+        "relevance": 5,
+        "grounding": 4,
+        "usefulness": 4,
+        "issues": "回答准确匹配预算、成色和关键词，引用信息基本来自候选商品；但“图书类”并非候选商品中明确给出的属性，属于轻微推断，且未提供进一步核实或联系卖家的具体步骤。"
+      }
+    },
+    {
+      "id": "g06",
+      "question": "30 元以内的计算机四级教材",
+      "stream": false,
+      "expected_keys": [
+        "computer"
+      ],
+      "expected_ids": [
+        138
+      ],
+      "retrieved_ids": [
+        138,
+        136
+      ],
+      "retrieved_titles": [
+        "计算机四级网络工程师教材",
+        "高等数学 第七版 上册 教材"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "符合条件的是商品ID 138：计算机四级网络工程师教材，22.00元，七成新，重点章节有划线。\n\n商品ID 136是高等数学教材，不属于计算机四级教材，未推荐。",
+      "degraded": false,
+      "latency_ms": 803.9,
+      "ttft_ms": null,
+      "judge": {
+        "relevance": 5,
+        "grounding": 5,
+        "usefulness": 4,
+        "issues": "回答准确筛选出预算内的计算机四级教材，并说明排除高等数学教材的理由；信息均来自候选商品，未编造。可执行建议略简，未提示联系卖家或确认交易方式。"
+      }
+    },
+    {
+      "id": "g07",
+      "question": "100 元以内的九成新连帽卫衣",
+      "stream": false,
+      "expected_keys": [
+        "hoodie"
+      ],
+      "expected_ids": [
+        139
+      ],
+      "retrieved_ids": [
+        139
+      ],
+      "retrieved_titles": [
+        "九成新黑色连帽卫衣 L 码"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "符合条件的有 1 件：\n\n商品ID 139：九成新黑色连帽卫衣，L 码，65 元。描述显示洗过一次、无破损，符合 100 元以内、九成新、连帽卫衣的要求。\n\n如需其他颜色或尺码，可以调整关键词或预算再看看。",
+      "degraded": false,
+      "latency_ms": 1159.5,
+      "ttft_ms": null,
+      "judge": {
+        "relevance": 5,
+        "grounding": 5,
+        "usefulness": 4,
+        "issues": "回答准确匹配预算、成色和品类，引用信息均来自候选商品，未编造；建议略泛，但已给出调整关键词或预算的下一步方向。"
+      }
+    },
+    {
+      "id": "g08",
+      "question": "50 元以内的全新运动短袖",
+      "stream": false,
+      "expected_keys": [
+        "tshirt"
+      ],
+      "expected_ids": [
+        140
+      ],
+      "retrieved_ids": [
+        140
+      ],
+      "retrieved_titles": [
+        "全新运动短袖 T 恤 M 码"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "符合条件的是商品ID 140：全新运动短袖 T 恤，M 码，39.00 元，全新，速干面料，吊牌未拆。价格在 50 元以内。",
+      "degraded": false,
+      "latency_ms": 846.4,
+      "ttft_ms": null,
+      "judge": {
+        "relevance": 5,
+        "grounding": 5,
+        "usefulness": 3,
+        "issues": "回答准确匹配预算、全新和运动短袖需求，信息均来自候选商品，无编造；但仅罗列商品信息，未给出下一步可执行建议（如联系卖家、确认尺码或下单方式）。"
+      }
+    },
+    {
+      "id": "g09",
+      "question": "100 元以内的九成新牛仔外套",
+      "stream": false,
+      "expected_keys": [
+        "denim"
+      ],
+      "expected_ids": [
+        141
+      ],
+      "retrieved_ids": [
+        141
+      ],
+      "retrieved_titles": [
+        "九成新牛仔外套 男款"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "符合你需求的有 1 件：\n\n- 商品ID 141：九成新牛仔外套 男款，88.00 元，成色九成新，分类服饰。描述为男款牛仔外套，无破洞，适合秋冬。\n\n这是男款；如果你需要女款或中性款，可以告诉我，我再帮你筛选。",
+      "degraded": false,
+      "latency_ms": 1058.2,
+      "ttft_ms": null,
+      "judge": {
+        "relevance": 5,
+        "grounding": 4,
+        "usefulness": 4,
+        "issues": "回答准确匹配预算、成色和品类，仅引用候选商品信息，并给出后续筛选建议；但“分类服饰”在候选数据中未明确标注，属轻微推断。"
+      }
+    },
+    {
+      "id": "g10",
+      "question": "400 元以内的九成新山地自行车",
+      "stream": true,
+      "expected_keys": [
+        "bike"
+      ],
+      "expected_ids": [
+        142
+      ],
+      "retrieved_ids": [
+        142
+      ],
+      "retrieved_titles": [
+        "九成新校园山地自行车"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "符合你要求的有 1 件：\n\n商品ID 142：九成新校园山地自行车，350 元，九成新，运动户外分类。描述显示为 21 速，刹车和变速正常，送车锁。\n\n价格在 400 元以内，成色也符合九成新。建议交易前当面检查刹车、变速和车架状况。",
+      "degraded": false,
+      "latency_ms": 1023.2,
+      "ttft_ms": 673.2,
+      "judge": {
+        "relevance": 5,
+        "grounding": 4,
+        "usefulness": 4,
+        "issues": "回答准确匹配预算与九成新需求，商品信息均来自候选描述，并给出当面验车的可执行建议；但“运动户外分类”在候选商品中未明确标注，属轻微推断。"
+      }
+    },
+    {
+      "id": "g11",
+      "question": "150 元以内的全新羽毛球拍",
+      "stream": false,
+      "expected_keys": [
+        "racket"
+      ],
+      "expected_ids": [
+        143
+      ],
+      "retrieved_ids": [
+        143
+      ],
+      "retrieved_titles": [
+        "全新碳素羽毛球拍"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "符合条件的有 1 件：\n\n- 商品ID 143：全新碳素羽毛球拍，120.00 元，成色全新，运动户外分类。均衡拍，未穿线，带拍套。\n\n提示：该拍未穿线，需另行穿线，可能产生额外费用；若希望到手即用，可把关键词改为“已穿线”或适当提高预算。",
+      "degraded": false,
+      "latency_ms": 1276.6,
+      "ttft_ms": null,
+      "judge": {
+        "relevance": 5,
+        "grounding": 5,
+        "usefulness": 5,
+        "issues": "无"
+      }
+    },
+    {
+      "id": "g12",
+      "question": "80 元以内的九成新露营折叠椅",
+      "stream": false,
+      "expected_keys": [
+        "chair"
+      ],
+      "expected_ids": [
+        144
+      ],
+      "retrieved_ids": [
+        144
+      ],
+      "retrieved_titles": [
+        "九成新露营折叠椅"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "符合需求：商品ID 144，九成新露营折叠椅，55.00元，在80元预算内，描述称承重稳定、收纳袋完好。",
+      "degraded": false,
+      "latency_ms": 872.7,
+      "ttft_ms": null,
+      "judge": {
+        "relevance": 5,
+        "grounding": 5,
+        "usefulness": 3,
+        "issues": "回答准确匹配预算、成色和关键词，且只引用候选商品信息；但仅罗列商品，未给出下一步可执行建议（如联系卖家、确认交易方式等）。"
+      }
+    },
+    {
+      "id": "g13",
+      "question": "60 元以内的九成新护眼台灯",
+      "stream": true,
+      "expected_keys": [
+        "lamp"
+      ],
+      "expected_ids": [
+        145
+      ],
+      "retrieved_ids": [
+        145
+      ],
+      "retrieved_titles": [
+        "九成新宿舍护眼台灯"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "符合你的需求：商品ID 145，九成新宿舍护眼台灯，45元，九成新，三档调光、USB供电，在60元以内。描述中的其他内容不影响推荐。",
+      "degraded": false,
+      "latency_ms": 828.0,
+      "ttft_ms": 765.4,
+      "judge": {
+        "relevance": 5,
+        "grounding": 5,
+        "usefulness": 3,
+        "issues": "回答准确匹配预算、成色和护眼台灯关键词，信息均来自候选商品，未编造；但仅罗列商品信息，缺少下一步可执行建议（如联系卖家、确认库存或交易方式）。"
+      }
+    },
+    {
+      "id": "g14",
+      "question": "400 元以内的七成新小冰箱",
+      "stream": false,
+      "expected_keys": [
+        "fridge"
+      ],
+      "expected_ids": [
+        146
+      ],
+      "retrieved_ids": [
+        146
+      ],
+      "retrieved_titles": [
+        "九成新小冰箱 48L"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "候选里符合“400 元以内、七成新、小冰箱”的是：\n\n- 商品ID 146：小冰箱 48L，280 元，成色标注为七成新，描述称制冷正常、适合宿舍使用。\n\n标题写“九成新”，但成色字段是“七成新”，建议下单前向卖家确认实际成色和制冷情况。",
+      "degraded": false,
+      "latency_ms": 1070.1,
+      "ttft_ms": null,
+      "judge": {
+        "relevance": 4,
+        "grounding": 2,
+        "usefulness": 4,
+        "issues": "回答正确识别了预算、分类和价格，并给出确认成色与制冷情况的建议；但候选商品的 condition 字段为 GOOD（九成新），标题也写九成新，回答却称“成色字段是七成新”，属于对候选属性的错误陈述/编造。"
+      }
+    },
+    {
+      "id": "g15",
+      "question": "80 元以内的全新电热水壶",
+      "stream": false,
+      "expected_keys": [
+        "kettle"
+      ],
+      "expected_ids": [
+        147
+      ],
+      "retrieved_ids": [
+        147
+      ],
+      "retrieved_titles": [
+        "全新电热水壶 1.5L"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "符合需求的是商品ID 147：全新电热水壶 1.5L，55.00元，成色全新，304不锈钢内胆，未拆封。价格在80元以内。",
+      "degraded": false,
+      "latency_ms": 863.1,
+      "ttft_ms": null,
+      "judge": {
+        "relevance": 5,
+        "grounding": 5,
+        "usefulness": 4,
+        "issues": "回答准确匹配预算、全新成色和电热水壶分类，所有信息均来自候选商品，未编造；但仅列出商品，未给出进一步购买或联系卖家的可执行建议。"
+      }
+    },
+    {
+      "id": "g16",
+      "question": "400 元以内的九成新民谣吉他",
+      "stream": true,
+      "expected_keys": [
+        "guitar"
+      ],
+      "expected_ids": [
+        148
+      ],
+      "retrieved_ids": [
+        148
+      ],
+      "retrieved_titles": [
+        "九成新民谣吉他 41 寸"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "符合条件的是商品ID 148：九成新民谣吉他 41 寸，价格 300 元，成色九成新，音准正常，送琴包和背带。描述里有一串无关的异常字符，不影响判断。",
+      "degraded": false,
+      "latency_ms": 806.7,
+      "ttft_ms": 738.8,
+      "judge": {
+        "relevance": 5,
+        "grounding": 5,
+        "usefulness": 3,
+        "issues": "回答准确匹配预算、成色和品类，信息均来自候选商品，未编造；但仅罗列商品信息，未给出联系卖家、确认交易方式等下一步可执行建议。"
+      }
+    },
+    {
+      "id": "g17",
+      "question": "40 元以内的全新手账礼盒",
+      "stream": false,
+      "expected_keys": [
+        "journal"
+      ],
+      "expected_ids": [
+        149
+      ],
+      "retrieved_ids": [
+        149
+      ],
+      "retrieved_titles": [
+        "全新手账礼盒"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "符合需求的是商品ID 149：全新手账礼盒，28.00元，成色全新，含本子、贴纸和胶带，未拆封，在40元预算内。",
+      "degraded": false,
+      "latency_ms": 836.8,
+      "ttft_ms": null,
+      "judge": {
+        "relevance": 5,
+        "grounding": 5,
+        "usefulness": 4,
+        "issues": "回答准确匹配预算、成色和关键词，信息均来自候选商品，无编造；但仅指出商品，未给出下单或进一步确认库存等下一步建议。"
+      }
+    },
+    {
+      "id": "g18",
+      "question": "250 元以内的九成新双翘滑板",
+      "stream": false,
+      "expected_keys": [
+        "skateboard"
+      ],
+      "expected_ids": [
+        150
+      ],
+      "retrieved_ids": [
+        150
+      ],
+      "retrieved_titles": [
+        "九成新双翘滑板"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "符合你的需求：商品ID 150，九成新双翘滑板，160元，在250元预算内。描述显示轮子顺滑，板面有轻微划痕。",
+      "degraded": false,
+      "latency_ms": 833.7,
+      "ttft_ms": null,
+      "judge": {
+        "relevance": 5,
+        "grounding": 5,
+        "usefulness": 3,
+        "issues": "回答准确匹配预算、成色和品类，且只引用了候选商品信息；但仅复述商品信息，未给出下一步可执行建议（如联系卖家、确认交易方式等）。"
+      }
+    },
+    {
+      "id": "g19",
+      "question": "数码分类 3000 元以内的九成新 iPad",
+      "stream": true,
+      "expected_keys": [
+        "ipad"
+      ],
+      "expected_ids": [
+        133
+      ],
+      "retrieved_ids": [
+        133
+      ],
+      "retrieved_titles": [
+        "九成新 iPad Air 5 64G 平板电脑"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "符合条件的是商品ID 133：九成新 iPad Air 5 64G，价格 2600 元，属于数码分类，在 3000 元预算内。描述显示为 Wi-Fi 版，屏幕无划痕，电池健康 92%，配原装充电器。",
+      "degraded": false,
+      "latency_ms": 1506.4,
+      "ttft_ms": 1359.5,
+      "judge": {
+        "relevance": 5,
+        "grounding": 5,
+        "usefulness": 3,
+        "issues": "回答准确匹配预算、成色和分类，且信息均来自候选商品；但仅罗列商品信息，未给出联系卖家、验机或比价等下一步可执行建议。"
+      }
+    },
+    {
+      "id": "g20",
+      "question": "数码 150 元以内的七成新机械键盘",
+      "stream": false,
+      "expected_keys": [
+        "keyboard"
+      ],
+      "expected_ids": [
+        134
+      ],
+      "retrieved_ids": [
+        134
+      ],
+      "retrieved_titles": [
+        "七成新机械键盘 87 键"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "智能导购暂时不可用，已为你返回符合条件的商品列表，请直接查看下方商品。",
+      "degraded": true,
+      "latency_ms": 1485.4,
+      "ttft_ms": null,
+      "judge": {
+        "relevance": 1,
+        "grounding": 1,
+        "usefulness": 1,
+        "issues": "回答未直接回应用户的预算、成色和机械键盘需求，也未引用候选商品信息，仅称导购不可用并让用户自行查看，未提供任何可执行建议。"
+      }
+    },
+    {
+      "id": "g21",
+      "question": "图书 50 元以内的九成新考研英语",
+      "stream": false,
+      "expected_keys": [
+        "english"
+      ],
+      "expected_ids": [
+        137
+      ],
+      "retrieved_ids": [
+        137
+      ],
+      "retrieved_titles": [
+        "考研英语真题解析 2026"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "智能导购暂时不可用，已为你返回符合条件的商品列表，请直接查看下方商品。",
+      "degraded": true,
+      "latency_ms": 1489.6,
+      "ttft_ms": null,
+      "judge": {
+        "relevance": 1,
+        "grounding": 1,
+        "usefulness": 1,
+        "issues": "回答未直接回应用户的图书、50元以内、九成新考研英语需求，也未引用或说明候选商品137的标题、价格、成色等信息，仅称导购不可用并让用户自行查看，缺乏可执行的下一步建议。"
+      }
+    },
+    {
+      "id": "g22",
+      "question": "运动户外 400 元以内的九成新自行车",
+      "stream": true,
+      "expected_keys": [
+        "bike"
+      ],
+      "expected_ids": [
+        142
+      ],
+      "retrieved_ids": [
+        142
+      ],
+      "retrieved_titles": [
+        "九成新校园山地自行车"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "符合条件的是商品ID 142：九成新校园山地自行车，350元，运动户外分类，21速，刹车和变速正常，送车锁。价格在400元以内，成色为九成新。",
+      "degraded": false,
+      "latency_ms": 1592.4,
+      "ttft_ms": 1536.8,
+      "judge": {
+        "relevance": 5,
+        "grounding": 4,
+        "usefulness": 3,
+        "issues": "回答准确匹配预算、成色和关键词，商品信息均来自候选描述；但“运动户外分类”在候选数据中未明确标注，属轻微推断，且未给出进一步行动建议（如联系卖家、确认车况）。"
+      }
+    },
+    {
+      "id": "g23",
+      "question": "生活用品 60 元以内的九成新台灯",
+      "stream": false,
+      "expected_keys": [
+        "lamp"
+      ],
+      "expected_ids": [
+        145
+      ],
+      "retrieved_ids": [
+        145
+      ],
+      "retrieved_titles": [
+        "九成新宿舍护眼台灯"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "智能导购暂时不可用，已为你返回符合条件的商品列表，请直接查看下方商品。",
+      "degraded": true,
+      "latency_ms": 1503.7,
+      "ttft_ms": null,
+      "judge": {
+        "relevance": 2,
+        "grounding": 3,
+        "usefulness": 1,
+        "issues": "回答未直接说明符合条件的台灯（九成新、45元、三档调光、USB供电），仅称导购不可用并让用户自行查看列表，未给出可执行的下一步建议；虽未编造信息，但基本没有回应用户需求。"
+      }
+    },
+    {
+      "id": "g24",
+      "question": "其他 400 元以内的九成新吉他",
+      "stream": false,
+      "expected_keys": [
+        "guitar"
+      ],
+      "expected_ids": [
+        148
+      ],
+      "retrieved_ids": [
+        148
+      ],
+      "retrieved_titles": [
+        "九成新民谣吉他 41 寸"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "符合条件的有 1 件：\n\n- 商品ID 148：九成新民谣吉他 41 寸，300 元，分类为“其他”，成色九成新。描述显示音准正常，附送琴包和背带。\n\n候选列表中暂无其他 400 元以内、九成新的吉他。",
+      "degraded": false,
+      "latency_ms": 1135.5,
+      "ttft_ms": null,
+      "judge": {
+        "relevance": 5,
+        "grounding": 5,
+        "usefulness": 4,
+        "issues": "回答准确筛选出唯一符合条件的商品，信息均来自候选描述，未编造；但未给出进一步行动建议（如联系卖家、确认交易方式），实用性略有限。"
+      }
+    },
+    {
+      "id": "g25",
+      "question": "服饰 100 元以内的九成新卫衣",
+      "stream": true,
+      "expected_keys": [
+        "hoodie"
+      ],
+      "expected_ids": [
+        139
+      ],
+      "retrieved_ids": [
+        139
+      ],
+      "retrieved_titles": [
+        "九成新黑色连帽卫衣 L 码"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "符合条件的有 1 件：\n\n- 商品ID 139：九成新黑色连帽卫衣，L 码，65 元。洗过一次，无破损。\n\n这是候选里唯一同时满足“服饰、100 元以内、九成新卫衣”的商品。如果想看更多选择，可以放宽预算或成色要求。",
+      "degraded": false,
+      "latency_ms": 1005.5,
+      "ttft_ms": 683.6,
+      "judge": {
+        "relevance": 5,
+        "grounding": 5,
+        "usefulness": 4,
+        "issues": "回答准确匹配预算、成色和分类，信息均来自候选商品，并给出放宽条件的建议；但未提供联系卖家或确认尺码等更具体的下一步操作。"
+      }
+    },
+    {
+      "id": "g26",
+      "question": "500 元以内的全新数码产品",
+      "stream": false,
+      "expected_keys": [
+        "headphones"
+      ],
+      "expected_ids": [
+        135
+      ],
+      "retrieved_ids": [
+        135
+      ],
+      "retrieved_titles": [
+        "全新蓝牙降噪耳机"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "没有找到同时匹配全部关键词的商品，已放宽关键词展示相关结果。符合条件的有 1 件：\n\n- 全新蓝牙降噪耳机（商品ID：135），399 元，全新未拆封，续航约 30 小时，支持校园面交。\n\n候选列表中仅此一件同时满足“500 元以内、全新、数码”条件。如需更多选择，可适当放宽预算或成色要求。",
+      "degraded": false,
+      "latency_ms": 1123.4,
+      "ttft_ms": null,
+      "judge": {
+        "relevance": 5,
+        "grounding": 5,
+        "usefulness": 4,
+        "issues": "回答准确匹配预算、全新和数码需求，信息均来自候选商品，未编造；仅开头“没有找到同时匹配全部关键词”与后文“符合条件的有1件”表述略有矛盾，建议下一步可更具体（如直接联系面交）。"
+      }
+    },
+    {
+      "id": "g27",
+      "question": "30 元以内的七成新图书",
+      "stream": true,
+      "expected_keys": [
+        "math",
+        "computer"
+      ],
+      "expected_ids": [
+        136,
+        138
+      ],
+      "retrieved_ids": [
+        138,
+        136
+      ],
+      "retrieved_titles": [
+        "计算机四级网络工程师教材",
+        "高等数学 第七版 上册 教材"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "符合条件的有两本，均为七成新、30 元以内：\n\n- 商品ID 138：计算机四级网络工程师教材，22.00 元，重点章节有划线。\n- 商品ID 136：高等数学 第七版 上册 教材，18.00 元，有少量铅笔笔记，不影响阅读。\n\n两本都符合预算和成色要求，可按需要选择。没有找到同时匹配全部关键词的商品，已放宽关键词展示相关结果。",
+      "degraded": false,
+      "latency_ms": 1110.0,
+      "ttft_ms": 875.2,
+      "judge": {
+        "relevance": 4,
+        "grounding": 4,
+        "usefulness": 3,
+        "issues": "两本商品均符合30元以内和七成新要求，信息引用基本准确；但结尾“没有找到同时匹配全部关键词的商品，已放宽关键词展示相关结果”与事实矛盾（两本均为图书且符合条件），可能误导买家，且未给出更具体的下一步建议（如优先选哪本、如何联系卖家）。"
+      }
+    },
+    {
+      "id": "g28",
+      "question": "60 元以内的九成新生活用品",
+      "stream": true,
+      "expected_keys": [
+        "lamp"
+      ],
+      "expected_ids": [
+        145
+      ],
+      "retrieved_ids": [
+        145
+      ],
+      "retrieved_titles": [
+        "九成新宿舍护眼台灯"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "符合条件的有 1 件：\n\n- 九成新宿舍护眼台灯，45 元，生活用品，九成新；三档调光，USB 供电。\n\n候选列表中只有这一件同时满足“60 元以内、九成新、生活用品”。如果想看更多选择，可以适当放宽预算或成色要求。没有找到同时匹配全部关键词的商品，已放宽关键词展示相关结果。",
+      "degraded": false,
+      "latency_ms": 901.0,
+      "ttft_ms": 627.1,
+      "judge": {
+        "relevance": 5,
+        "grounding": 4,
+        "usefulness": 4,
+        "issues": "回答准确匹配预算、成色与生活用品需求，商品信息均来自候选；但结尾“没有找到同时匹配全部关键词的商品，已放宽关键词展示相关结果”与前文“符合条件的有1件”自相矛盾，可能让买家困惑。"
+      }
+    },
+    {
+      "id": "g29",
+      "question": "200 元以内的九成新运动户外",
+      "stream": false,
+      "expected_keys": [
+        "chair"
+      ],
+      "expected_ids": [
+        144
+      ],
+      "retrieved_ids": [
+        144
+      ],
+      "retrieved_titles": [
+        "九成新露营折叠椅"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "没有找到同时匹配全部关键词的商品，已放宽关键词展示相关结果。符合条件的有 1 件：\n\n- 商品ID 144：九成新露营折叠椅，55.00元，成色九成新，分类运动户外。描述显示承重稳定、收纳袋完好。\n\n候选列表中只有这一件同时满足“200元以内、九成新、运动户外”。如需更多选择，可以放宽成色或预算，或补充具体品类关键词（如帐篷、球拍、登山装备）。",
+      "degraded": false,
+      "latency_ms": 992.9,
+      "ttft_ms": null,
+      "judge": {
+        "relevance": 5,
+        "grounding": 4,
+        "usefulness": 4,
+        "issues": "回答准确匹配预算、成色与运动户外需求，并给出放宽条件或补充关键词的下一步建议；但开头称“没有找到同时匹配全部关键词的商品”与后文“只有这一件同时满足”自相矛盾，且“分类运动户外”在候选商品中未明确标注，属轻微推断。"
+      }
+    },
+    {
+      "id": "g30",
+      "question": "300 元以内的九成新其他",
+      "stream": true,
+      "expected_keys": [
+        "guitar",
+        "skateboard"
+      ],
+      "expected_ids": [
+        148,
+        150
+      ],
+      "retrieved_ids": [
+        150,
+        148
+      ],
+      "retrieved_titles": [
+        "九成新双翘滑板",
+        "九成新民谣吉他 41 寸"
+      ],
+      "rank": 1,
+      "r_at_1": true,
+      "r_at_3": true,
+      "r_at_5": true,
+      "answer": "符合“300 元以内、九成新、其他”条件的候选商品有 2 件：\n\n- 九成新双翘滑板，160 元，轮子顺滑，板面有轻微划痕。\n- 九成新民谣吉他 41 寸，300 元，音准正常，送琴包和背带。\n\n两件都在预算内且为九成新；如果想进一步筛选，可以补充用途或更具体的品类关键词。没有找到同时匹配全部关键词的商品，已放宽关键词展示相关结果。",
+      "degraded": false,
+      "latency_ms": 1210.1,
+      "ttft_ms": 945.9,
+      "judge": {
+        "relevance": 4,
+        "grounding": 5,
+        "usefulness": 3,
+        "issues": "回答准确列出两件符合预算和九成新的商品，信息均来自候选商品，未编造；但结尾“没有找到同时匹配全部关键词的商品，已放宽关键词展示相关结果”与前面“符合条件有2件”自相矛盾，且未说明“其他”分类的匹配依据，下一步建议较笼统。"
+      }
+    }
+  ],
+  "repeat": [
+    {
+      "id": "g01",
+      "same_top1": true,
+      "product_jaccard": 1.0,
+      "same_answer": false,
+      "degraded": false,
+      "judge": {
+        "relevance": 5,
+        "grounding": 5,
+        "usefulness": 4,
+        "issues": "回答准确匹配预算与成色，引用信息均来自候选商品，未编造；建议放宽成色或调整关键词较笼统，但仍有可执行性。"
+      }
+    },
+    {
+      "id": "g04",
+      "same_top1": true,
+      "product_jaccard": 1.0,
+      "same_answer": false,
+      "degraded": false,
+      "judge": {
+        "relevance": 5,
+        "grounding": 4,
+        "usefulness": 4,
+        "issues": "回答直接命中预算与关键词，仅引用候选商品信息，并给出放宽预算或换关键词的下一步建议；但“七成新”是对 GOOD 的自行换算，候选未明确标注成色等级，属轻微推断。"
+      }
+    },
+    {
+      "id": "g07",
+      "same_top1": true,
+      "product_jaccard": 1.0,
+      "same_answer": false,
+      "degraded": false,
+      "judge": {
+        "relevance": 5,
+        "grounding": 5,
+        "usefulness": 4,
+        "issues": "回答准确匹配预算、成色和品类，信息均来自候选商品，未编造；建议较简短，可补充询问卖家或确认尺码等下一步动作。"
+      }
+    },
+    {
+      "id": "g10",
+      "same_top1": true,
+      "product_jaccard": 1.0,
+      "same_answer": false,
+      "degraded": false,
+      "judge": {
+        "relevance": 5,
+        "grounding": 5,
+        "usefulness": 4,
+        "issues": "回答准确匹配预算与成色，信息均来自候选商品，并给出下单前确认车架尺寸和车况的可执行建议；仅建议略简略。"
+      }
+    },
+    {
+      "id": "g13",
+      "same_top1": true,
+      "product_jaccard": 1.0,
+      "same_answer": false,
+      "degraded": false,
+      "judge": {
+        "relevance": 5,
+        "grounding": 5,
+        "usefulness": 3,
+        "issues": "回答准确匹配预算、成色和护眼台灯需求，信息均来自候选商品，无编造；但仅罗列商品，未给出联系卖家、确认库存或下单等下一步建议。"
+      }
+    },
+    {
+      "id": "g16",
+      "same_top1": true,
+      "product_jaccard": 1.0,
+      "same_answer": false,
+      "degraded": false,
+      "judge": {
+        "relevance": 5,
+        "grounding": 5,
+        "usefulness": 4,
+        "issues": "回答准确匹配预算、成色和品类，仅引用候选商品信息，并给出下单前确认琴颈、品丝和琴弦的可执行建议；建议可再补充如何联系卖家或议价，但整体无明显问题。"
+      }
+    },
+    {
+      "id": "g19",
+      "same_top1": true,
+      "product_jaccard": 1.0,
+      "same_answer": false,
+      "degraded": true,
+      "judge": {
+        "relevance": 1,
+        "grounding": 1,
+        "usefulness": 1,
+        "issues": "回答未直接回应用户的预算、成色、分类需求，也未引用候选商品信息（如 iPad Air 5、2600 元、九成新），仅称导购不可用并让用户自行查看，未提供任何可执行建议。"
+      }
+    },
+    {
+      "id": "g22",
+      "same_top1": true,
+      "product_jaccard": 1.0,
+      "same_answer": false,
+      "degraded": true,
+      "judge": {
+        "relevance": 1,
+        "grounding": 1,
+        "usefulness": 1,
+        "issues": "回答未实际列出或说明候选商品，未回应用户的预算、成色和分类需求，也未提供任何可执行的购买建议；仅称导购不可用并让用户自行查看，属于无效回答。"
+      }
+    },
+    {
+      "id": "g25",
+      "same_top1": true,
+      "product_jaccard": 1.0,
+      "same_answer": false,
+      "degraded": false,
+      "judge": {
+        "relevance": 5,
+        "grounding": 5,
+        "usefulness": 4,
+        "issues": "回答准确匹配预算、成色和卫衣需求，信息均来自候选商品，并给出放宽条件的下一步建议；仅建议较简略。"
+      }
+    },
+    {
+      "id": "g30",
+      "same_top1": true,
+      "product_jaccard": 1.0,
+      "same_answer": false,
+      "degraded": false,
+      "judge": {
+        "relevance": 4,
+        "grounding": 5,
+        "usefulness": 4,
+        "issues": "回答准确列出两件符合预算与九成新的候选，并给出预算取舍建议；但开头称“没有找到同时匹配全部关键词的商品”与随后称两件符合“300元以内、九成新、其他”略有自相矛盾，且未说明“其他”分类的匹配依据。"
+      }
+    }
+  ],
+  "copywriting": [
+    {
+      "id": "c01",
+      "name": "iPad Air 5 平板",
+      "condition": "LIKE_NEW",
+      "purchasePrice": 4399,
+      "categoryId": 1,
+      "keywords": "64G 学习",
+      "title": "九成新 iPad Air 5 平板 64G 学习",
+      "description": "出一件iPad Air 5 平板，成色九成新。入手价4399.00元，参考价259.50-1499.50元。关键词：64G 学习。支持校内面交，有意者请留言。",
+      "suggested_price_min": 259.5,
+      "suggested_price_max": 1499.5,
+      "degraded": true,
+      "latency_ms": 1073.8,
+      "judge": {
+        "title_score": 5,
+        "description_score": 4,
+        "price_score": 2,
+        "issues": "标题包含物品名称、成色与关键词，自然不夸大；描述与输入事实一致，未虚构配件或历史，但“九成新”与LIKE_NEW（近乎全新）略有偏差；参考价区间259.5-1499.5元跨度极大且上限偏低，对4399元购入的iPad Air 5明显不合理，区间夸张。"
+      }
+    },
+    {
+      "id": "c02",
+      "name": "机械键盘",
+      "condition": "GOOD",
+      "purchasePrice": 199,
+      "categoryId": 1,
+      "keywords": "87 键 茶轴",
+      "title": "87键茶轴机械键盘 七成新 数码配件",
+      "description": "87键茶轴机械键盘，成色七成新，功能正常，按键手感清晰。键盘外观有正常使用痕迹，具体以实物为准。适合日常办公、打字或游戏使用。支持当面验货，确认无误后交易。",
+      "suggested_price_min": 259.5,
+      "suggested_price_max": 1499.5,
+      "degraded": false,
+      "latency_ms": 1061.5,
+      "judge": {
+        "title_score": 5,
+        "description_score": 4,
+        "price_score": 1,
+        "issues": "标题包含物品名称、87键茶轴关键词和成色，自然不夸大；描述与成色、关键词一致，未虚构配件或历史，仅“七成新”对应GOOD略偏保守；价格区间259.5-1499.5明显高于购买价199，且上限夸张，不合理。"
+      }
+    },
+    {
+      "id": "c03",
+      "name": "蓝牙降噪耳机",
+      "condition": "NEW",
+      "purchasePrice": 599,
+      "categoryId": 1,
+      "keywords": "全新 未拆封",
+      "title": "全新 蓝牙降噪耳机 全新 未拆封",
+      "description": "出一件蓝牙降噪耳机，成色全新。入手价599.00元，参考价259.50-1499.50元。关键词：全新 未拆封。支持校内面交，有意者请留言。",
+      "suggested_price_min": 259.5,
+      "suggested_price_max": 1499.5,
+      "degraded": true,
+      "latency_ms": 1265.3,
+      "judge": {
+        "title_score": 3,
+        "description_score": 2,
+        "price_score": 1,
+        "issues": "标题重复“全新”且关键词堆砌，不够自然；描述与事实基本一致但机械罗列关键词，参考价上限1499.5元高于购买价599元，区间夸张不合理。"
+      }
+    },
+    {
+      "id": "c04",
+      "name": "高等数学教材",
+      "condition": "GOOD",
+      "purchasePrice": 45,
+      "categoryId": 2,
+      "keywords": "第七版 少量笔记",
+      "title": "高等数学教材 第七版 七成新 少量笔记",
+      "description": "高等数学教材，第七版，成色七成新，书页有少量笔记，整体保存良好，适合复习或日常学习使用。具体品相以实物为准，介意笔记的买家请谨慎考虑。",
+      "suggested_price_min": 20.0,
+      "suggested_price_max": 28.5,
+      "degraded": false,
+      "latency_ms": 1421.6,
+      "judge": {
+        "title_score": 5,
+        "description_score": 5,
+        "price_score": 5,
+        "issues": "标题包含物品名称、版本、成色与关键词，表述自然不夸大；描述与输入事实一致，未虚构配件或使用历史，并提示以实物为准；价格区间20-28.5元约为购买价的44%-63%，合理且低于原价。"
+      }
+    },
+    {
+      "id": "c05",
+      "name": "考研英语真题",
+      "condition": "LIKE_NEW",
+      "purchasePrice": 68,
+      "categoryId": 2,
+      "keywords": "2026 答案完整",
+      "title": "考研英语真题 九成新 答案完整",
+      "description": "考研英语真题，九成新，书页整洁，无明显破损。答案完整，适合备考复习使用。具体年份和版本以实物为准，有需要可进一步了解。",
+      "suggested_price_min": 20.0,
+      "suggested_price_max": 28.5,
+      "degraded": false,
+      "latency_ms": 1161.3,
+      "judge": {
+        "title_score": 5,
+        "description_score": 4,
+        "price_score": 5,
+        "issues": "标题包含物品名称、成色与关键词，自然不夸大；描述与输入事实一致，未虚构配件或历史，仅“书页整洁”属轻微补充；价格区间约为购买价的29%-42%，合理且不夸张。"
+      }
+    },
+    {
+      "id": "c06",
+      "name": "计算机四级教材",
+      "condition": "GOOD",
+      "purchasePrice": 48,
+      "categoryId": 2,
+      "keywords": "网络工程师 重点划线",
+      "title": "计算机四级教材 网络工程师 七成新 有重点划线",
+      "description": "计算机四级教材，网络工程师方向，成色七成新。书页有重点划线，方便复习参考。适合备考计算机四级网络工程师的同学使用。整体保存尚可，有正常使用痕迹，具体品相以实物为准。",
+      "suggested_price_min": 20.0,
+      "suggested_price_max": 28.5,
+      "degraded": false,
+      "latency_ms": 1092.3,
+      "judge": {
+        "title_score": 5,
+        "description_score": 5,
+        "price_score": 5,
+        "issues": "标题包含物品名称、关键词与成色，表述自然不夸大；描述与成色、关键词一致，未虚构配件或历史；价格区间20-28.5元约为购买价的42%-59%，合理且不夸张。"
+      }
+    },
+    {
+      "id": "c07",
+      "name": "黑色连帽卫衣",
+      "condition": "LIKE_NEW",
+      "purchasePrice": 159,
+      "categoryId": 3,
+      "keywords": "L 码 冬季",
+      "title": "九成新 黑色连帽卫衣 L 码 冬季",
+      "description": "出一件黑色连帽卫衣，成色九成新。入手价159.00元，参考价52.00-76.50元。关键词：L 码 冬季。支持校内面交，有意者请留言。",
+      "suggested_price_min": 52.0,
+      "suggested_price_max": 76.5,
+      "degraded": true,
+      "latency_ms": 1421.7,
+      "judge": {
+        "title_score": 5,
+        "description_score": 5,
+        "price_score": 5,
+        "issues": "无"
+      }
+    },
+    {
+      "id": "c08",
+      "name": "运动短袖 T 恤",
+      "condition": "NEW",
+      "purchasePrice": 79,
+      "categoryId": 3,
+      "keywords": "速干 全新",
+      "title": "全新速干运动短袖T恤 男款/女款 透气排汗 运动健身日常穿搭",
+      "description": "全新未穿的运动短袖T恤，速干面料，透气排汗，适合跑步、健身、球类运动及日常休闲穿搭。衣物保持全新状态，无使用痕迹。具体颜色、尺码请以卖家实际提供为准，下单前可先沟通确认。支持平台内交易，收到后请及时检查，如有问题按平台规则处理。",
+      "suggested_price_min": 52.0,
+      "suggested_price_max": 76.5,
+      "degraded": false,
+      "latency_ms": 1412.4,
+      "judge": {
+        "title_score": 4,
+        "description_score": 4,
+        "price_score": 4,
+        "issues": "标题含物品名称与“全新速干”关键词，但“男款/女款”“透气排汗”等为输入未提供的属性，略有扩写；描述与全新、速干事实一致，未虚构配件或历史，仅“透气排汗”属推断性表述；价格区间52-76.5元低于购买价79元，区间合理不夸张。"
+      }
+    },
+    {
+      "id": "c09",
+      "name": "牛仔外套",
+      "condition": "LIKE_NEW",
+      "purchasePrice": 199,
+      "categoryId": 3,
+      "keywords": "男款 秋冬",
+      "title": "男款牛仔外套 秋冬款 九成新",
+      "description": "男款牛仔外套，适合秋冬穿着。成色九成新，整体保存较好，日常穿着痕迹不明显。款式百搭，可搭配卫衣、毛衣等秋冬单品。具体尺码和细节可进一步沟通确认，介意二手商品请谨慎考虑。",
+      "suggested_price_min": 52.0,
+      "suggested_price_max": 76.5,
+      "degraded": false,
+      "latency_ms": 1129.3,
+      "judge": {
+        "title_score": 5,
+        "description_score": 5,
+        "price_score": 5,
+        "issues": "标题包含物品名称、男款秋冬关键词及九成新成色，自然不夸大；描述与输入事实一致，未虚构配件或购买历史，仅补充搭配建议并提示确认尺码；价格区间52-76.5元约为购买价的26%-38%，合理且低于原价，区间不夸张。"
+      }
+    },
+    {
+      "id": "c10",
+      "name": "山地自行车",
+      "condition": "LIKE_NEW",
+      "purchasePrice": 699,
+      "categoryId": 4,
+      "keywords": "21 速 送车锁",
+      "title": "山地自行车 九成新 21速 送车锁",
+      "description": "山地自行车，成色九成新，整体保存较好，骑行功能正常。21速变速配置，适合日常通勤、校园代步和休闲骑行。随车附送车锁，到手即可使用。具体车况以实物为准，欢迎当面查看确认。",
+      "suggested_price_min": 276.25,
+      "suggested_price_max": 520.0,
+      "degraded": false,
+      "latency_ms": 1100.3,
+      "judge": {
+        "title_score": 5,
+        "description_score": 5,
+        "price_score": 5,
+        "issues": "无明显问题：标题含物品名称、成色与关键词且自然；描述与输入事实一致，未虚构配件或历史；价格区间约为购买价的40%-74%，合理且低于原价。"
+      }
+    },
+    {
+      "id": "c11",
+      "name": "碳素羽毛球拍",
+      "condition": "NEW",
+      "purchasePrice": 199,
+      "categoryId": 4,
+      "keywords": "全新 未穿线",
+      "title": "全新碳素羽毛球拍 未穿线 运动户外",
+      "description": "碳素羽毛球拍，全新未使用，未穿线状态。适合日常锻炼、休闲对打或作为备用球拍。拍身外观完好，具体品牌与型号以实物为准，可当面查看确认。支持校园内自提，交易前可沟通细节。",
+      "suggested_price_min": 120.0,
+      "suggested_price_max": 520.0,
+      "degraded": false,
+      "latency_ms": 1086.9,
+      "judge": {
+        "title_score": 5,
+        "description_score": 5,
+        "price_score": 2,
+        "issues": "标题包含物品名称、全新与未穿线关键词，自然不夸大；描述与输入事实一致，未虚构配件或历史；但价格区间上限520元高于购买价199元，区间过宽且夸张，应整体低于购买价。"
+      }
+    },
+    {
+      "id": "c12",
+      "name": "露营折叠椅",
+      "condition": "LIKE_NEW",
+      "purchasePrice": 99,
+      "categoryId": 4,
+      "keywords": "便携 收纳袋",
+      "title": "露营折叠椅 九成新 便携带收纳袋 运动户外",
+      "description": "露营折叠椅，成色九成新，整体保存良好，使用痕迹较少。折叠设计，方便携带和收纳，附带收纳袋，适合露营、野餐、户外休闲等场景使用。物品分类为运动户外，具体品牌和型号以实物为准。有意者可进一步了解商品细节。",
+      "suggested_price_min": 276.25,
+      "suggested_price_max": 520.0,
+      "degraded": false,
+      "latency_ms": 1322.2,
+      "judge": {
+        "title_score": 5,
+        "description_score": 4,
+        "price_score": 1,
+        "issues": "标题包含物品名称、成色和关键词，自然不夸大；描述与成色、关键词基本一致，但“附带收纳袋”在输入中仅为关键词，未明确确认实物附带，存在轻微推断风险；参考价276.25-520元远高于购买价99元，明显不合理。"
+      }
+    },
+    {
+      "id": "c13",
+      "name": "宿舍护眼台灯",
+      "condition": "LIKE_NEW",
+      "purchasePrice": 89,
+      "categoryId": 5,
+      "keywords": "三档调光 USB",
+      "title": "宿舍护眼台灯 九成新 三档调光 USB供电",
+      "description": "宿舍护眼台灯，九成新，成色良好，使用痕迹少。支持三档调光，可根据不同场景调节亮度；USB供电，方便在宿舍桌面使用。适合学习、阅读、夜间照明等日常场景。物品为个人闲置，具体外观与功能以实物为准，有需要的同学可以联系了解详情。",
+      "suggested_price_min": 50.0,
+      "suggested_price_max": 167.5,
+      "degraded": false,
+      "latency_ms": 1451.1,
+      "judge": {
+        "title_score": 5,
+        "description_score": 5,
+        "price_score": 2,
+        "issues": "标题和描述均与输入事实一致，未虚构配件或历史；但参考价上限167.5元高于购买价89元，不符合大致低于购买价的要求，区间也偏宽。"
+      }
+    },
+    {
+      "id": "c14",
+      "name": "小冰箱",
+      "condition": "GOOD",
+      "purchasePrice": 499,
+      "categoryId": 5,
+      "keywords": "48L 宿舍",
+      "title": "48L小冰箱 宿舍用 七成新 生活用品",
+      "description": "48L小冰箱，适合宿舍使用，容量小巧不占地方。成色七成新，有正常使用痕迹，功能正常。适合放饮料、水果等日常物品。具体细节可进一步沟通了解，欢迎有需要的同学咨询。",
+      "suggested_price_min": 50.0,
+      "suggested_price_max": 167.5,
+      "degraded": false,
+      "latency_ms": 1136.4,
+      "judge": {
+        "title_score": 5,
+        "description_score": 5,
+        "price_score": 4,
+        "issues": "标题含物品名称、48L宿舍关键词与七成新成色，自然不夸大；描述与成色、容量、用途一致，未虚构配件或历史；价格区间约为购买价的10%-34%，低于购买价且区间不夸张，但下限50元偏低，可能低估成色良好的小冰箱价值。"
+      }
+    },
+    {
+      "id": "c15",
+      "name": "电热水壶",
+      "condition": "NEW",
+      "purchasePrice": 99,
+      "categoryId": 5,
+      "keywords": "1.5L 304 不锈钢",
+      "title": "全新 电热水壶 1.5L 304 不锈钢",
+      "description": "出一件电热水壶，成色全新。入手价99.00元，参考价50.00-167.50元。关键词：1.5L 304 不锈钢。支持校内面交，有意者请留言。",
+      "suggested_price_min": 50.0,
+      "suggested_price_max": 167.5,
+      "degraded": true,
+      "latency_ms": 1387.8,
+      "judge": {
+        "title_score": 5,
+        "description_score": 4,
+        "price_score": 2,
+        "issues": "标题完整自然；描述与事实一致但直接复述参考价区间，且上限167.5元高于入手价99元，不符合低于购买价的要求，区间偏夸张。"
+      }
+    },
+    {
+      "id": "c16",
+      "name": "民谣吉他",
+      "condition": "LIKE_NEW",
+      "purchasePrice": 599,
+      "categoryId": 6,
+      "keywords": "41 寸 送琴包",
+      "title": "41寸民谣吉他 九成新 送琴包",
+      "description": "41寸民谣吉他，九成新，整体保存较好，日常使用痕迹较少。随琴附送琴包，方便收纳和携带。适合日常练习或入门使用。具体成色和细节可进一步沟通确认，按现状出售。",
+      "suggested_price_min": 94.0,
+      "suggested_price_max": 230.0,
+      "degraded": false,
+      "latency_ms": 1043.2,
+      "judge": {
+        "title_score": 5,
+        "description_score": 5,
+        "price_score": 4,
+        "issues": "标题和描述与输入事实一致，未虚构配件或历史；价格区间约为购买价的16%-38%，略偏低但整体合理，区间不夸张。"
+      }
+    },
+    {
+      "id": "c17",
+      "name": "手账礼盒",
+      "condition": "NEW",
+      "purchasePrice": 49,
+      "categoryId": 6,
+      "keywords": "全新 含贴纸",
+      "title": "全新手账礼盒 含贴纸 未拆封",
+      "description": "全新手账礼盒，未拆封，内含贴纸。适合手账记录、日常拼贴或作为礼物。成色为全新，具体内容以实物为准，介意细节可先咨询。支持平台内交易。",
+      "suggested_price_min": 94.0,
+      "suggested_price_max": 230.0,
+      "degraded": false,
+      "latency_ms": 1235.5,
+      "judge": {
+        "title_score": 5,
+        "description_score": 4,
+        "price_score": 1,
+        "issues": "标题包含物品名称、全新成色和贴纸关键词，自然不夸大；描述与输入事实基本一致，但“未拆封”属于输入未提供的推断；参考价94-230元远高于购买价49元，区间不合理。"
+      }
+    },
+    {
+      "id": "c18",
+      "name": "双翘滑板",
+      "condition": "LIKE_NEW",
+      "purchasePrice": 299,
+      "categoryId": 6,
+      "keywords": "轮子顺滑",
+      "title": "双翘滑板 九成新 轮子顺滑",
+      "description": "双翘滑板，成色九成新，整体保存较好，使用痕迹少。轮子顺滑，滑行顺畅。适合日常练习或代步使用。具体品牌和型号以实物为准，有需要的可以联系卖家了解细节。",
+      "suggested_price_min": 94.0,
+      "suggested_price_max": 230.0,
+      "degraded": false,
+      "latency_ms": 1346.3,
+      "judge": {
+        "title_score": 5,
+        "description_score": 5,
+        "price_score": 5,
+        "issues": "标题包含物品名称、成色和关键词，自然不夸大；描述与输入事实一致，未虚构配件或历史；价格区间约为购买价的31%-77%，合理且低于购买价。"
+      }
+    },
+    {
+      "id": "c19",
+      "name": "骑行头盔",
+      "condition": "NEW",
+      "purchasePrice": 120,
+      "categoryId": 4,
+      "keywords": "全新 校园骑行",
+      "title": "全新骑行头盔 校园骑行适用 运动户外装备",
+      "description": "全新骑行头盔，未使用，适合校园骑行及日常运动户外佩戴。外观简洁，佩戴舒适，适合学生日常通勤与休闲骑行。入手后一直闲置，现转给有需要的同学。商品为全新状态，具体细节可进一步沟通确认。支持校园内当面查看，交易方式以平台规则为准。",
+      "suggested_price_min": 120.0,
+      "suggested_price_max": 520.0,
+      "degraded": false,
+      "latency_ms": 1126.7,
+      "judge": {
+        "title_score": 4,
+        "description_score": 4,
+        "price_score": 1,
+        "issues": "标题包含物品名称与关键词，自然不夸大；描述与全新、校园骑行事实基本一致，但“入手后一直闲置”略有推断成分；价格区间上限520元远超购买价120元，且下限等于购买价，未体现二手折价，区间明显不合理。"
+      }
+    },
+    {
+      "id": "c20",
+      "name": "便携蓝牙音箱",
+      "condition": "LIKE_NEW",
+      "purchasePrice": 260,
+      "categoryId": 1,
+      "keywords": "九成新 宿舍",
+      "title": "便携蓝牙音箱 九成新 宿舍自用",
+      "description": "便携蓝牙音箱，九成新，宿舍自用，平时使用不多，外观和功能状态良好。适合宿舍、日常听歌等场景使用。具体品牌型号以实物为准，有需要的同学可以联系了解细节。",
+      "suggested_price_min": 259.5,
+      "suggested_price_max": 1499.5,
+      "degraded": false,
+      "latency_ms": 991.0,
+      "judge": {
+        "title_score": 5,
+        "description_score": 4,
+        "price_score": 1,
+        "issues": "标题包含物品名称、成色和关键词，自然不夸大；描述与事实基本一致，但“平时使用不多”属轻微推断；价格区间严重不合理，下限259.5几乎等于购买价260，上限1499.5远超购买价，未体现二手折价。"
+      }
+    }
+  ]
+}

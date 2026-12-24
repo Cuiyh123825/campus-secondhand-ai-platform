@@ -28,6 +28,7 @@ playwright-report/
 .npmcache/
 
 # Local runtime / secrets
+uploads/
 .env
 .env.*
 !web-client/.env.development
@@ -40,6 +41,10 @@ reports/
 allure-results/
 allure-report/
 jmeter-report/
+# Raw JMeter sample logs are large; keep only the summarized CSV/JSON baseline.
+docs/metrics/artifacts/**/*.jtl
+# Allure HTML is a generated, large, local report; CI uploads raw results as artifacts.
+docs/metrics/artifacts/allure-html/
 .tools/
 .tmp/
 .m2/

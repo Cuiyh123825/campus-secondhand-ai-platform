@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, Image as ImageIcon, Save } from 'lucide-vue-next'
+import { ArrowLeft, Image as ImageIcon, Save, Upload } from 'lucide-vue-next'
 import PriceAdvisorCard from '@/components/PriceAdvisorCard.vue'
 import SmartImage from '@/components/SmartImage.vue'
 import StatePanel from '@/components/StatePanel.vue'
@@ -29,6 +29,9 @@ const categoryError = ref('')
 const loading = ref(isEdit.value)
 const pageError = ref('')
 const submitting = ref(false)
+const uploadingCover = ref(false)
+const coverError = ref('')
+const coverFileInput = ref<HTMLInputElement | null>(null)
 const errors = reactive<FormErrors>({})
 
 const form = reactive<{
@@ -71,6 +74,39 @@ function messageOf(value: unknown, fallback: string): string {
 
 function clearError(field: keyof ProductFormValues): void {
   delete errors[field]
+}
+
+function chooseCoverFile(): void {
+  coverFileInput.value?.click()
+}
+
+async function onCoverFileSelected(event: Event): Promise<void> {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) {
+    return
+  }
+  coverError.value = ''
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    coverError.value = '仅支持 JPG、PNG 或 WebP 图片'
+    return
+  }
+  if (file.size > 3 * 1024 * 1024) {
+    coverError.value = '图片不能超过 3MB'
+    return
+  }
+  uploadingCover.value = true
+  try {
+    const uploaded = await marketApi.uploadImage(file)
+    form.coverImage = uploaded.url
+    clearError('coverImage')
+    toast.push('图片已上传，保存后生效', 'success')
+  } catch (caught) {
+    coverError.value = messageOf(caught, '图片上传失败，请稍后再试')
+  } finally {
+    uploadingCover.value = false
+  }
 }
 
 async function loadCategories(): Promise<void> {
@@ -371,7 +407,7 @@ onMounted(async () => {
             <h2>封面</h2>
             <div class="field">
               <label class="field__label" for="product-cover">
-                封面图片地址（可选） <small>{{ form.coverImage.length }} / 500</small>
+                封面图片（可选） <small>{{ form.coverImage.length }} / 500</small>
               </label>
               <div class="cover-input">
                 <ImageIcon :size="16" aria-hidden="true" />
@@ -379,17 +415,37 @@ onMounted(async () => {
                   id="product-cover"
                   v-model="form.coverImage"
                   class="input cover-input__input"
-                  type="url"
-                  placeholder="https://example.com/photo.jpg"
+                  type="text"
+                  placeholder="上传图片，或填写公开图片地址"
                   maxlength="500"
                   :class="{ 'input--error': errors.coverImage }"
                   :aria-invalid="Boolean(errors.coverImage)"
                   @input="clearError('coverImage')"
                 />
               </div>
+              <div class="cover-upload">
+                <button
+                  type="button"
+                  class="btn btn--ghost"
+                  :disabled="uploadingCover"
+                  @click="chooseCoverFile"
+                >
+                  <Upload :size="14" />
+                  {{ uploadingCover ? '上传中…' : '上传本地图片' }}
+                </button>
+                <input
+                  ref="coverFileInput"
+                  class="cover-upload__input"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  @change="onCoverFileSelected"
+                />
+                <span class="field__hint">支持 JPG / PNG / WebP，最大 3MB</span>
+              </div>
               <p v-if="errors.coverImage" class="field__error">{{ errors.coverImage }}</p>
+              <p v-else-if="coverError" class="field__error">{{ coverError }}</p>
               <p v-else class="field__hint">
-                填写一个公开可访问的图片地址；留空时显示“暂无图片”占位。
+                也可以填写公开图片地址；留空时显示“暂无图片”占位。
               </p>
             </div>
           </section>
@@ -398,7 +454,7 @@ onMounted(async () => {
             <button type="button" class="btn btn--ghost btn--lg" :disabled="submitting" @click="goBack">
               取消
             </button>
-            <button type="submit" class="btn btn--primary btn--lg" :disabled="submitting">
+            <button type="submit" class="btn btn--primary btn--lg" :disabled="submitting || uploadingCover">
               <Save :size="15" /> {{ submitting ? '保存中…' : isEdit ? '保存修改' : '发布闲置' }}
             </button>
           </div>
@@ -525,6 +581,18 @@ onMounted(async () => {
 
 .cover-input__input {
   padding-left: 36px;
+}
+
+.cover-upload {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.cover-upload__input {
+  display: none;
 }
 
 .product-form__footer {

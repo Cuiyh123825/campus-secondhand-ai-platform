@@ -341,6 +341,13 @@ export interface UnreadCount {
   count: number
 }
 
+export interface FileUploadResponse {
+  url: string
+  originalName: string
+  size: number
+  contentType: string
+}
+
 export interface PriceAdviceInput {
   categoryId: number
   condition: Condition

@@ -81,12 +81,12 @@ powershell -ExecutionPolicy Bypass -File .\api-testing\scripts\run-tests.ps1 -Su
 powershell -ExecutionPolicy Bypass -File .\api-testing\scripts\run-jmeter.ps1 -Plan all -Threads 1 -Rampup 1 -Duration 3
 ```
 
-停止应用与测试实例时按对应终端 `Ctrl+C`；基础服务用 `stop-local.ps1` 停止。I1 测试实例通过 `deploy/env/local/market-server-test.env` 关闭限流并把订单过期设为短时间，AI 测试配额也调高；这些参数只用于回归，生产默认值见各项目 README。详细本地验证见 [本地环境说明](../deploy/local/README.md)、[M1 验证记录](m1-verification.md)、[M2 验证记录](m2-verification.md)、[M3 验证记录](m3-verification.md)、[M4 本地验证记录](m4-local-verification.md)、[I1 验证记录](i1-verification.md)、[I2 验证记录](i2-verification.md) 和 [I3 验证记录](i3-verification.md)。
+停止应用与测试实例时按对应终端 `Ctrl+C`；基础服务用 `stop-local.ps1` 停止。I1 测试实例通过 `deploy/env/local/market-server-test.env` 关闭限流并把订单过期设为短时间，AI 测试配额也调高；这些参数只用于回归，生产默认值见各项目 README。图片上传使用本机 `MARKET_UPLOAD_DIR`（默认 `market-server/uploads`，已忽略），不写数据库。详细本地验证见 [本地环境说明](../deploy/local/README.md)、[M1 验证记录](m1-verification.md)、[M2 验证记录](m2-verification.md)、[M3 验证记录](m3-verification.md)、[M4 本地验证记录](m4-local-verification.md)、[I1 验证记录](i1-verification.md)、[I2 验证记录](i2-verification.md)、[I3 验证记录](i3-verification.md) 和 [I4 验证记录](i4-verification.md)。
 
 ## GitHub 发布
 
 - 一个公开 monorepo 包含三个项目与 `web-client`；`main` 为默认分支，根 README 提供三个项目、前端源码与 GitHub Pages 的链接。
-- `.github/workflows/ci.yml` 在 push/pull_request 时运行五个 job：项目一 `mvn -B test`（JDK 17）、项目二 `python -m pytest`（Python 3.13）、项目三 `python -m pytest tests/unit`（Python 3.13）、`web-client` 的 `npm run type-check && npm run test:unit && npm run build`（Node 22），以及 `integration`。前四个是不依赖外部服务的单测/构建 job；`integration` 使用 MySQL 8、Redis 7 服务容器，启动市场/AI/stub 测试实例并运行 `api-testing/tests/integration`（当前 52 个）。`integration` 的本地等效链路已验证，但其 GitHub Actions 远端运行结果仍需以 Actions 页面为准。
+- `.github/workflows/ci.yml` 在 push/pull_request 时运行五个 job：项目一 `mvn -B test`（JDK 17）、项目二 `python -m pytest`（Python 3.13）、项目三 `python -m pytest tests/unit`（Python 3.13）、`web-client` 的 `npm run type-check && npm run test:unit && npm run build`（Node 22），以及 `integration`。前四个是不依赖外部服务的单测/构建 job；`integration` 使用 MySQL 8、Redis 7 服务容器，启动市场/AI/stub 测试实例并运行 `api-testing/tests/integration`（当前 61 个），I4 起还安装 Chromium、运行 Playwright E2E，并分别上传 API 与 E2E 的 Allure 原始结果；本地合并 HTML 报告由 `allure generate` 生成。该 job 的本地等效链路已验证，GitHub Actions 远端结果以 Actions 页面为准。
 - `.github/workflows/pages.yml` 在 `main` 推送或手动触发时执行 `npm ci && npm run build:pages` 并部署静态站点到 GitHub Pages。
 - Pages 已在仓库 `Settings → Pages` 启用（**Build and deployment / Source** = **GitHub Actions**）。`.github/workflows/pages.yml` 在推送 `main` 后自动部署；若修改了 Pages Source 或禁用了 Pages，需要重新启用后手动运行工作流。
 - 推送前确认 `deploy/env/local/`、`.env`、`.tmp/`、`.m2/`、`node_modules/`、`dist/` 等被忽略；不要把真实 Key、数据库密码或本地环境文件提交到仓库。
@@ -107,3 +107,4 @@ powershell -ExecutionPolicy Bypass -File .\api-testing\scripts\run-jmeter.ps1 -P
 - I1：交易闭环、订单会话、通知、管理员兜底、AI 鉴权与价格建议已完成后端和前端接入；本地验证为项目一 44、项目二 65、项目三集成 45 + 单测 9、前端 53，全新空库 Flyway V1+V2+V3 后 API 集成 45 通过，记录见 [I1 验证记录](i1-verification.md)。当前 CI 为五个 job（新增 `integration`），远端运行结果以 GitHub Actions 页面为准；交易不含在线支付。
 - I2（本轮计划内完成）：AI 卖家议价助手、完成订单双端评价与信用摘要、AI 导购多轮结构化偏好合并、关键词放宽提示和候选商品事实校验场景已完成接入；当前本地验证为项目一 46、项目二 82、项目三集成 52 + 单测 9、前端 61，另有 Playwright E2E 1 passed（系统 Chrome，真实市场服务 + Vite 代理）。记录见 [I2 验证记录](i2-verification.md) 与 [I3 验证记录](i3-verification.md)。
 - I3（本轮本机范围完成）：举报、管理员下架/禁用/恢复、用户禁用即时生效、审计日志、管理员前端和本机数据库手动备份/恢复已完成；API 集成 52 个、market 单测 46 个、前端 61 个通过。项目不采用容器化部署；自动备份调度、异地复制、加密、保留策略和真实云部署仍未开始。
+- I4（功能与本地实测完成）：商品图片上传、AI 文案回填发布页和 `X-Request-Id` 贯穿已完成；本地验证为市场 46、AI 82、API 70（61 集成 + 9 框架）、前端 62、Playwright E2E 1、Allure 71。真实 DeepSeek 评测、24 轮默认配额 JMeter、6 轮缓存关闭对比、9 轮 AI 容量补充和 CI E2E 配置记录在 [I4 实测基线](metrics/baseline.md)；I4 CI 的远端结果以 Actions 页面为准。

@@ -76,7 +76,7 @@ jobs:
         run: npm run build
 
   integration:
-    name: market + AI integration tests
+    name: market + AI integration tests + browser E2E
     runs-on: ubuntu-latest
     timeout-minutes: 25
     services:
@@ -213,6 +213,32 @@ jobs:
           ADMIN_USERNAME: admin
           ADMIN_PASSWORD: f18f128de0dce654
         run: python -m pytest tests/integration -q --alluredir=allure-results
+      - name: Upload API Allure results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-allure-results
+          path: api-testing/allure-results
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web-client/package-lock.json
+      - name: Install web dependencies
+        working-directory: web-client
+        run: npm ci
+      - name: Install Playwright Chromium
+        working-directory: web-client
+        run: npx playwright install --with-deps chromium
+      - name: Run browser E2E tests
+        working-directory: web-client
+        run: npm run test:e2e
+      - name: Upload web Allure results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-allure-results
+          path: web-client/allure-results
       - name: Upload service logs on failure
         if: failure()
         uses: actions/upload-artifact@v4

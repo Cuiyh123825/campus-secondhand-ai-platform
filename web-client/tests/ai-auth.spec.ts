@@ -123,6 +123,7 @@ describe('AI API authentication', () => {
     expect(url).toBe('/ai-api/ai/guide')
     expect(url).not.toContain('token')
     expect((init.headers as Record<string, string>).Authorization).toBe('Bearer jwt-token')
+    expect((init.headers as Record<string, string>)['X-Request-Id']).toMatch(/^web-/)
     expect(received).toEqual(['可以看看台灯'])
   })
 })

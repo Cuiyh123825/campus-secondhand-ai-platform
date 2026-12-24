@@ -42,6 +42,10 @@ HTTP 状态码与业务语义一致：参数错误 400、未认证 401、无权�
 }
 ```
 
+### 请求追踪
+
+客户端可在请求中携带 `X-Request-Id`（8–64 位，仅允许字母、数字、`.`、`_`、`-`；前端生成 `web-<uuid>`）；不合法或缺失时服务端生成 32 位十六进制 ID，并通过响应头回传同一值。市场后端和 AI 服务都会把该值写入日志/MDC；前端在失败时将“请求号”附在错误提示中，便于按一次请求排查。该标识用于追踪，不是认证或幂等键。
+
 ### 认证
 
 受保护接口请求头：`Authorization: Bearer <jwt>`。
@@ -81,6 +85,15 @@ JWT 载荷包含 `userId`、`username`、`role`、`exp`；服务端通过拦截�
 | DELETE | `/api/products/{id}` | 是，仅发布者 | 逻辑删除；`RESERVED`/`SOLD` 时拒绝 |
 
 商品状态由订单流程维护：创建订单后为 `RESERVED`，完成后为 `SOLD`，取消/过期后恢复 `ON_SALE`。公开列表和公开详情只对 `ON_SALE` 可见。
+
+### 图片上传
+
+| 方法 | 路径 | 鉴权 | 说明 |
+| --- | --- | --- | --- |
+| POST | `/api/files`（兼容别名 `/api/files/images`） | 是 | `multipart/form-data`，字段名 `file`；单文件不超过 3MB，按文件内容识别 JPEG/PNG/WebP，拒绝空文件、伪造 MIME、超限和目录穿越文件名；返回 `{url, originalName, contentType, size}` |
+| GET | `/api/files/{name}` | 否 | 按随机文件名读取已上传图片；`{name}` 仅允许 32 位十六进制名 + 受支持扩展名，否则 404 |
+
+上传只保存文件到本机 `market.upload.dir`（默认 `uploads`），不写入数据库；返回值中的 `url` 可直接作为商品 `coverImage`。公开读取仍走受控控制器 `/api/files/{name}`，没有暴露裸目录，以避免目录穿越和任意文件读取。上传目录在 `.gitignore` 中排除。
 
 ### 收藏
 

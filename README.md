@@ -21,7 +21,7 @@
 - 项目三：<https://github.com/Cuiyh123825/campus-secondhand-ai-platform/tree/main/api-testing>
 - 前端源码：<https://github.com/Cuiyh123825/campus-secondhand-ai-platform/tree/main/web-client>
 
-## 当前状态：M0-M5 完成，I1/I2 本轮迭代完成，I3 本机运营与部署准备完成，GitHub Pages 已部署
+## 当前状态：M0-M5 完成，I1/I2 迭代完成，I3 本机运营与部署准备完成，I4 功能与本地实测完成
 
 - 本地 MySQL 8.0.46、Redis 5.0.14.1、JMeter 5.6.3、Allure 2.32.0 已安装在 `D:\python\Project`，启停脚本、演示库/测试库、最小权限账号和本地环境文件已就绪。
 - 项目一（M1）已完成：JWT 登录鉴权、商品分页/搜索/上下架、收藏、扁平化留言、DFA 敏感词热更新、Redis 商品缓存、统一异常与响应、Knife4j、JUnit5 + Mockito；42 个单元测试通过，本地 8081 测试实例冒烟通过，验证后已清理测试数据。
@@ -33,6 +33,7 @@
 - I2（2026-12，本轮计划内完成）：新增 AI 卖家议价助手与已成交订单的双端互评、信用摘要；前端新增卖家议价面板和订单详情评价面板。议价边界与 ACCEPT/COUNTER/WALK_AWAY 由服务端固定，模型只生成话术，不自动发送、不落库；评价仅对完成订单开放，一人一单一次。当前验证：项目一 46、项目二 82、项目三集成 52 + 框架单测 9、前端 61 个测试通过；全新空库经 Flyway V1–V5 后 52 个集成测试通过。AI 导购已加入多轮偏好合并（预算/成色/分类/关键词）、关键词放宽提示和候选商品事实校验场景。CI 集成 job 已扩展到 52 个集成测试，远端结果仍以 Actions 页面为准。Playwright E2E 已用本机 Chrome 走通发布→下单→接单→会话→交付→确认→评价→通知（1 passed，本地执行），并修复了 `/orders/:id` 路由未传 props 导致订单详情编号无效的问题，记录见 [I2 验证记录](docs/i2-verification.md)。
 - I3（2026-12，本轮本机范围完成）：新增商品/用户举报、管理员处置（下架商品/禁用用户/驳回）、用户禁用即时生效、管理员审计日志和前端管理员运营页（举报队列、用户管理、审计日志）；补充本机 MySQL 手动备份/恢复脚本，并在临时库验证备份后修改再恢复可回到备份时刻。当前验证：项目一 46、项目二 82、项目三 52 集成 + 9 框架单测、前端 61 通过；全新空库经 Flyway V1–V5 后 52 个集成测试通过，记录见 [I3 验证记录](docs/i3-verification.md)。部署路线不采用容器化，I3 范围限定为本机原生运维；自动备份调度、异地复制、加密、保留策略和真实云部署尚未开始。
 - 首页界面截图（2026-12-22）：展示台由四张扩为七张当前页面截图，新增订单详情/沟通/评价、通知中心和管理员工作台；商品列表、商品详情、AI 导购和 AI 文案四张旧图同步替换。61 个 Vitest、`type-check` 和 `build:pages` 通过，七张图均在本地 showcase 预览加载成功；记录见 [首页界面截图更新记录](docs/ui-screenshots.md)。
+- I4（2026-12，功能与本地实测基线完成）：新增商品图片上传（内容嗅探、3MB 限制、UUID 文件、空文件/伪造 MIME/超限/目录穿越防护）、AI 文案结果回填发布表单、市场与 AI 的 `X-Request-Id` 贯穿及前端错误提示展示。补齐真实 DeepSeek 导购/文案评测（30 导购 + 10 复跑 + 20 文案）、8 接口 × 5/10/20 线程 JMeter 基线（24 轮）、缓存开关对比（6 轮）、AI 容量补充（9 轮）和 Playwright E2E 的 Allure 集成。当前本地验证：项目一 46、项目二 82、项目三 70（61 集成 + 9 框架）、前端 62、Playwright E2E 1、Allure 71；完整数字与复现命令见 [I4 实测基线](docs/metrics/baseline.md)，范围与边界见 [I4 验证记录](docs/i4-verification.md)。
 
 ## 文档
 
@@ -49,6 +50,8 @@
 - [I1 交易闭环验证记录](docs/i1-verification.md)
 - [I2 信任、议价与评价验证记录](docs/i2-verification.md)
 - [I3 举报、处置、审计与备份恢复验证记录](docs/i3-verification.md)
+- [I4 商品上传、文案回填与请求追踪验证记录](docs/i4-verification.md)
+- [I4 实测基线：AI 评测、JMeter、Allure/E2E](docs/metrics/baseline.md)
 - [可视化前端说明](web-client/README.md)
 - [GitHub Actions CI 运行记录](https://github.com/Cuiyh123825/campus-secondhand-ai-platform/actions/runs/49506204843)
 - [本地 Windows 基础环境](deploy/local/README.md)

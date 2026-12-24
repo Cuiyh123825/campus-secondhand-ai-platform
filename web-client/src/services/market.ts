@@ -2,6 +2,7 @@ import type {
   Category,
   FavoriteItem,
   FavoriteState,
+  FileUploadResponse,
   HealthData,
   LoginInput,
   LoginResponse,
@@ -101,5 +102,11 @@ export const marketApi = {
 
   getHealth() {
     return apiRequest<HealthData>('/api/health', { auth: false })
+  },
+
+  uploadImage(file: File) {
+    const form = new FormData()
+    form.append('file', file)
+    return apiRequest<FileUploadResponse>('/api/files', { method: 'POST', formData: form })
   },
 }

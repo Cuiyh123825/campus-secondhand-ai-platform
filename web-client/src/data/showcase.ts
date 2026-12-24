@@ -10,9 +10,9 @@ export interface ProjectCardData {
 export const projectStats = {
   market: 46,
   ai: 82,
-  api: 61,
-  web: 61,
-  total: 250,
+  api: 70,
+  web: 62,
+  total: 260,
   ciJobs: 5,
   projects: 3,
 } as const
@@ -22,7 +22,7 @@ export const projectCards: ProjectCardData[] = [
     key: 'market',
     name: '校园二手闲置交易平台',
     description:
-      'Spring Boot 商品与交易后端，覆盖注册登录、商品发布与上下架、分类检索、收藏、留言、订单、通知、管理员兜底、敏感词过滤和 Redis 缓存；I2 增加完成订单评价与信用摘要，I3 增加举报、用户禁用和管理员审计。',
+      'Spring Boot 商品与交易后端，覆盖注册登录、商品发布与上下架、图片上传、分类检索、收藏、留言、订单、通知、管理员兜底、敏感词过滤、Redis 缓存和 X-Request-Id 链路标识；I2 增加完成订单评价与信用摘要，I3 增加举报、用户禁用和管理员审计。',
     tech: ['Spring Boot 3', 'MyBatis-Plus', 'MySQL', 'Redis', 'JWT', 'DFA', 'Flyway', 'Knife4j'],
     repoPath: 'market-server',
     stats: [{ label: '项测试', value: '46' }],
@@ -40,10 +40,10 @@ export const projectCards: ProjectCardData[] = [
     key: 'api',
     name: 'Web 与 AI 接口自动化测试框架',
     description:
-      'Pytest 接口自动化框架，覆盖商品、订单、通知、评价、信用、举报、审计、AI 鉴权/定价/议价/SSE，使用 YAML 数据驱动、JSON Schema、PyMySQL 落库断言、Allure 和 JMeter 计划。',
+      'Pytest 接口自动化框架，覆盖商品、订单、通知、评价、信用、举报、审计、AI 鉴权/定价/议价/SSE，使用 YAML 数据驱动、JSON Schema、PyMySQL 落库断言、Allure 报告和 8 组件 JMeter 压测计划。',
     tech: ['Pytest', 'Allure', 'JSON Schema', 'PyMySQL', 'JMeter', 'MySQL', 'Redis', 'GitHub Actions'],
     repoPath: 'api-testing',
-    stats: [{ label: '项测试', value: '61' }],
+    stats: [{ label: '项测试', value: '70' }],
   },
 ]
 

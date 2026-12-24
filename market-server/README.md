@@ -2,7 +2,7 @@
 
 Spring Boot 3 / Java 17 / MyBatis-Plus / MySQL 8 / Redis / JWT / DFA / Knife4j。
 
-## 当前状态：M1 + I1/I2 已完成，I3 举报与审计已实现
+## 当前状态：M1–M5、I1–I3 与 I4 图片上传/请求追踪已实现
 
 已实现：
 
@@ -15,7 +15,8 @@ Spring Boot 3 / Java 17 / MyBatis-Plus / MySQL 8 / Redis / JWT / DFA / Knife4j�
 - **I1 交易闭环**：商品 `RESERVED/SOLD` 状态保护；订单创建、接受、取消、面交、确认完成与过期；订单会话、站内通知、管理员强制取消/完成接口；`Idempotency-Key` 幂等；JWT 角色按数据库当前值校验；Redis 限流与订单过期任务；Flyway 迁移（V1 baseline、V2 交易表、V3 必要外键）和列表/详情缓存版本竞态修复。
 - **I2 评价与信用**：仅 `COMPLETED` 订单的买卖双方可以评价，一人一单一次（数据库唯一约束 + 40901）；买卖双方互评；信用摘要返回平均分、评价数、好评率和完成订单数；Flyway V4 新增 `trade_review` 表和必要外键。评价不会改变订单状态，也不涉及资金。
 - **I3 举报与审计**：登录用户可举报商品/用户，管理员可下架商品、禁用/恢复用户或驳回举报；被禁用用户登录和旧 token 立即失效；处置和用户状态变更写入管理员审计日志。Flyway V5 新增 `user.disabled`、`trade_report`、`admin_audit_log`。
-- I1/I2/I3 的迁移与测试见 [I1 验证记录](../docs/i1-verification.md)、[I2 验证记录](../docs/i2-verification.md) 与 [I3 验证记录](../docs/i3-verification.md)。
+- **I4 图片上传与请求追踪**：登录用户可通过 `POST /api/files`（兼容 `/api/files/images`）上传 JPEG/PNG/WebP 图片，单文件不超过 3MB，按内容识别并拒绝伪造 MIME、空文件、超限和带路径文件名；保存为 UUID 文件，公开读取走受控的 `/api/files/{name}`。请求/响应贯穿 `X-Request-Id`，写入日志 MDC；前端失败提示附带请求号。上传文件不写入数据库，也不改变商品业务规则。
+- I1–I4 的迁移与测试见 [I1 验证记录](../docs/i1-verification.md)、[I2 验证记录](../docs/i2-verification.md)、[I3 验证记录](../docs/i3-verification.md) 与 [I4 验证记录](../docs/i4-verification.md)。
 
 ## 单元测试
 

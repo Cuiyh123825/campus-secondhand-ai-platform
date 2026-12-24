@@ -1,0 +1,166 @@
+{
+  "products": [
+    {
+      "key": "ipad",
+      "title": "九成新 iPad Air 5 64G 平板电脑",
+      "description": "iPad Air 5，64G Wi-Fi 版，屏幕无划痕，电池健康 92%，配原装充电器；[eval-seed]",
+      "price": "2600.00",
+      "originalPrice": "4399.00",
+      "itemCondition": "LIKE_NEW",
+      "categoryId": 1
+    },
+    {
+      "key": "keyboard",
+      "title": "七成新机械键盘 87 键",
+      "description": "87 键机械键盘，茶轴，键帽有轻微使用痕迹，功能正常，送数据线；[eval-seed]",
+      "price": "120.00",
+      "originalPrice": "199.00",
+      "itemCondition": "GOOD",
+      "categoryId": 1
+    },
+    {
+      "key": "headphones",
+      "title": "全新蓝牙降噪耳机",
+      "description": "全新未拆封蓝牙降噪耳机，续航约 30 小时，支持校园面交；[eval-seed]",
+      "price": "399.00",
+      "originalPrice": "599.00",
+      "itemCondition": "NEW",
+      "categoryId": 1
+    },
+    {
+      "key": "math",
+      "title": "高等数学 第七版 上册 教材",
+      "description": "高等数学第七版上册教材，有少量铅笔笔记，不影响阅读；[eval-seed]",
+      "price": "18.00",
+      "originalPrice": "45.00",
+      "itemCondition": "GOOD",
+      "categoryId": 2
+    },
+    {
+      "key": "english",
+      "title": "考研英语真题解析 2026",
+      "description": "2026 考研英语真题解析，九成新，仅做过两套题，答案完整；[eval-seed]",
+      "price": "35.00",
+      "originalPrice": "68.00",
+      "itemCondition": "LIKE_NEW",
+      "categoryId": 2
+    },
+    {
+      "key": "computer",
+      "title": "计算机四级网络工程师教材",
+      "description": "计算机四级网络工程师教材，七成新，重点章节有划线；[eval-seed]",
+      "price": "22.00",
+      "originalPrice": "48.00",
+      "itemCondition": "GOOD",
+      "categoryId": 2
+    },
+    {
+      "key": "hoodie",
+      "title": "九成新黑色连帽卫衣 L 码",
+      "description": "黑色连帽卫衣 L 码，九成新，洗过一次，无破损；[eval-seed]",
+      "price": "65.00",
+      "originalPrice": "159.00",
+      "itemCondition": "LIKE_NEW",
+      "categoryId": 3
+    },
+    {
+      "key": "tshirt",
+      "title": "全新运动短袖 T 恤 M 码",
+      "description": "全新运动短袖 T 恤 M 码，速干面料，吊牌未拆；[eval-seed]",
+      "price": "39.00",
+      "originalPrice": "79.00",
+      "itemCondition": "NEW",
+      "categoryId": 3
+    },
+    {
+      "key": "denim",
+      "title": "九成新牛仔外套 男款",
+      "description": "男款牛仔外套，九成新，无破洞，适合秋冬；[eval-seed]",
+      "price": "88.00",
+      "originalPrice": "199.00",
+      "itemCondition": "LIKE_NEW",
+      "categoryId": 3
+    },
+    {
+      "key": "bike",
+      "title": "九成新校园山地自行车",
+      "description": "九成新校园山地自行车，21 速，刹车和变速正常，送车锁；[eval-seed]",
+      "price": "350.00",
+      "originalPrice": "699.00",
+      "itemCondition": "LIKE_NEW",
+      "categoryId": 4
+    },
+    {
+      "key": "racket",
+      "title": "全新碳素羽毛球拍",
+      "description": "全新碳素羽毛球拍，均衡拍，未穿线，带拍套；[eval-seed]",
+      "price": "120.00",
+      "originalPrice": "199.00",
+      "itemCondition": "NEW",
+      "categoryId": 4
+    },
+    {
+      "key": "chair",
+      "title": "九成新露营折叠椅",
+      "description": "九成新露营折叠椅，承重稳定，收纳袋完好；[eval-seed]",
+      "price": "55.00",
+      "originalPrice": "99.00",
+      "itemCondition": "LIKE_NEW",
+      "categoryId": 4
+    },
+    {
+      "key": "lamp",
+      "title": "九成新宿舍护眼台灯",
+      "description": "九成新宿舍护眼台灯，三档调光，USB 供电；[eval-seed]",
+      "price": "45.00",
+      "originalPrice": "89.00",
+      "itemCondition": "LIKE_NEW",
+      "categoryId": 5
+    },
+    {
+      "key": "fridge",
+      "title": "九成新小冰箱 48L",
+      "description": "九成新小冰箱 48L，制冷正常，适合宿舍使用；[eval-seed]",
+      "price": "280.00",
+      "originalPrice": "499.00",
+      "itemCondition": "GOOD",
+      "categoryId": 5
+    },
+    {
+      "key": "kettle",
+      "title": "全新电热水壶 1.5L",
+      "description": "全新电热水壶 1.5L，304 不锈钢内胆，未拆封；[eval-seed]",
+      "price": "55.00",
+      "originalPrice": "99.00",
+      "itemCondition": "NEW",
+      "categoryId": 5
+    },
+    {
+      "key": "guitar",
+      "title": "九成新民谣吉他 41 寸",
+      "description": "九成新民谣吉他 41 寸，音准正常，送琴包和背带；[eval-seed]",
+      "price": "300.00",
+      "originalPrice": "599.00",
+      "itemCondition": "LIKE_NEW",
+      "categoryId": 6
+    },
+    {
+      "key": "journal",
+      "title": "全新手账礼盒",
+      "description": "全新手账礼盒，含本子、贴纸和胶带，未拆封；[eval-seed]",
+      "price": "28.00",
+      "originalPrice": "49.00",
+      "itemCondition": "NEW",
+      "categoryId": 6
+    },
+    {
+      "key": "skateboard",
+      "title": "九成新双翘滑板",
+      "description": "九成新双翘滑板，轮子顺滑，板面有轻微划痕；[eval-seed]",
+      "price": "160.00",
+      "originalPrice": "299.00",
+      "itemCondition": "LIKE_NEW",
+      "categoryId": 6
+    }
+  ]
+}

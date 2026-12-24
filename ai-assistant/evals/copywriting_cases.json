@@ -1,0 +1,24 @@
+{
+  "cases": [
+    {"id": "c01", "name": "iPad Air 5 平板", "condition": "LIKE_NEW", "purchasePrice": 4399, "categoryId": 1, "keywords": "64G 学习"},
+    {"id": "c02", "name": "机械键盘", "condition": "GOOD", "purchasePrice": 199, "categoryId": 1, "keywords": "87 键 茶轴"},
+    {"id": "c03", "name": "蓝牙降噪耳机", "condition": "NEW", "purchasePrice": 599, "categoryId": 1, "keywords": "全新 未拆封"},
+    {"id": "c04", "name": "高等数学教材", "condition": "GOOD", "purchasePrice": 45, "categoryId": 2, "keywords": "第七版 少量笔记"},
+    {"id": "c05", "name": "考研英语真题", "condition": "LIKE_NEW", "purchasePrice": 68, "categoryId": 2, "keywords": "2026 答案完整"},
+    {"id": "c06", "name": "计算机四级教材", "condition": "GOOD", "purchasePrice": 48, "categoryId": 2, "keywords": "网络工程师 重点划线"},
+    {"id": "c07", "name": "黑色连帽卫衣", "condition": "LIKE_NEW", "purchasePrice": 159, "categoryId": 3, "keywords": "L 码 冬季"},
+    {"id": "c08", "name": "运动短袖 T 恤", "condition": "NEW", "purchasePrice": 79, "categoryId": 3, "keywords": "速干 全新"},
+    {"id": "c09", "name": "牛仔外套", "condition": "LIKE_NEW", "purchasePrice": 199, "categoryId": 3, "keywords": "男款 秋冬"},
+    {"id": "c10", "name": "山地自行车", "condition": "LIKE_NEW", "purchasePrice": 699, "categoryId": 4, "keywords": "21 速 送车锁"},
+    {"id": "c11", "name": "碳素羽毛球拍", "condition": "NEW", "purchasePrice": 199, "categoryId": 4, "keywords": "全新 未穿线"},
+    {"id": "c12", "name": "露营折叠椅", "condition": "LIKE_NEW", "purchasePrice": 99, "categoryId": 4, "keywords": "便携 收纳袋"},
+    {"id": "c13", "name": "宿舍护眼台灯", "condition": "LIKE_NEW", "purchasePrice": 89, "categoryId": 5, "keywords": "三档调光 USB"},
+    {"id": "c14", "name": "小冰箱", "condition": "GOOD", "purchasePrice": 499, "categoryId": 5, "keywords": "48L 宿舍"},
+    {"id": "c15", "name": "电热水壶", "condition": "NEW", "purchasePrice": 99, "categoryId": 5, "keywords": "1.5L 304 不锈钢"},
+    {"id": "c16", "name": "民谣吉他", "condition": "LIKE_NEW", "purchasePrice": 599, "categoryId": 6, "keywords": "41 寸 送琴包"},
+    {"id": "c17", "name": "手账礼盒", "condition": "NEW", "purchasePrice": 49, "categoryId": 6, "keywords": "全新 含贴纸"},
+    {"id": "c18", "name": "双翘滑板", "condition": "LIKE_NEW", "purchasePrice": 299, "categoryId": 6, "keywords": "轮子顺滑"},
+    {"id": "c19", "name": "骑行头盔", "condition": "NEW", "purchasePrice": 120, "categoryId": 4, "keywords": "全新 校园骑行"},
+    {"id": "c20", "name": "便携蓝牙音箱", "condition": "LIKE_NEW", "purchasePrice": 260, "categoryId": 1, "keywords": "九成新 宿舍"}
+  ]
+}

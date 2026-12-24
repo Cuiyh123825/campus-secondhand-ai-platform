@@ -1,0 +1,74 @@
+﻿[
+    {
+        "plan":  "product-list",
+        "threads":  5,
+        "durationSeconds":  30,
+        "samples":  55117,
+        "errors":  0,
+        "errorRate":  0,
+        "throughputPerSecond":  1842.454,
+        "meanMs":  2.4,
+        "p95Ms":  4,
+        "p99Ms":  6
+    },
+    {
+        "plan":  "product-list",
+        "threads":  10,
+        "durationSeconds":  30,
+        "samples":  111391,
+        "errors":  0,
+        "errorRate":  0,
+        "throughputPerSecond":  3723.086,
+        "meanMs":  2.35,
+        "p95Ms":  3,
+        "p99Ms":  4
+    },
+    {
+        "plan":  "product-list",
+        "threads":  20,
+        "durationSeconds":  30,
+        "samples":  146048,
+        "errors":  0,
+        "errorRate":  0,
+        "throughputPerSecond":  4880.305,
+        "meanMs":  3.69,
+        "p95Ms":  6,
+        "p99Ms":  13
+    },
+    {
+        "plan":  "product-search",
+        "threads":  5,
+        "durationSeconds":  30,
+        "samples":  63655,
+        "errors":  0,
+        "errorRate":  0,
+        "throughputPerSecond":  2127.293,
+        "meanMs":  2.07,
+        "p95Ms":  3,
+        "p99Ms":  4
+    },
+    {
+        "plan":  "product-search",
+        "threads":  10,
+        "durationSeconds":  30,
+        "samples":  101735,
+        "errors":  0,
+        "errorRate":  0,
+        "throughputPerSecond":  3399.325,
+        "meanMs":  2.57,
+        "p95Ms":  3,
+        "p99Ms":  4
+    },
+    {
+        "plan":  "product-search",
+        "threads":  20,
+        "durationSeconds":  30,
+        "samples":  134436,
+        "errors":  0,
+        "errorRate":  0,
+        "throughputPerSecond":  4492.581,
+        "meanMs":  4.01,
+        "p95Ms":  7,
+        "p99Ms":  11
+    }
+]

@@ -2,7 +2,7 @@
 
 Python + Pytest + requests + Allure + YAML + JSON Schema + PyMySQL；JMeter 压测计划与本地执行。
 
-## 当前状态：M3 本地实现，I1 交易/AI、I2 评价/议价与 I3 举报/禁用/审计已接入集成测试
+## 当前状态：M3 本地实现，I1–I3 已接入集成测试，I4 增加上传/请求追踪与 8 计划压测基线
 
 已实现：
 
@@ -13,9 +13,10 @@ Python + Pytest + requests + Allure + YAML + JSON Schema + PyMySQL；JMeter 压�
 - I1 订单创建/接受/拒绝/取消/面交/完成、过期、管理员兜底、订单会话、通知、幂等键、商品预留与并发约束；AI JWT 鉴权、限流/配额、价格建议正常与降级路径；
 - I2 完成订单评价（未完成/非参与者/重复 40901）、信用摘要、AI 议价鉴权、卖家校验、ACCEPT/COUNTER/WALK_AWAY 服务端决策和模板降级路径；
 - I3 商品/用户举报、管理员下架/禁用/驳回、重复举报与重复处置冲突、禁用用户旧 token 失效、恢复用户、管理员越权与审计日志；
-- Allure 报告、3 个 JMeter 计划、JMeter/测试 Runner 与 GitHub Actions CI（单测 + MySQL/Redis 集成 job）。
+- I4 上传（未登录/别名/空文件/超限/伪造 MIME/路径穿越/公开读取/商品封面落库）、市场与 AI 的 `X-Request-Id` 回传、AI 文案回填发布页入口；
+- Allure 报告、8 个 JMeter 计划、批量压测/测试 Runner、GitHub Actions CI（单测 + MySQL/Redis 集成 + 浏览器 E2E）。
 
-本地集成测试 52 个、框架单元测试 9 个；I1/I2/I3 验证记录见 [I1 验证记录](../docs/i1-verification.md)、[I2 验证记录](../docs/i2-verification.md) 与 [I3 验证记录](../docs/i3-verification.md)，M3 原记录见 [M3 本地验证记录](../docs/m3-verification.md)。集成测试依赖本地服务；GitHub Actions 现在既有不依赖外部服务的单测 job，也有 MySQL/Redis 集成 job，后者远端结果以 Actions 页面为准。
+本地集成测试 61 个、框架单元测试 9 个；I1–I4 验证记录见 [I1](../docs/i1-verification.md)、[I2](../docs/i2-verification.md)、[I3](../docs/i3-verification.md)、[I4](../docs/i4-verification.md)；真实模型与 JMeter 实测数字见 [I4 实测基线](../docs/metrics/baseline.md)。集成测试依赖本地服务；GitHub Actions 同时包含不依赖外部服务的单测 job 与 MySQL/Redis 集成 job，后者远端结果以 Actions 页面为准。
 
 ## 目录
 
@@ -24,11 +25,11 @@ api-testing/
   config/env.yaml          # default 环境；可用 API_TEST_ENV 选择覆盖环境
   framework/               # config、http_client、sse、db_client、schema、data、redaction
   tests/unit/              # 不连接外部服务的 9 个测试
-  tests/integration/       # 需要 P1/P2 test 实例、MySQL、Redis 的 52 个测试
+  tests/integration/       # 需要 P1/P2 test 实例、MySQL、Redis 的 61 个测试
   schemas/                 # P1/P2 响应 JSON Schema
-  data/                    # YAML 非法输入与导购查询数据
-  perf/                    # 3 个 JMeter 计划与说明
-  scripts/                 # run-tests.ps1、run-jmeter.ps1
+  data/                    # YAML 非法输入、导购查询与 I4 评测数据
+  perf/                    # 8 个 JMeter 计划与说明
+  scripts/                 # run-tests.ps1、run-jmeter.ps1、run-jmeter-matrix.ps1
 ```
 
 ## 运行前提
@@ -64,9 +65,13 @@ Runner 会加载 `deploy/env/local/api-testing.env`，用显式 `-c api-testing/
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\api-testing\scripts\run-jmeter.ps1 -Plan all -Threads 1 -Rampup 1 -Duration 1
+
+# I4 的 8 接口 × 5/10/20 线程矩阵（每轮 30 秒）
+powershell -ExecutionPolicy Bypass -File .\api-testing\scripts\run-jmeter-matrix.ps1 `
+  -ThreadLevels 5,10,20 -Duration 30 -OutRoot 'docs\metrics\artifacts\jmeter'
 ```
 
-计划与参数说明见 [perf/README.md](perf/README.md)。本地只做 1 线程冒烟；当前项目不包含服务器压测环境，**不会把本地 spike 写成性能结论**。若后续需要正式性能数据，应单独准备压测环境、数据量与并发方案。
+计划与参数说明见 [perf/README.md](perf/README.md)。I4 的 24 轮默认配额基线、6 轮缓存关闭对比和 9 轮 AI 容量补充结果见 [I4 实测基线](../docs/metrics/baseline.md)。这些是单机联合测量，AI 接口使用本地 stub，**不能**写成生产 SLA 或 DeepSeek 模型容量。
 
 ## 覆盖要点
 
@@ -80,4 +85,4 @@ powershell -ExecutionPolicy Bypass -File .\api-testing\scripts\run-jmeter.ps1 -P
 
 ## CI
 
-[GitHub Actions 工作流](../.github/workflows/ci.yml) 现在包含单测和集成两类 job：项目三单测 job 只执行框架单元测试，不连接 MySQL/Redis；`integration` job 在全新的 MySQL 8 + Redis 7 服务容器上启动市场/AI/stub 测试实例并运行 52 个集成测试。集成 job 的 GitHub 远端运行结果以 Actions 页面为准；本地可用 `run-tests.ps1` 等价执行。
+[GitHub Actions 工作流](../.github/workflows/ci.yml) 现在包含单测和集成两类 job：项目三单测 job 只执行框架单元测试，不连接 MySQL/Redis；`integration` job 在全新的 MySQL 8 + Redis 7 服务容器上启动市场/AI/stub 测试实例并运行 61 个集成测试，随后执行 Playwright E2E（系统 Chrome）并上传 API/E2E 的 Allure 原始结果。集成 job 的 GitHub 远端运行结果以 Actions 页面为准；本地可用 `run-tests.ps1` 等价执行。

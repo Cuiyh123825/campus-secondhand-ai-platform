@@ -5,16 +5,21 @@ import { defineConfig } from '@playwright/test'
  * The frontend dev server is started by Playwright and proxies /api to 8081 and
  * /ai-api to 8001.  The system Chrome is used so no browser download is needed.
  */
+const channel = process.env.PLAYWRIGHT_CHANNEL ?? (process.env.CI ? undefined : 'chrome')
+
 export default defineConfig({
   testDir: './e2e',
   timeout: 90_000,
   expect: { timeout: 10_000 },
   fullyParallel: false,
   workers: 1,
-  reporter: 'list',
+  reporter: [
+    ['list'],
+    ['allure-playwright', { outputFolder: 'allure-results', detail: true }],
+  ],
   use: {
     baseURL: 'http://127.0.0.1:5173',
-    channel: 'chrome',
+    ...(channel ? { channel } : {}),
     headless: true,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',

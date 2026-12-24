@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import {
   ArrowRight,
   Clipboard,
@@ -21,6 +21,7 @@ import {
   type FormErrors,
 } from '@/utils/validation'
 
+const route = useRoute()
 const router = useRouter()
 const toast = useToastStore()
 
@@ -66,6 +67,33 @@ function messageOf(value: unknown, fallback: string): string {
 
 function clearError(field: keyof CopywritingFormValues): void {
   delete errors[field]
+}
+
+function queryText(value: unknown): string {
+  return typeof value === 'string' ? value : ''
+}
+
+function applyQueryPrefill(): void {
+  const name = queryText(route.query.name).trim() || queryText(route.query.title).trim()
+  if (name) {
+    form.name = name.slice(0, 100)
+  }
+  const condition = queryText(route.query.condition)
+  if (CONDITION_OPTIONS.some((option) => option.value === condition)) {
+    form.condition = condition as Condition
+  }
+  const purchasePrice = queryText(route.query.purchasePrice).trim()
+  if (purchasePrice && Number.isFinite(Number(purchasePrice)) && Number(purchasePrice) > 0) {
+    form.purchasePrice = purchasePrice
+  }
+  const categoryId = Number(queryText(route.query.categoryId))
+  if (Number.isInteger(categoryId) && categoryId > 0 && categories.value.some((item) => item.id === categoryId)) {
+    form.categoryId = categoryId
+  }
+  const keywords = queryText(route.query.keywords).trim()
+  if (keywords) {
+    form.keywords = keywords.slice(0, 200)
+  }
 }
 
 function useExample(example: (typeof examples)[number]): void {
@@ -158,7 +186,10 @@ function resetResult(): void {
   error.value = ''
 }
 
-onMounted(loadCategories)
+onMounted(async () => {
+  await loadCategories()
+  applyQueryPrefill()
+})
 </script>
 
 <template>

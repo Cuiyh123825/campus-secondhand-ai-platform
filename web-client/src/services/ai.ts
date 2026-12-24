@@ -14,7 +14,7 @@ import type {
   NegotiationResponse,
   SseEvent,
 } from '@/types/api'
-import { ApiError, apiRequest } from './http'
+import { ApiError, apiRequest, createRequestId } from './http'
 import { readSse } from './sse'
 import { AUTH_EXPIRED_EVENT, clearStoredToken, getStoredToken } from './token'
 
@@ -34,7 +34,10 @@ function parseData<T>(event: SseEvent): T | null {
   }
 }
 
-async function throwResponseError(response: Response): Promise<never> {
+async function throwResponseError(
+  response: Response,
+  requestId?: string,
+): Promise<never> {
   let payload: ApiResponse<unknown> | null = null
   try {
     payload = (await response.json()) as ApiResponse<unknown>
@@ -51,6 +54,7 @@ async function throwResponseError(response: Response): Promise<never> {
     payload?.code ?? response.status,
     payload?.message || `请求失败（${response.status}）`,
     response.status,
+    response.headers?.get?.('X-Request-Id') ?? requestId,
   )
 }
 
@@ -93,9 +97,11 @@ export const aiApi = {
     signal?: AbortSignal,
   ): Promise<void> {
     let response: Response
+    const requestId = createRequestId()
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
       Accept: 'text/event-stream',
+      'X-Request-Id': requestId,
     }
     const token = getStoredToken()
     if (token) {
@@ -112,16 +118,16 @@ export const aiApi = {
       if ((error as { name?: string } | null)?.name === 'AbortError') {
         throw error
       }
-      throw new ApiError(0, '无法连接 AI 服务，请确认已启动')
+      throw new ApiError(0, '无法连接 AI 服务，请确认已启动', undefined, requestId)
     }
 
     if (!response.ok) {
-      return throwResponseError(response)
+      return throwResponseError(response, requestId)
     }
 
     const contentType = response.headers.get('content-type') ?? ''
     if (!response.body || !contentType.includes('text/event-stream')) {
-      await throwResponseError(response)
+      await throwResponseError(response, requestId)
     }
 
     await readSse(

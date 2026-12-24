@@ -2,7 +2,7 @@
 
 MySQL 8.x，字符集 `utf8mb4`，数据库 `campus_market`（演示）与 `campus_market_it`（测试）。
 
-I1 起表结构由项目一启动时的 Flyway 管理：`market-server/src/main/resources/db/migration/V1__baseline.sql` 是 M0-M5 历史基线，`V2__trade_orders.sql` 是 I1 交易表，`V3__trade_order_foreign_keys.sql` 为交易表补充必要外键，`V4__trade_reviews.sql` 为 I2 的完成订单评价表，`V5__reports_audit_and_user_disable.sql` 为 I3 的举报、管理员审计和用户禁用字段。旧本地库按 `baseline-on-migrate` 以 V1 为基线后应用 V2–V5；全新库从 V1 顺序执行。`deploy/sql/schema.sql` 保留为旧的手工初始化和文档参照，不再承载新增迁移。订单的活跃商品约束由生成列和唯一索引兜底；外键约束交易订单/历史/会话/评价与商品、用户的关系。
+I1 起表结构由项目一启动时的 Flyway 管理：`market-server/src/main/resources/db/migration/V1__baseline.sql` 是 M0-M5 历史基线，`V2__trade_orders.sql` 是 I1 交易表，`V3__trade_order_foreign_keys.sql` 为交易表补充必要外键，`V4__trade_reviews.sql` 为 I2 的完成订单评价表，`V5__reports_audit_and_user_disable.sql` 为 I3 的举报、管理员审计和用户禁用字段。旧本地库按 `baseline-on-migrate` 以 V1 为基线后应用 V2–V5；全新库从 V1 顺序执行。`deploy/sql/schema.sql` 保留为旧的手工初始化和文档参照，不再承载新增迁移。订单的活跃商品约束由生成列和唯一索引兜底；外键约束交易订单/历史/会话/评价与商品、用户的关系。I4 的图片上传只写本机文件系统，**不新增数据表、不新增 Flyway 迁移**。
 
 ## 表
 
