@@ -43,6 +43,8 @@ allure-report/
 jmeter-report/
 # Raw JMeter sample logs are large; keep only the summarized CSV/JSON baseline.
 docs/metrics/artifacts/**/*.jtl
+# Generated static Allure HTML contains many attachments; reports are CI artifacts/local output.
+docs/metrics/artifacts/allure-html/
 # Allure HTML is a generated, large, local report; CI uploads raw results as artifacts.
 docs/metrics/artifacts/allure-html/
 .tools/

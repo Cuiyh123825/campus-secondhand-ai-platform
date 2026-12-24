@@ -22,7 +22,7 @@
 | Playwright E2E `npm run test:e2e` | 1 passed，9.8 s（系统 Chrome + Vite 代理） |
 | Allure 合并报告 | 71 条（70 API + 1 E2E）；本地生成于 `artifacts/allure-html/index.html`（生成物不入库，CI 上传原始结果 artifact） |
 | 前端生产产物 | 71 个文件，1,173.23 KB；主 JS `index-BEeykbqV.js` 142.16 KB（gzip 53.64 KB），主 CSS `index-CXEO1UEt.css` 15.79 KB（gzip 3.77 KB） |
-| CI 拓扑 | 5 个 job；I4 的 E2E/CI 改动已提交配置，远端结果以 Actions 页面为准；上一次 I1–I3 基线 run `50960024959` 全部通过 |
+| CI 拓扑 | 5 个 job；I4 的 E2E/CI 改动由 [run 51507683967](https://github.com/Cuiyh123825/campus-secondhand-ai-platform/actions/runs/51507683967) 全部 5 个 job 通过验证；上一次 I1–I3 基线 run `50960024959` 也通过 |
 
 基线之前的历史数字（I2/I3 文档中的 46/82/52/61）不覆盖 I4 的 `61 集成 + 9 框架`、`62 前端` 与 `71 Allure`。
 
@@ -139,8 +139,8 @@
 
 - 现有交易链路 E2E 真实走“注册 → 发布 → 下单 → 接受 → 订单会话 → 交付 → 确认收货 → 评价 → 通知”，使用系统 Chrome（不下载 Chromium）与 Vite 代理；I4 为它接入 `allure-playwright` 步骤/附件，结果与 API Allure 结果合并。
 - 合并结果 71 条：API 70 + E2E 1；HTML 报告 `artifacts/allure-html/index.html` 由本地生成，未纳入 Git（避免提交约 3 MB、800 余个静态文件及附件；CI 上传 Allure 原始结果 artifact）。
-- CI 的 `integration` job 增加 Node 22 与 Playwright 安装、Chrome 检查、E2E 执行和 Allure 结果/报告上传；job 数仍为 5，不新增服务器或容器镜像。I4 的 CI 改动尚未在本次基线中远端执行，结果以推送后的 Actions 页面为准。
-- 静态 `docs/metrics/artifacts/allure-html/` 已生成；下载/打开 HTML 报告可能受 GitHub 页面静态预览能力限制，完整报告可从 Actions artifact 或本地生成命令获取。
+- CI 的 `integration` job 增加 Node 22 与 Playwright 安装、Chrome 检查、E2E 执行和 Allure 结果/报告上传；job 数仍为 5，不新增服务器或容器镜像。I4 的 CI 改动已由 [run 51507683967](https://github.com/Cuiyh123825/campus-secondhand-ai-platform/actions/runs/51507683967) 验证通过（全 5 个 job）。
+- 本地 `docs/metrics/artifacts/allure-html/` 已生成但未纳入 Git；完整报告可从 Actions artifact 或按本地生成命令获取。
 
 ## 6. 复现命令
 
@@ -185,7 +185,7 @@ powershell -ExecutionPolicy Bypass -File .\api-testing\scripts\run-jmeter-matrix
 
 1. **AI 导购与文案（真实 DeepSeek，固定评测集）**：在 30 条导购 + 10 次复跑 + 20 条文案、共 120 次模型调用（含 60 次 judge）的本地评测中，导购检索 R@1/R@3/R@5 均 100%，复跑 top-1 与商品集合 Jaccard 均 1.0；首 token 均值 0.88 s、P95 1.54 s。该结果来自固定评测集，不是线上用户流量或线上召回率。
 2. **缓存与接口压测（本地 24 轮 JMeter）**：商品列表在 20 线程、30 s 下达到 15,870 RPS、P99 3 ms、0 错误；关闭 Redis 缓存后 P95 从 2 ms 升至 6 ms，缓存恢复使 P95 降低 66.7%、RPS 提升 225.2%。这是单机热缓存基线，不代表生产集群或云端 SLA。
-3. **可复现工程交付**：market 46、AI 82、API 61 集成 + 9 框架、web 62、Playwright 1、Allure 71；GitHub Actions 保持 5 个 job，其中 `integration` 同时覆盖 MySQL/Redis API 测试与浏览器 E2E。I4 的 CI 远端结果以推送后的 Actions 页面为准。
+3. **可复现工程交付**：market 46、AI 82、API 61 集成 + 9 框架、web 62、Playwright 1、Allure 71；GitHub Actions 保持 5 个 job，其中 `integration` 同时覆盖 MySQL/Redis API 测试与浏览器 E2E；I4 提交已由 [CI run 51507683967](https://github.com/Cuiyh123825/campus-secondhand-ai-platform/actions/runs/51507683967) 全部 5 个 job 验证通过。
 
 不要写成：
 
@@ -193,7 +193,7 @@ powershell -ExecutionPolicy Bypass -File .\api-testing\scripts\run-jmeter-matrix
 - “线上用户增长/留存/真实文案采纳率”：当前没有真实用户和埋点。
 - “支持高并发/生产 SLA/QPS”：只有单机本机测量，没有独立压测机或生产部署。
 - “AI 压测 190 RPS 是 DeepSeek 模型吞吐”：JMeter 的 AI 接口使用 stub；190 RPS 是 FastAPI 测试实例在容量模式下的表现，不是模型服务吞吐。
-- “全量 CI 已通过”：I4 改动需推送后看 Actions；I1–I3 的上一次绿色 run 不能替代 I4 的远端验证。
+- “全量 CI 永远通过”：这里只对应 I4 提交 `9ddfe` 的 [run 51507683967](https://github.com/Cuiyh123825/campus-secondhand-ai-platform/actions/runs/51507683967)；I1–I3 的历史绿色 run 不能替代后续提交的验证。
 
 ## 8. 原始产物索引
 
@@ -203,5 +203,5 @@ powershell -ExecutionPolicy Bypass -File .\api-testing\scripts\run-jmeter-matrix
 | 24 轮默认配额 JMeter 汇总 | `artifacts/jmeter/jmeter-baseline.csv` / `.json` |
 | 6 轮缓存关闭 JMeter 汇总 | `artifacts/jmeter-cache-off/jmeter-baseline.csv` / `.json` |
 | 9 轮 AI 容量补充 JMeter 汇总 | `artifacts/jmeter-ai-capacity/jmeter-baseline.csv` / `.json` |
-| Allure HTML 报告（71 条） | `artifacts/allure-html/index.html` |
+| Allure HTML 报告（71 条，本地生成不入库） | `artifacts/allure-html/index.html` |
 | 测试/构建验证记录 | `docs/i4-verification.md` |
